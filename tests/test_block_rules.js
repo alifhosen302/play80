@@ -19,3 +19,14 @@ assert(!rules.hasMove(Array(64).fill('#aaa'),[one,six,null]));
 assert(rules.SHAPES.some(s=>s.length===6));assert(rules.SHAPES.some(s=>s.length===1));
 assert.equal(rules.makePieces(()=>0.1).length,3);
 console.log('PASS: colored block geometry, invalid placement, horizontal and vertical clear, intersection score, game over');
+
+// Malformed practice pieces must never create phantom cells or extra points.
+const clean=Array(64).fill(null);
+for(const shape of [[],[[0,0],[0,0]],[[0,0.5]],[[0]],[[0,NaN]],Array(1),null]){
+  const malformed={shape,color:'#aaa'};
+  assert.equal(rules.canPlace(clean,malformed,0,0),false);
+  assert.equal(rules.place(clean,malformed,0,0),null);
+}
+assert.equal(rules.canPlace([],one,0,0),false);
+assert.equal(rules.place(null,one,0,0),null);
+console.log('PASS malformed piece and board rejection');
