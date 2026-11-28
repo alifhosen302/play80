@@ -85,6 +85,7 @@
     if(menuReady && !on){
       setMenuCounts(0,0);turnoverList.replaceChildren();rewardData=null;referralLink.value='';referralTotal.textContent='';
       copyNote.textContent='';countdown.textContent='—';claim.textContent='৫,০০০ কয়েন · ক্লেম —';
+      firstCreditEligible=false;showFirstCreditOffer();
       dailyStatus.textContent='';referralStatus.textContent='';nextRewardCheck=0;renderDailyClaim();renderReferralClaims();
       $('p8MyMessages').replaceChildren();$('p8OwnerInboxList').replaceChildren();
       $('p8SupportText').value='';supportReceipt.hidden=true;
@@ -98,7 +99,7 @@
     show('p8CreateAdmin',on&&isOwner());
     if(!on||!isOwner()&&staffCreateForm.dataset.role==='admin')hideStaffForm();
   }
-  let accountLoadVersion=0, firstCreditEligible=false;
+  let accountLoadVersion=0, firstCreditEligible=false, firstBonusRow=null;
   let walletReadVersion=0,walletOwner=null,walletRefreshBusy=false;
   function applyServerWallet(user,rows,version){
     if(!verifiedAuth||session?.user?.id!==user||version!==walletReadVersion)return false;
@@ -1153,7 +1154,9 @@
   const firstCreditOffer=createText('p','প্রথম অনুমোদিত ডিপোজিট ঠিক ১,০০০ কয়েন হলে একবার ৫,০০০ বোনাস। অন্য পরিমাণে বা পরের ডিপোজিটে এই বোনাস প্রযোজ্য নয়।');
   firstCreditOffer.id='p8FirstCreditOffer';firstCreditOffer.hidden=true;
   function showFirstCreditOffer(){
-    firstCreditOffer.hidden=!firstCreditEligible||kindField.value!=='demo_credit';
+    const eligible=verifiedAuth&&!isStaff()&&!isDsr()&&firstCreditEligible;
+    firstCreditOffer.hidden=!eligible||kindField.value!=='demo_credit';
+    if(firstBonusRow){firstBonusRow.hidden=!eligible;firstBonusRow.style.display=eligible?'grid':'none';}
   }
   const walletResponse=createText('p','');
   walletResponse.setAttribute('role','status');
@@ -1240,7 +1243,26 @@
   daily.append(countdown);
   dailyStatus.style.cssText='margin:0;font-size:.85rem';
   const claim=createText('p','৫,০০০ কয়েন · ক্লেম —','p8-claim');
-  bonusCard.append(claim);ownBonus.append(bonusCard,dailyTitle,daily,dailyList,dailyStatus);
+  // Preserve the existing internal bonus status nodes; the large card is never displayed.
+  bonusCard.append(claim);bonusCard.hidden=true;bonusCard.style.setProperty('display','none','important');
+  firstBonusRow=createText('div','','p8-daily-row p8-first-credit-row');
+  firstBonusRow.id='p8FirstCreditBonusRow';
+  firstBonusRow.hidden=true;
+  firstBonusRow.style.cssText='display:none;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 8px;margin-top:10px;border:1px solid #514265;border-radius:12px;background:#28233f';
+  const firstGift=createText('span','🎁');firstGift.setAttribute('aria-hidden','true');
+  const firstLabel=createText('div','');
+  const firstAmount=createText('strong','৫,০০০ কয়েন বোনাস');
+  firstAmount.style.cssText='display:block;color:#ffe29c;font-size:1rem;text-align:center';
+  const firstHint=createText('small','প্রথম অনুমোদিত ডিপোজিট ঠিক ১,০০০ ভার্চুয়াল কয়েন');
+  firstHint.style.cssText='display:block;font-size:.7rem;text-align:center';
+  firstLabel.append(firstAmount,firstHint);
+  const firstButton=createText('button','ক্লেইম','smallAction p8-first-credit-claim-button');
+  firstButton.type='button';
+  firstButton.style.cssText='width:auto;min-height:32px;margin:0;padding:4px 9px;background:linear-gradient(135deg,#ffe29c,#c99b42);color:#21182c;font-weight:800;border:1px solid #ffe29c;border-radius:9px';
+  firstButton.addEventListener('click',()=>{if(verifiedAuth&&firstCreditEligible&&!isStaff()&&!isDsr())void openAccountPage('wallet','demo_credit').catch(error=>navigationStatus(error.message,true));});
+  firstBonusRow.append(firstGift,firstLabel,firstButton);
+  ownBonus.append(bonusCard,dailyTitle,daily,dailyList,dailyStatus,firstBonusRow);
+  showFirstCreditOffer();
   const referralLink=document.createElement('input');referralLink.readOnly=true;
   referralLink.setAttribute('aria-label','PLAY80 আমন্ত্রণ লিংক');
   const copyNote=createText('p','');copyNote.setAttribute('role','status');
@@ -1482,7 +1504,11 @@
     if(section==='numbers')await editNumbers();
     else if(section==='turnover')await refreshTurnover();
     else if(section==='support')await loadMyMessages();
-    else if(section==='bonus'||section==='referral')await loadRewards();
+    else if(section==='bonus'){
+      firstCreditEligible=false;showFirstCreditOffer();
+      await Promise.all([loadAccount(),loadRewards()]);
+    }
+    else if(section==='referral')await loadRewards();
     else await loadAccount();
   }
   async function openStaffPage(tab){
@@ -1628,7 +1654,7 @@
   $('p8MenuButton').addEventListener('click',()=>{renderMenu();renderIdentity();void loadAccount();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){void refreshMenuCounts();void refreshServerWallet();}});
   setInterval(()=>{if(!document.hidden)void refreshMenuCounts();},20000);
-  setInterval(()=>{if(!document.hidden&&verifiedAuth){void refreshServerWallet();if(document.body.dataset.play80Screen==='account'&&signedIn.dataset.section==='turnover')void refreshTurnover();}},10000);
+  setInterval(()=>{if(!document.hidden&&verifiedAuth){void refreshServerWallet();if(document.body.dataset.play80Screen==='account'&&signedIn.dataset.section==='turnover')void refreshTurnover();if(document.body.dataset.play80Screen==='account'&&signedIn.dataset.section==='bonus'&&firstCreditEligible)void loadAccount();}},10000);
   // Refresh only the visible conversation. Never replace the owner's typed draft.
   let ownerPollPending=false;
   setInterval(async()=>{
