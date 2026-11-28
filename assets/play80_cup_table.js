@@ -13,7 +13,7 @@ function createCupTable(host) {
     stage.append(button);
     return {id, x, z:0, lift:0, button};
   });
-  let ball = 1;
+  let ball = 1, generation = 0, phase = 'idle';
   cups[ball].lift = 49;
   function project(x, y, z) {
     const k = 620 / (620 - z * .92 - y * .39);
@@ -139,24 +139,33 @@ function createCupTable(host) {
   }
   render();
   return {
-    async shuffle(id,valid,pick) {
-      ball=id;cups.forEach(c=>{c.lift=c.id===ball?49:0;});
-      if(!await animate(860,valid,()=>{}))return false;
-      if(!await animate(340,valid,t=>{cups[ball].lift=49*(1-t);}))return false;
+    async shuffle(id,valid,pick,options={}) {
+      if(!Number.isInteger(id)||id<0||id>=cups.length)return false;
+      const roundId=++generation;
+      const active=()=>roundId===generation&&valid();
+      phase='shuffling';
+      ball=id;cups.forEach(c=>{c.x=slots[c.id];c.z=0;c.lift=c.id===ball?49:0;c.button.disabled=true;});
+      render();
+      const duration=options.freePractice===true && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 350 : 560;
+      if(!await animate(860,active,()=>{}))return false;
+      if(!await animate(340,active,t=>{cups[ball].lift=49*(1-t);}))return false;
       for(let round=0;round<6;round++) {
         const a=pick(3),b=(a+1+pick(2))%3;
         const first=cups[a],second=cups[b],x=first.x,end=second.x;
-        if(!await animate(560,valid,t=>{
+        if(!await animate(duration,active,t=>{
           first.x=x+(end-x)*t;second.x=end+(x-end)*t;
           first.z=66*Math.sin(Math.PI*t);second.z=-first.z;
         }))return false;
         first.x=end;second.x=x;first.z=second.z=0;
       }
-      cups.forEach(c=>{c.button.disabled=false;});render();return true;
+      if(!active())return false;
+      phase='ready';cups.forEach(c=>{c.button.disabled=false;});render();return true;
     },
     reveal(guess,valid) {
+      if(phase!=='ready'||!valid()||!Number.isInteger(guess)||guess<0||guess>=cups.length)return null;
+      phase='revealed';const roundId=generation;
       cups.forEach(c=>{c.button.disabled=true;});
-      animate(360,valid,t=>{cups[ball].lift=49*t;cups[guess].lift=49*t;});
+      animate(360,()=>roundId===generation&&valid(),t=>{cups[ball].lift=49*t;cups[guess].lift=49*t;});
       return slots.indexOf(cups[ball].x)+1;
     }
   };
