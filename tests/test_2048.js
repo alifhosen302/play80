@@ -20,3 +20,20 @@ for(const bad of [-2,3,1.5,NaN,Infinity,'2',2**49])assert.throws(()=>move([[bad,
 assert.equal(canMove(Array.from({length:4},()=>Array(4).fill(max))),false);
 assert.equal(canMove([[2,0,0,0]]),false);
 console.log('PASS invalid restored tile, safe tile cap and terminal board checks');
+
+// Invalid tile values and sparse grids must not enter the practice engine.
+const emptyGrid=()=>Array.from({length:4},()=>Array(4).fill(0));
+for(const bad of [1,2**47+1,2**48-1]){
+  const grid=emptyGrid();grid[0][0]=bad;
+  assert.equal(canMove(grid),false);
+  assert.throws(()=>move(grid,'left'),/Invalid grid/);
+}
+for(const grid of [Array(4),[Array(4),...emptyGrid().slice(1)]]){
+  assert.equal(canMove(grid),false);
+  assert.throws(()=>move(grid,'left'),/Invalid grid/);
+}
+for(let power=1;power<=48;power++){
+  const grid=emptyGrid();grid[0][0]=2**power;
+  assert.equal(move(grid,'right').grid[0][3],2**power);
+}
+console.log('PASS strict tile values, sparse grid rejection and all supported powers of two');
