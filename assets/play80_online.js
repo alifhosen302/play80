@@ -656,7 +656,19 @@
     user:()=>verifiedAuth?session?.user||null:null,
     botArena:async(payload)=>raw('/functions/v1/bot-arena','POST',payload,await token()),
     rpc:async(name,payload={})=>db('rpc/'+encodeURIComponent(name),'POST',payload),
-    reloadAccount:loadAccount
+    reloadAccount:loadAccount,
+    refreshGameWallet:async()=>{
+      const user=verifiedAuth?session?.user?.id:null;
+      if(!user)return false;
+      const version=++walletReadVersion;
+      try{
+        const rows=await db('demo_wallets?select=balance,held_balance&user_id=eq.'+encodeURIComponent(user)+'&limit=1');
+        return applyServerWallet(user,rows,version);
+      }catch(_){
+        if(verifiedAuth&&session?.user?.id===user&&version===walletReadVersion)$('headerCoins').closest('.walletBadge')?.setAttribute('data-wallet-stale','');
+        return false;
+      }
+    }
   });
 
   // V4.3 customer + owner tools. Every sensitive owner RPC also validates auth, Owner role and 3-minute PIN server-side.
