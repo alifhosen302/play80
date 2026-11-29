@@ -89,7 +89,7 @@
       dailyStatus.textContent='';referralStatus.textContent='';nextRewardCheck=0;renderDailyClaim();renderReferralClaims();
       $('p8MyMessages').replaceChildren();$('p8OwnerInboxList').replaceChildren();
       $('p8SupportText').value='';supportReceipt.hidden=true;
-      supportSignature='';activeOwnerThread=null;showCustomerSupportThread(false);$('p8SupportSessionList').replaceChildren();
+      supportSignature='';activeOwnerThread=null;ownerSessionParent=null;supportSessionsAvailable=false;$('p8SupportNew').hidden=true;showCustomerSupportThread(false);$('p8SupportSessionList').replaceChildren();
     }
     if(on){$('cloudEmail').textContent=session.user?.email||'Signed in';$('cloudRole').textContent=isOwner()?'Owner':(isStaff()?'Admin':isDsr()?'DSR':'Player');}
     else {$('cloudBalance').textContent='—';$('cloudRequests').replaceChildren();}
@@ -748,7 +748,7 @@
   accountSupport.className='play80Surface';
   accountSupport.style.marginTop='12px';
   accountSupport.classList.add('p8-chat');
-  accountSupport.innerHTML=`<div id="p8SupportSessions"><h3>সাপোর্ট</h3><div id="p8SupportSessionList" class="cloudList" aria-label="কথোপকথনের তালিকা"></div><button class="smallAction" type="button" id="p8SupportListRefresh">রিফ্রেশ</button></div><div id="p8SupportThread" hidden><div class="p8-support-thread-head"><button type="button" id="p8SupportBack" class="smallAction" aria-label="কথোপকথনের তালিকায় ফিরুন">‹</button><strong>সাপোর্ট</strong></div>
+  accountSupport.innerHTML=`<div id="p8SupportSessions"><h3>সাপোর্ট</h3><div id="p8SupportSessionList" class="cloudList" aria-label="কথোপকথনের তালিকা"></div><button class="smallAction" type="button" id="p8SupportListRefresh">রিফ্রেশ</button><button class="smallAction" type="button" id="p8SupportNew" hidden>+ নতুন কথোপকথন</button></div><div id="p8SupportThread" hidden><div class="p8-support-thread-head"><button type="button" id="p8SupportBack" class="smallAction" aria-label="কথোপকথনের তালিকায় ফিরুন">‹</button><strong>সাপোর্ট</strong></div>
     <div id="p8MyMessages" class="p8-chat-log" role="log" aria-label="সাপোর্ট কথোপকথন"></div>
     <form id="p8ChatForm" class="p8-chat-composer"><textarea id="p8SupportText" rows="2" maxlength="950" aria-label="মেসেজ লিখুন" placeholder="মেসেজ লিখুন"></textarea>
     <button class="action" type="submit" id="p8SendMessage">পাঠান</button></form>
@@ -757,8 +757,11 @@
     <button class="smallAction" type="button" id="p8RequestDeletion">অ্যাকাউন্ট মুছতে অনুরোধ</button></div>`;
   $('cloudRequests').parentElement.append(accountSupport);
   let supportSignature='',supportLoading=false, supportSending=false,activeOwnerThread=null,customerThreadOpen=false;
+  let supportSessionsAvailable=false,customerSessionId=null,customerSupportRevision=0,ownerSessionParent=null;
+  const missingSupportRPC=e=>e.code==='PGRST202'||e.code==='42883';
   function showCustomerSupportThread(open){
-    customerThreadOpen=!!open;
+    customerSupportRevision++;customerThreadOpen=!!open;
+    if(!open){supportSignature='';customerSessionId=null;}
     $('p8SupportSessions').hidden=customerThreadOpen;
     $('p8SupportThread').hidden=!customerThreadOpen;
     if(customerThreadOpen){const log=$('p8MyMessages');log.scrollTop=log.scrollHeight;}
@@ -771,7 +774,36 @@
     if(latest?.at)card.append(createText('small',escDate(latest.at)));
     list.replaceChildren(card);
   }
-  $('p8SupportBack').addEventListener('click',()=>showCustomerSupportThread(false));
+  async function openCustomerSession(id){
+    if(supportSending)return;
+    if($('p8SupportText').value.trim()&&customerSessionId!==id)throw Error('আগের মেসেজ পাঠান অথবা খালি করুন।');
+    customerSessionId=id;supportSignature='';$('p8MyMessages').replaceChildren();
+    $('p8RequestDeletion').hidden=id!==null;showCustomerSupportThread(true);
+    await loadMyMessages();
+  }
+  function renderCustomerSessions(rows){
+    const list=$('p8SupportSessionList');list.replaceChildren();
+    if(!rows.length)list.append(createText('p','এখনো কোনো কথোপকথন নেই।'));
+    for(const r of rows){
+      const card=makeButton('',()=>openCustomerSession(r.session_id),true,status);
+      card.classList.add('p8-thread-preview');
+      card.append(createText('strong',r.legacy?'আগের কথোপকথন':'সাপোর্ট কথোপকথন'),createText('span',r.preview||'নতুন কথোপকথন'));
+      if(r.at)card.append(createText('small',escDate(r.at)));
+      list.append(card);
+    }
+  }
+  function backCustomerSupport(){
+    if(supportSending)return;
+    if($('p8SupportText').value.trim()){status('আগে মেসেজ পাঠান অথবা খালি করুন।',true);return;}
+    showCustomerSupportThread(false);void loadMyMessages().catch(e=>status(e.message,true));
+  }
+  $('p8SupportBack').addEventListener('click',backCustomerSupport);
+  $('p8SupportNew').addEventListener('click',e=>busy(e.currentTarget,async()=>{
+    if(!supportSessionsAvailable||!verifiedAuth||customerThreadOpen)return;
+    const viewer=session.user.id,id=newId();
+    const result=await db('rpc/play80_create_support_session','POST',{p_session:id});
+    if(verifiedAuth&&session?.user?.id===viewer&&result?.id===id)await openCustomerSession(id);
+  }));
   $('p8SupportListRefresh').addEventListener('click',e=>busy(e.currentTarget,loadMyMessages));
   renderCustomerSupportList([]);
   const supportReceipt=$('p8SupportReceipt');
@@ -782,14 +814,15 @@
   }
   async function sendChatMessage(body){
     if(!verifiedAuth||supportSending||!customerThreadOpen)return;
-    const viewer=session.user.id;
+    const viewer=session.user.id,selectedSession=customerSessionId;
     const field=$('p8SupportText');
     const button=$('p8SendMessage');
     body=String(body).trim();
     if(!body)return;
     supportSending=true;button.disabled=true;supportReceipt.hidden=true;
     try{
-      await db('rpc/play80_send_support_message','POST',{p_body:body,p_category:'general'});
+      if(supportSessionsAvailable)await db('rpc/play80_send_support_session','POST',{p_session:selectedSession,p_body:body,p_category:'general'});
+      else await db('rpc/play80_send_support_message','POST',{p_body:body,p_category:'general'});
       if(!verifiedAuth||session?.user?.id!==viewer)return;
       if(field.value.trim()===body)field.value='';
       supportSignature='';
@@ -798,17 +831,26 @@
     finally{supportSending=false;button.disabled=false;}
   }
   async function loadMyMessages(){
-    if(!verifiedAuth||isStaff()||supportLoading)return;
-    const viewer=session.user.id;
+    if(!verifiedAuth||isStaff())return;
+    const viewer=session.user.id,revision=++customerSupportRevision,selected=customerSessionId,opened=customerThreadOpen;
+    const current=()=>verifiedAuth&&session?.user?.id===viewer&&revision===customerSupportRevision;
     supportLoading=true;
     try{
-      const rows=await db('rpc/play80_my_support_messages','POST',{});
-      if(!verifiedAuth||session?.user?.id!==viewer)return;
+      let rows;
+      if(!opened){
+        try{
+          const sessions=await db('rpc/play80_my_support_sessions','POST',{});
+          if(!current())return;
+          supportSessionsAvailable=true;$('p8SupportNew').hidden=false;renderCustomerSessions(sessions||[]);return;
+        }catch(error){if(!missingSupportRPC(error))throw error;if(!current())return;supportSessionsAvailable=false;$('p8SupportNew').hidden=true;}
+      }
+      rows=supportSessionsAvailable?await db('rpc/play80_my_support_session','POST',{p_session:selected}):await db('rpc/play80_my_support_messages','POST',{});
+      if(!current())return;
       const list=$('p8MyMessages');
       const ordered=[...(rows||[])].reverse();
       const signature=JSON.stringify(ordered);
       if(supportSignature===signature&&$('p8SupportSessionList').children.length)return;
-      renderCustomerSupportList(ordered);
+      if(!supportSessionsAvailable)renderCustomerSupportList(ordered);
       supportSignature=signature;
       const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<80;
       const first=!list.children.length;
@@ -851,7 +893,7 @@
   let inboxRevision=0;
   async function loadOwnerInbox(){
     const revision=++inboxRevision;
-    activeOwnerThread=null;
+    activeOwnerThread=null;ownerSessionParent=null;
     const wasThread=inbox.classList.contains('p8-thread-open');
     inbox.classList.remove('p8-thread-open');
     const list=$('p8OwnerInboxList');
@@ -862,7 +904,7 @@
     list.replaceChildren();
     if(!rows.length)list.textContent='কোনো কথোপকথন নেই।';
     for(const r of rows){
-      const card=makeButton('',()=>openOwnerThread(r),true);
+      const card=makeButton('',()=>openOwnerSessions(r),true);
       card.classList.add('p8-menu-item','p8-thread-preview');
       dot(card,r.needs_attention);
       card.append(createText('strong',r.username?'@'+r.username:'ইউজার'),
@@ -871,20 +913,44 @@
       list.append(card);
     }
   }
+  async function openOwnerSessions(thread){
+    const revision=++inboxRevision,viewer=session?.user?.id;
+    activeOwnerThread=null;ownerSessionParent=thread;
+    let rows;
+    try{rows=await db('rpc/play80_owner_support_sessions','POST',{p_user:thread.user_id});}
+    catch(e){if(!missingSupportRPC(e))throw e;if(revision===inboxRevision&&viewer===session?.user?.id){ownerSessionParent=null;await openOwnerThread(thread);}return;}
+    if(revision!==inboxRevision||!verifiedAuth||!isStaff()||session?.user?.id!==viewer)return;
+    const list=$('p8OwnerInboxList');list.replaceChildren();inbox.classList.add('p8-thread-open');
+    const head=createText('div','','p8-support-thread-head');
+    head.append(makeButton('‹',async()=>{$('p8InboxSearch').value='';await loadOwnerInbox();},true),createText('strong',thread.username?'@'+thread.username:'ইউজার'));
+    list.append(head);
+    const entries=createText('div','','cloudList');entries.style.cssText='overflow:auto;flex:1;min-height:0';
+    if(!rows?.length)entries.append(createText('p','কোনো কথোপকথন নেই।'));
+    for(const r of rows||[]){
+      const card=makeButton('',()=>openOwnerThread({...thread,session_id:r.session_id,sessionScoped:true}),true);
+      card.classList.add('p8-thread-preview');card.append(createText('strong',r.legacy?'আগের কথোপকথন':'সাপোর্ট কথোপকথন'),createText('span',r.preview||'নতুন কথোপকথন'));
+      if(r.at)card.append(createText('small',escDate(r.at)));entries.append(card);
+    }
+    list.append(entries);
+  }
+  async function backOwnerSupport(){
+    if(activeOwnerThread?.sessionScoped&&ownerSessionParent)await openOwnerSessions(ownerSessionParent);
+    else{$('p8InboxSearch').value='';await loadOwnerInbox();}
+  }
   async function openOwnerThread(thread){
     const {user_id,username}=thread;
     const revision=++inboxRevision;
     activeOwnerThread=thread;
     const viewer=session.user.id;
     let messages,fresh;
-    try{messages=await db('rpc/play80_owner_open_thread','POST',{p_user:user_id});fresh=(await getOwnerThreads(user_id))[0];}
+    try{messages=thread.sessionScoped?await db('rpc/play80_owner_open_session','POST',{p_user:user_id,p_session:thread.session_id}):await db('rpc/play80_owner_open_thread','POST',{p_user:user_id});if(!thread.sessionScoped)fresh=(await getOwnerThreads(user_id))[0];}
     catch(error){if(revision===inboxRevision&&activeOwnerThread===thread)activeOwnerThread=null;throw error;}
     const latest=messages.at(-1)?.id;
     if(!verifiedAuth||!isStaff()||session?.user?.id!==viewer||revision!==inboxRevision||activeOwnerThread!==thread)return;
     const list=$('p8OwnerInboxList');list.replaceChildren();
     inbox.classList.add('p8-thread-open');
     const threadHeader=createText('div','','p8-support-thread-head');
-    const back=makeButton('‹',async()=>{$('p8InboxSearch').value='';await loadOwnerInbox();},true);
+    const back=makeButton('‹',backOwnerSupport,true);
     back.setAttribute('aria-label','ইউজার তালিকায় ফিরুন');
     threadHeader.append(back,createText('h4',username?'@'+username:'ইউজার','p8-thread-name'));list.append(threadHeader);
     const chat=createText('div','','p8-chat-log');chat.id='p8OwnerChatLog';
@@ -897,11 +963,12 @@
     list.append(composer);
     composer.append(reply,makeButton('উত্তর পাঠান',async()=>{
       if(!reply.value.trim())throw Error('উত্তর লিখুন।');
-      await db('rpc/play80_owner_reply_support','POST',{p_user:user_id,p_note:reply.value.trim()});
+      if(thread.sessionScoped)await db('rpc/play80_owner_reply_session','POST',{p_user:user_id,p_session:thread.session_id,p_note:reply.value.trim()});
+      else await db('rpc/play80_owner_reply_support','POST',{p_user:user_id,p_note:reply.value.trim()});
       if(activeOwnerThread===thread)await openOwnerThread(thread);
     }));
     chat.scrollTop=chat.scrollHeight;
-    if(fresh&&!fresh.needs_attention&&fresh.latest_id===latest){
+    if(!thread.sessionScoped&&fresh&&!fresh.needs_attention&&fresh.latest_id===latest){
       list.append(makeButton('কথোপকথন স্থায়ীভাবে মুছুন',async()=>{
         const title='আইডি '+user_id+'-এর সব '+fresh.message_count+'টি সাপোর্ট মেসেজ স্থায়ীভাবে মুছতে PIN দিন।';
         const pin=await askLoginPin(title);
@@ -915,7 +982,7 @@
     }
     await refreshMenuCounts();
   }
-  addUserSuggestions('p8InboxSearch',null,getOwnerThreads,openOwnerThread,loadOwnerInbox);
+  addUserSuggestions('p8InboxSearch',null,getOwnerThreads,openOwnerSessions,loadOwnerInbox);
   $('p8InboxSearch').addEventListener('search',()=>{void loadOwnerInbox().catch(e=>ownerStatus(e.message,true));});
 
   function addUserSuggestions(inputId,submitId,findUsers,selectUser,onSearch){
@@ -1588,8 +1655,8 @@
     button.addEventListener('click',()=>{
       if(!verifiedAuth||button.hidden)return;
       if(button.hasAttribute('aria-current')&&button.dataset.p8Footer==='support'){
-        if(isStaff()&&activeOwnerThread){$('p8InboxSearch').value='';void loadOwnerInbox().catch(e=>ownerStatus(e.message,true));}
-        else if(!isStaff()&&customerThreadOpen)showCustomerSupportThread(false);
+        if(isStaff()&&(activeOwnerThread||ownerSessionParent)){void backOwnerSupport().catch(e=>ownerStatus(e.message,true));}
+        else if(!isStaff()&&customerThreadOpen)backCustomerSupport();
         return;
       }
       if(button.hasAttribute('aria-current')&&
@@ -1598,11 +1665,10 @@
     });
   }
   document.addEventListener('play80:before-back',event=>{
-    if(document.body.dataset.play80Screen==='account'&&signedIn.dataset.section==='support'&&customerThreadOpen){event.preventDefault();showCustomerSupportThread(false);return;}
-    if(document.body.dataset.play80Screen==='remote-owner'&&staffSection==='inbox'&&activeOwnerThread){
+    if(document.body.dataset.play80Screen==='account'&&signedIn.dataset.section==='support'&&customerThreadOpen){event.preventDefault();backCustomerSupport();return;}
+    if(document.body.dataset.play80Screen==='remote-owner'&&staffSection==='inbox'&&(activeOwnerThread||ownerSessionParent)){
       event.preventDefault();
-      $('p8InboxSearch').value='';
-      void loadOwnerInbox().catch(e=>ownerStatus(e.message,true));
+      void backOwnerSupport().catch(e=>ownerStatus(e.message,true));
       return;
     }
     if(historyFromWallet&&document.body.dataset.play80Screen==='account'&&signedIn.dataset.section==='history'){
@@ -1708,7 +1774,7 @@
       if(activeOwnerThread){
         const thread=activeOwnerThread,viewer=session.user.id;
         const chat=$('p8OwnerChatLog');if(!chat)return;
-        const messages=await db('rpc/play80_owner_open_thread','POST',{p_user:thread.user_id});
+        const messages=thread.sessionScoped?await db('rpc/play80_owner_open_session','POST',{p_user:thread.user_id,p_session:thread.session_id}):await db('rpc/play80_owner_open_thread','POST',{p_user:thread.user_id});
         if(!verifiedAuth||session?.user?.id!==viewer||activeOwnerThread!==thread||$('p8OwnerChatLog')!==chat)return;
         const signature=JSON.stringify(messages);
         if(chat.dataset.signature!==signature){
@@ -1716,7 +1782,7 @@
           chat.replaceChildren(...messages.map(r=>supportMessage(r.sender_role==='owner'?(r.automatic_step?'ওনার · স্বয়ংক্রিয় উত্তর':'ওনার'):'প্লেয়ার',r.created_at,r.body,r.sender_role==='owner')));
           chat.dataset.signature=signature;if(nearBottom)chat.scrollTop=chat.scrollHeight;
         }
-      }else if(document.activeElement!==$('p8InboxSearch'))await loadOwnerInbox();
+      }else if(!ownerSessionParent&&document.activeElement!==$('p8InboxSearch'))await loadOwnerInbox();
     }catch(_){}finally{ownerPollPending=false;}
   },5000);
   menuReady=true;
