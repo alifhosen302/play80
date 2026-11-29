@@ -1356,6 +1356,15 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 .p8-support-body{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:0}
 button.p8-thread-preview{text-align:left;position:relative;display:grid;gap:5px;width:100%;padding-right:25px;overflow-wrap:anywhere}
 .p8-thread-preview span{font-weight:400}
+#p8SupportSessions[hidden],#p8SupportThread[hidden]{display:none!important}
+#p8SupportSessions:not([hidden]),#p8SupportThread:not([hidden]){display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+#p8SupportSessions h3{margin:5px 0;font-size:18px}
+#p8SupportSessionList{flex:1;min-height:0;overflow-y:auto;margin:0}
+.p8-support-thread-head{display:flex;align-items:center;gap:10px;flex:none;min-height:40px}
+.p8-support-thread-head button{flex:0 0 40px;width:40px!important;min-height:36px;margin:0!important;padding:3px!important;font-size:22px!important}
+#p8SupportThread>.smallAction,#p8SupportSessions>.smallAction{flex:none;min-height:32px;margin:0;padding:5px 8px;font-size:12px}
+#p8SupportThread .p8-chat-log{flex:1;min-height:0;overflow-y:auto}
+#p8SupportSessionList .p8-thread-preview span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .p8-daily-reward{margin-bottom:12px}
 .p8-countdown{display:block;font-size:2rem;font-variant-numeric:tabular-nums;color:#ffe29c;margin:8px 0}
 .p8-claim{font-weight:700;margin-bottom:0}
