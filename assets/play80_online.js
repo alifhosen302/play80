@@ -1256,7 +1256,7 @@
   const firstHint=createText('small','প্রথম অনুমোদিত ডিপোজিট ঠিক ১,০০০ ভার্চুয়াল কয়েন');
   firstHint.style.cssText='display:block;font-size:.7rem;text-align:center';
   firstLabel.append(firstAmount,firstHint);
-  const firstButton=createText('button','ক্লেইম','smallAction p8-first-credit-claim-button');
+  const firstButton=createText('button','CLAIM','smallAction p8-first-credit-claim-button');
   firstButton.type='button';
   firstButton.style.cssText='width:auto;min-height:32px;margin:0;padding:4px 9px;background:linear-gradient(135deg,#ffe29c,#c99b42);color:#21182c;font-weight:800;border:1px solid #ffe29c;border-radius:9px';
   firstButton.addEventListener('click',()=>{if(verifiedAuth&&firstCreditEligible&&!isStaff()&&!isDsr())void openAccountPage('wallet','demo_credit').catch(error=>navigationStatus(error.message,true));});
@@ -1308,7 +1308,7 @@
       const icon=createText('span','🎁');icon.setAttribute('aria-hidden','true');
       const amount=createText('strong','৫০ কয়েন');
       amount.style.cssText='text-align:center;color:#ffe29c;font-size:1.15rem';
-      const button=createText('button','ক্লেইম','smallAction p8-daily-claim-button');
+      const button=createText('button','CLAIM','smallAction p8-daily-claim-button');
       button.type='button';button.dataset.dueAt=dueAt;
       button.style.cssText='width:auto;min-height:32px;margin:0;padding:4px 9px;background:linear-gradient(135deg,#ffe29c,#c99b42);color:#21182c;font-weight:800;border:1px solid #ffe29c;border-radius:9px';
       button.disabled=dailyClaimBusy||referralClaimBusy||rewardRefresh||!verifiedAuth;
