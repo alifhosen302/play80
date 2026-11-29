@@ -1072,7 +1072,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
     </div>
     <p id="gameSearchCount" class="homeGameCount" role="status"></p>
     <div id="gameSearchEmpty" class="searchEmpty hidden">এই নামে কোনো গেম পাওয়া যায়নি।</div>
-    <details class="p8GamePreferences"><summary>গেম সেটিংস</summary><div class="p8PreferenceRow"><label for="p8GraphicsQuality">গ্রাফিক্স</label><select id="p8GraphicsQuality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div><div class="p8PreferenceRow"><label for="p8SfxVolume">গেম কন্ট্রোলের সাউন্ড</label><input id="p8SfxVolume" type="range" min="0" max="100" step="5" value="80" aria-label="Game control sound volume"><output id="p8SfxVolumeValue" for="p8SfxVolume">80%</output></div><div class="p8PreferenceRow"><span>এই সেশনে খেলার সময়</span><strong id="p8PlayTime">00:00</strong></div><div class="p8PreferenceRow"><label for="p8BreakMinutes">বিরতির স্মরণিকা</label><select id="p8BreakMinutes"><option value="0">বন্ধ</option><option value="15">১৫ মিনিট</option><option value="30">৩০ মিনিট</option><option value="60">৬০ মিনিট</option></select></div><p class="p8PreferenceNote">গ্রাফিক্স সেটিংস শুধু দৃশ্যমান প্রভাব বদলায়; গেমের ফল বা অ্যাকাউন্টের হিসাব নয়।</p></details>
+    <details class="p8GamePreferences"><summary>গেম সেটিংস</summary><div class="p8PreferenceRow"><label for="p8GraphicsQuality">গ্রাফিক্স</label><select id="p8GraphicsQuality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div><div class="p8PreferenceRow"><label for="p8SfxVolume">গেম ইফেক্টের সাউন্ড</label><input id="p8SfxVolume" type="range" min="0" max="100" step="5" value="80" aria-label="Game control sound volume"><output id="p8SfxVolumeValue" for="p8SfxVolume">80%</output></div><div class="p8PreferenceRow"><span>এই সেশনে খেলার সময়</span><strong id="p8PlayTime">00:00</strong></div><div class="p8PreferenceRow"><label for="p8BreakMinutes">বিরতির স্মরণিকা</label><select id="p8BreakMinutes"><option value="0">বন্ধ</option><option value="15">১৫ মিনিট</option><option value="30">৩০ মিনিট</option><option value="60">৬০ মিনিট</option></select></div><p class="p8PreferenceNote">গ্রাফিক্স সেটিংস শুধু দৃশ্যমান প্রভাব বদলায়; গেমের ফল বা অ্যাকাউন্টের হিসাব নয়।</p></details>
     <p class="homeDemoNote">গেমের কয়েন ভার্চুয়াল। নগদে রূপান্তর করা যায় না।</p>
   </section>
 <section id="screen-crazyshow" class="screen hidden crazyShowScreen">
@@ -1606,10 +1606,12 @@ async function spin(){
    turn+=6*360+(target-current+360)%360;
    const rot=$('wheelRot');rot.style.transition='transform 4s cubic-bezier(.12,.66,.08,1)';rot.style.transform='rotate('+turn+'deg)';
    void window.Play80Cloud.refreshGameWallet();
+   window.Play80GameAudio?.play('wheel','wheel');
    await new Promise(resolve=>setTimeout(resolve,4100));
    if(window.Play80Cloud.user()?.id!==round.user)return;
    result.textContent=reward?'🎉 '+wheelValues[index]+'× — '+reward.toLocaleString('en-US')+' demo coins awarded!':'💣 BOMB — '+stake.toLocaleString('en-US')+' coins spent.';
    result.className=reward?'result win':'result';
+   window.Play80GameAudio?.play('wheel','result');
  }catch(error){
    // An uncertain transport failure retains the operation ID for an idempotent retry.
    if(/পর্যাপ্ত ব্যবহারযোগ্য|Invalid demo spin|Round stake mismatch|Verified demo player/.test(error.message)){
@@ -1656,7 +1658,7 @@ function diceCancel(){
 function roll(){
  if(rolling||!choice||screen!=='dice')return;
  const selected=choice,serial=++dicePractice.serial,a=diceFace(),b=diceFace();
- rolling=true;diceSetControls();ludoSfx('roll');$('diceArt').classList.add('diceRolling');$('dicePhase').textContent='ROLLING…';$('diceResult').textContent='ডাইস ঘুরছে…';
+ rolling=true;diceSetControls();window.Play80GameAudio?.play('dice','roll');$('diceArt').classList.add('diceRolling');$('dicePhase').textContent='ROLLING…';$('diceResult').textContent='ডাইস ঘুরছে…';
  let updates=0;dicePractice.timer=setInterval(()=>{
   if(serial!==dicePractice.serial||screen!=='dice'||document.hidden){diceCancel();return;}
   if(updates%3===0){show3dDice(0,diceFace());show3dDice(1,diceFace());}
@@ -1664,7 +1666,7 @@ function roll(){
   clearInterval(dicePractice.timer);dicePractice.timer=null;
   show3dDice(0,a);show3dDice(1,b);$('diceArt').classList.remove('diceRolling');
   const sum=a+b,group=diceGroup(sum),matched=group===selected;
-   ludoSfx(matched?'capture':'step');
+   window.Play80GameAudio?.play('dice','result');
   dicePractice.count++;if(matched)dicePractice.correct++;
   dicePractice.history.unshift({a,b,sum});dicePractice.history=dicePractice.history.slice(0,12);diceRenderHistory();
   document.querySelectorAll('#choices [data-choice]').forEach(btn=>btn.toggleAttribute('data-result-match',Number(btn.dataset.choice)===group));
@@ -1764,7 +1766,15 @@ function createDice(el){
 }
 createDice($('dieOne'));createDice($('dieTwo'));
 let cubeTwist=[0,0];
-function show3dDice(i,value){const orientations={1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};const [rawX,rawY]=orientations[value];const x=rawX-17,y=rawY-18;cubeTwist[i]+=720;$(['dieOne','dieTwo'][i]).style.transform='rotateX('+(cubeTwist[i]+x)+'deg) rotateY('+(cubeTwist[i]+y)+'deg)'}
+function show3dDice(i,value){
+ const orientations={1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
+ if(!orientations[value]||![0,1].includes(i))return;
+ const [rawX,rawY]=orientations[value],die=$(['dieOne','dieTwo'][i]);
+ cubeTwist[i]+=720;
+ // Viewing tilt is applied after orienting the selected face.
+ die.style.transform='rotateX(-17deg) rotateY(-18deg) rotateX('+(cubeTwist[i]+rawX)+'deg) rotateY('+(cubeTwist[i]+rawY)+'deg)';
+ die.dataset.face=String(value);die.setAttribute('aria-label','Die '+(i+1)+': '+value);
+}
 show3dDice(0,5);show3dDice(1,2);
 // Sky Flight v2.2: offline simulation using non-redeemable demo coins.
 // Crash multipliers are independent of participant spending and account balances.
@@ -1784,9 +1794,9 @@ function flightCountdownTick(){if(screen!=='flight'||document.hidden){flightPaus
 function flightResume(){if(screen!=='flight'||document.hidden)return;if(flightPauseAt!==null){const offset=performance.now()-flightPauseAt;flightDeadline+=offset;flightStartTime+=offset;flightPauseAt=null;}if(flightRound.phase==='idle'||flightRound.phase==='crashed'){flightStart();return;}if(flightRound.phase==='betting'&&flightTimer===null){flightCountdownTick();if(flightRound.phase==='betting')flightTimer=setInterval(flightCountdownTick,200);}else if(flightRound.phase==='flying'&&!flightFrame)flightFrame=requestAnimationFrame(flightTick);}
 function flightStart(){if(screen!=='flight'||document.hidden||flightRound.phase!=='idle'&&flightRound.phase!=='crashed')return;flightPauseAt=null;if(flightRestartTimeout){clearTimeout(flightRestartTimeout);flightRestartTimeout=null;}clearInterval(flightTimer);cancelAnimationFrame(flightFrame);flightRound={phase:'betting',wager:0,crashAt:flightRandomCrash(),cashed:false,auto:1.5,autoEnabled:true,seconds:6};$('flightStage').classList.remove('crashed');flightScore=1;flightDraw(0);$('flightPhase').textContent='JOIN THE ROUND';$('flightCountdown').textContent='6 seconds to take off';flightSetStatus('Select coins and place your stake before the countdown ends.');flightUpdateButtons();flightDeadline=performance.now()+6000;flightTimer=setInterval(flightCountdownTick,200)}
 function flightPlaceCoins(){if(flightRound.phase!=='betting'||flightRound.wager)return;const stake=Number($('flightStake').value);if(!Number.isSafeInteger(stake)||stake<10){toast('Enter at least 10 whole demo coins');return}const auto=Number($('flightAuto').value),enabled=$('flightAutoToggle').checked;if(enabled&&(!Number.isFinite(auto)||auto<1.15||auto>50)){toast('Auto cash out must be 1.15×–50.00×');return}if(!debitCoins(stake,'Sky Flight — '+stake+' demo coins committed')){toast('Insufficient demo coins');return}flightRound.wager=stake;flightRound.auto=enabled?auto:1.5;flightRound.autoEnabled=enabled;state.games++;save();$('flightBalance').textContent=available().toLocaleString('en-US');flightSetStatus(stake.toLocaleString('en-US')+' coins locked for this round'+(enabled?' • Auto cash out '+auto.toFixed(2)+'×':' • Manual cash out')+'.');flightUpdateButtons()}
-function flightLiftOff(){if(flightRound.phase!=='betting')return;flightRound.phase='flying';flightStartTime=performance.now();flightScore=1;$('flightPhase').textContent='FLIGHT IN PROGRESS';$('flightCountdown').textContent='Plane in the air — cash out before the crash';if(!flightRound.wager)flightSetStatus('Spectator round — no coins at risk.');else flightSetStatus('Flying • '+flightRound.wager.toLocaleString('en-US')+' coins at risk.');flightUpdateButtons();flightFrame=requestAnimationFrame(flightTick)}
+function flightLiftOff(){if(flightRound.phase!=='betting')return;window.Play80GameAudio?.play('flight','takeoff');flightRound.phase='flying';flightStartTime=performance.now();flightScore=1;$('flightPhase').textContent='FLIGHT IN PROGRESS';$('flightCountdown').textContent='Plane in the air — cash out before the crash';if(!flightRound.wager)flightSetStatus('Spectator round — no coins at risk.');else flightSetStatus('Flying • '+flightRound.wager.toLocaleString('en-US')+' coins at risk.');flightUpdateButtons();flightFrame=requestAnimationFrame(flightTick)}
 function flightCashOut(mode){if(flightRound.phase!=='flying'||flightRound.cashed||!flightRound.wager)return false;if(flightScore>=flightRound.crashAt)return false;flightRound.cashed=true;const gross=Math.floor(flightRound.wager*flightScore);state.points+=gross;state.earned+=gross;addGameEntry(gross,'Sky Flight — '+(mode==='auto'?'Auto':'Manual')+' cash out at '+flightScore.toFixed(2)+'×');$('flightBalance').textContent=available().toLocaleString('en-US');flightSetStatus('✓ '+(mode==='auto'?'Auto':'Manual')+' cash out • +'+gross.toLocaleString('en-US')+' coins at '+flightScore.toFixed(2)+'× • flight continues.',true);flightUpdateButtons();return true}
-function flightCrash(){flightRound.phase='crashed';cancelAnimationFrame(flightFrame);flightFrame=0;flightScore=flightRound.crashAt;state.lastFlight=flightScore;state.bestFlight=Math.max(state.bestFlight,flightScore);save();flightDisplay();$('flightStage').classList.add('crashed');$('flightPhase').textContent='💥 CRASH';$('flightCountdown').textContent='Round ended at '+flightScore.toFixed(2)+'×';flightSetStatus(flightRound.wager?(flightRound.cashed?'You cashed out before the crash!':'💥 CRASHED — lost '+flightRound.wager.toLocaleString('en-US')+' demo coins.'):'Plane crashed at '+flightScore.toFixed(2)+'× • No coins played.',flightRound.cashed);flightUpdateButtons();flightRestartTimeout=setTimeout(()=>{flightRestartTimeout=null;if(screen==='flight'&&!document.hidden&&flightRound.phase==='crashed')flightStart()},1200)}
+function flightCrash(){window.Play80GameAudio?.play('flight','stop');flightRound.phase='crashed';cancelAnimationFrame(flightFrame);flightFrame=0;flightScore=flightRound.crashAt;state.lastFlight=flightScore;state.bestFlight=Math.max(state.bestFlight,flightScore);save();flightDisplay();$('flightStage').classList.add('crashed');$('flightPhase').textContent='💥 CRASH';$('flightCountdown').textContent='Round ended at '+flightScore.toFixed(2)+'×';flightSetStatus(flightRound.wager?(flightRound.cashed?'You cashed out before the crash!':'💥 CRASHED — lost '+flightRound.wager.toLocaleString('en-US')+' demo coins.'):'Plane crashed at '+flightScore.toFixed(2)+'× • No coins played.',flightRound.cashed);flightUpdateButtons();flightRestartTimeout=setTimeout(()=>{flightRestartTimeout=null;if(screen==='flight'&&!document.hidden&&flightRound.phase==='crashed')flightStart()},1200)}
 function flightTick(){flightFrame=0;if(screen!=='flight'||document.hidden){flightPause();return;}if(flightRound.phase!=='flying')return;const elapsed=performance.now()-flightStartTime;const next=Math.min(50,Math.exp(elapsed/2450));const threshold=flightRound.auto; // an auto claim succeeds only if its threshold precedes the crash
 if(flightRound.wager&&!flightRound.cashed&&flightRound.autoEnabled&&threshold<=next&&threshold<flightRound.crashAt){flightScore=threshold;flightCashOut('auto')}
 if(next>=flightRound.crashAt){flightCrash();return}
@@ -2584,7 +2594,7 @@ function arButton(label,action,secondary=false,disabled=false){const b=document.
 function arSetActions(...items){arActions.replaceChildren();items.forEach(x=>arActions.append(x))}
 function arMarkup(html){arPlay.innerHTML=html}
 function arBegin(){if(arc.live){toast('Finish the current round first');return false}if(!debitCoins(arc.game==='plinko'?(arc.stake||10):10,ARCADE_GAMES[arc.game].name+' • play cost')){arHelp('Insufficient free-play coins. Request demo coins from your wallet.');return false}arc.live=true;arc.complete=false;arc.id=++arcCounter;return true}
-function arEnd(payout,explain){if(!arc.live||arc.complete)return;arc.complete=true;arc.live=false;arc.finished=true;if(payout>0){award(payout,ARCADE_GAMES[arc.game].name+' • '+explain)}else{state.games++;addGameEntry(0,ARCADE_GAMES[arc.game].name+' • '+explain)}arHelp(explain+' · '+(payout?'+'+arNum(payout):'0')+' coins returned.');arSetActions(arButton('PLAY AGAIN • '+(arc.game==='plinko'?(arc.stake||10):10)+' COINS','reset'));}
+function arEnd(payout,explain){if(!arc.live||arc.complete)return;window.Play80GameAudio?.play('arcade','result');arc.complete=true;arc.live=false;arc.finished=true;if(payout>0){award(payout,ARCADE_GAMES[arc.game].name+' • '+explain)}else{state.games++;addGameEntry(0,ARCADE_GAMES[arc.game].name+' • '+explain)}arHelp(explain+' · '+(payout?'+'+arNum(payout):'0')+' coins returned.');arSetActions(arButton('PLAY AGAIN • '+(arc.game==='plinko'?(arc.stake||10):10)+' COINS','reset'));}
 function arOpen(game){if(!ARCADE_GAMES[game])return;$('screen-arcade').classList.toggle('cup-focus',game==='cups');arc={game,live:false,finished:false,id:++arcCounter,stake:10};$('arcadeStakeLabel').textContent=game==='plinko'?'10 / 20 / 50 COINS':'10 COINS / ROUND';$('arcadeHero').textContent=ARCADE_GAMES[game].symbol;$('arcadeTitle').textContent=ARCADE_GAMES[game].name;$('arcadeDescription').textContent=ARCADE_GAMES[game].desc;$('arcadeHelp').textContent=ARCADE_GAMES[game].help;go('arcade');document.body.classList.toggle('p8-local-practice',!serverArcadeGames.has(game));arRender()}
 function arRender(){const g=arc.game;arPlay.classList.remove('forestArena');arActions.replaceChildren();if(g==='carnival'){arMarkup('<div class="arcadeWheel" id="arcWheel"><span>🎁</span></div>');arHelp('Spin the carnival wheel for a random virtual-coin prize.');arSetActions(arButton('SPIN • 10 COINS','spin'))}
 else if(g==='cups'){
@@ -2651,7 +2661,7 @@ async function arServerRound(){
    $('kenoResult').textContent='Draw: '+[...r.drawn].sort((a,b)=>a-b).join(', ')+' • '+r.hits+' hits';
   }
   if(arc!==view||window.Play80Cloud.user()?.id!==account.id)return;
-  view.complete=true;view.finished=true;
+  view.complete=true;view.finished=true;window.Play80GameAudio?.play('arcade','result');
   arHelp(Number(r.net)>0?'জয় · +'+arNum(r.net)+' ডেমো কয়েন':Number(r.net)<0?'পরাজয় · −'+arNum(-r.net)+' ডেমো কয়েন':'ড্র · ব্যালেন্স অপরিবর্তিত');
   arSetActions(arButton('PLAY AGAIN','reset'));
  }catch(error){
@@ -2997,6 +3007,22 @@ cwBuildSpots();cwDraw();cwRenderAudio();cwRefresh();
  try{const saved=localStorage.getItem('p8.controls.sfx');if(saved!==null&&saved!==''&&Number.isFinite(Number(saved)))volume=Math.max(0,Math.min(100,Number(saved)));}catch(_){}
  const update=()=>{volume=Math.max(0,Math.min(100,Number(control.value)));value.textContent=volume+'%';try{localStorage.setItem('p8.controls.sfx',String(volume))}catch(_){}};
  control.value=String(volume);update();control.addEventListener('input',update);
+ const cues={tap:[420,240,.08],roll:[160,85,.32],wheel:[320,140,.42],takeoff:[125,290,.46],stop:[180,75,.30],result:[420,520,.18]};
+ async function play(game,event){
+  const section=$('screen-'+game),cue=cues[event];
+  if(!cue||!section||section.classList.contains('hidden')||document.hidden||!volume||document.body.classList.contains('p8-auth-locked'))return;
+  if((game==='crazyshow'&&!cwMusicOn)||(game==='ludo'&&!ludoSfxEnabled))return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{
+   if(!context)context=new AC();if(context.state==='suspended')await context.resume();
+   if(document.hidden||section.classList.contains('hidden')||!volume)return;
+   const [from,to,duration]=cue,t=context.currentTime,osc=context.createOscillator(),gain=context.createGain();
+   osc.type=event==='roll'?'triangle':'sine';osc.frequency.setValueAtTime(from,t);osc.frequency.exponentialRampToValueAtTime(to,t+duration*.8);
+   gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(volume*.0014,t+.012);gain.gain.exponentialRampToValueAtTime(.001,t+duration-.005);
+   osc.connect(gain);gain.connect(context.destination);osc.start(t);osc.stop(t+duration);osc.onended=()=>{osc.disconnect();gain.disconnect()};
+  }catch(_){}
+ }
+ window.Play80GameAudio=Object.freeze({play});
  const catalogs=new Set(['screen-home','screen-bet','screen-tournament','screen-account','screen-menu','screen-owner-wallet','screen-remote-owner']);
  document.addEventListener('click',async e=>{
    if(!e.isTrusted||document.hidden||!volume||document.body.classList.contains('p8-auth-locked'))return;
@@ -3004,17 +3030,7 @@ cwBuildSpots();cwDraw();cwRenderAudio();cwRefresh();
    if(!section||section.classList.contains('hidden')||catalogs.has(section.id)||button.disabled||button.hasAttribute('data-open')||button.id==='rollBtn'||button.id==='ludoSfxToggle'||button.id==='cwAudioBtn'||button.id==='flightMusicToggle')return;
    if((section.id==='screen-crazyshow'&&!cwMusicOn)||(section.id==='screen-ludo'&&!ludoSfxEnabled)||(section.id==='screen-flight'&&!flightMusicEnabled))return;
    const now=performance.now();if(now-last<55)return;last=now;
-   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-   try{
-    if(!context)context=new AC();
-    if(context.state==='suspended')await context.resume();
-    if(document.hidden||section.classList.contains('hidden'))return;
-    const t=context.currentTime,osc=context.createOscillator(),gain=context.createGain();
-    osc.type='triangle';osc.frequency.setValueAtTime(420,t);osc.frequency.exponentialRampToValueAtTime(240,t+.065);
-    gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(volume*.0012,t+.008);gain.gain.exponentialRampToValueAtTime(.001,t+.075);
-    osc.connect(gain);gain.connect(context.destination);osc.start(t);osc.stop(t+.08);
-    osc.onended=()=>{osc.disconnect();gain.disconnect()};
-   }catch(_){}
+   await play(section.id.slice(7),'tap');
  },true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&context?.state==='running')void context.suspend().catch(()=>{});});
 })();
