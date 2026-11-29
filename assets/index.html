@@ -1449,9 +1449,14 @@ button.p8-thread-preview{text-align:left;position:relative;display:grid;gap:5px;
 </dialog>
 <style>
 /* Keep category navigation on catalogs only; the wallet header stays above scrolling game content. */
-.play80TopTabs{position:static;display:none}
-body:not(.p8-auth-locked):has(#screen-home:not(.hidden),#screen-bet:not(.hidden),#screen-tournament:not(.hidden) #p8TournamentCatalog:not(.hidden)) .play80TopTabs{display:grid}
-.app > .top{position:sticky;top:0;z-index:95;background:#090b18}
+/* Category bar belongs to catalogs, never to an active game. */
+.play80TopTabs{position:static!important;display:none!important}
+body.p8-catalog-tabs:not(.p8-auth-locked) .play80TopTabs:not([hidden]){display:grid!important}
+.app > .top{position:sticky!important;top:0!important;z-index:95!important;background:#090b18}
+body.p8-game-content:not(.p8-auth-locked) .app>.top{display:flex!important}
+body.p8-game-content:not(.p8-auth-locked) .app>.top .walletBadge{display:block!important;flex:none}
+body.p8-game-content .app>.top .logo{min-width:0}
+@media(max-width:360px){body.p8-game-content .app>.top{gap:5px;padding-inline:8px}body.p8-game-content .app>.top .walletBadge{font-size:11px;padding:7px 8px}body.p8-game-content .app>.top .logo .small{display:none}}
 #screen-arcade:not(.cup-focus)>.center{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 12px}
 #screen-arcade:not(.cup-focus) .arcadeHero{width:40px;height:40px;font-size:25px;margin:0;border-radius:10px;flex:none}
 #screen-arcade:not(.cup-focus) #arcadeDescription{display:none}
@@ -3092,5 +3097,29 @@ window.Play80LudoView={
 <script src="play80_practice_2048.js"></script>
 <script src="play80_bet_arena.js"></script>
 <script src="play80_rules_gate.js"></script>
+<script>
+// Use the actual visible screen, including screens opened outside go().
+(function(){
+ const body=document.body,main=document.querySelector('.app > .main'),tabs=document.querySelector('.play80TopTabs');
+ if(!main||!tabs)return;
+ function syncGameChrome(){
+  const screens=Array.from(main.children).filter(node=>node.classList.contains('screen')&&!node.classList.contains('hidden')&&!node.hidden);
+  const active=screens.length===1?screens[0]:null;
+  const catalog=!!active&&(active.id==='screen-home'||active.id==='screen-bet'||(active.id==='screen-tournament'&&!!active.querySelector('#p8TournamentCatalog:not(.hidden):not([hidden])')));
+  const unlocked=!body.classList.contains('p8-auth-locked');
+  const accountScreens=new Set(['screen-home','screen-bet','screen-tournament','screen-account','screen-menu','screen-owner-wallet','screen-remote-owner']);
+  const game=!!active&&!catalog&&(!accountScreens.has(active.id)||active.id==='screen-tournament');
+  const show=unlocked&&catalog;
+  body.classList.toggle('p8-catalog-tabs',show);
+  body.classList.toggle('p8-game-content',unlocked&&game);
+  if(tabs.hidden===show)tabs.hidden=!show;
+ }
+ const observer=new MutationObserver(syncGameChrome);
+ observer.observe(main,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']});
+ observer.observe(body,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('play80:screen-changed',syncGameChrome);
+ syncGameChrome();
+})();
+</script>
 </body>
 </html>
