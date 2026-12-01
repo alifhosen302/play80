@@ -32,7 +32,7 @@ try:
    assert not page.locator('#screen-account .p8AuthHero h1').is_visible()
    assert not page.locator('#screen-account .p8AuthHero p').is_visible()
    assert not page.locator('#screen-account .p8CoinDisclaimer').is_visible()
-   for selector in ['#p8ModeLogin','#p8ModeSignup','#cloudLoginEmail','#cloudLoginPassword','#cloudLogin','#cloudNotice','#cloudRecover','#cloudSignedOut > details > summary','#cloudSignedOut > details + button','#p8FirstOwnerSignup']:
+   for selector in ['#p8ModeLogin','#p8ModeSignup','#cloudLoginEmail','#cloudLoginPassword','#cloudLogin','#cloudNotice','#cloudRecover','#cloudSignedOut > details:not(.p8-coin-terms) > summary','#cloudSignedOut > details:not(.p8-coin-terms) + button','#p8FirstOwnerSignup']:
     element=page.locator(selector)
     assert element.is_visible(),selector+' not visible'
     rect=element.bounding_box()
