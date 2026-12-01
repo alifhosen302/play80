@@ -12,5 +12,6 @@ adb install "$candidate"
 launch
 adb uninstall "$package"
 adb install "$RUNNER_TEMP/update-base.apk"
+launch
 adb install -r "$candidate"
 launch
