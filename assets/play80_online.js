@@ -77,7 +77,7 @@
     const on=!!session?.access_token && verifiedAuth;
     document.body.classList.toggle('p8-auth-locked',!on);
     document.getElementById('screen-account')?.classList.toggle('hidden',!on?false:document.getElementById('screen-account')?.classList.contains('hidden'));
-    if(!on){$('p8BonusOfferDialog')?.close();window.scrollTo(0,0);}
+    if(!on){$('p8CampaignDialog')?.close();$('p8BonusOfferDialog')?.close();window.scrollTo(0,0);}
     show('cloudSignedOut',!on);show('cloudSignedIn',on);
     show('cloudOwnerEntry',on&&isStaff());show('cloudOwnerAuthBlocked',!on||!isStaff());show('cloudOwnerContent',on&&isStaff());show('play80OwnerWalletContent',on&&isStaff());
     if(menuReady && on){renderMenu();syncFooter();}
@@ -652,6 +652,7 @@
   setInterval(()=>{
     if(activeGameCode&&session&&document.visibilityState!=='hidden') reportGame(activeGameCode,'heartbeat');
   },40000);
+  const campaigns=installPlay80Campaigns(db,()=>verifiedAuth?session?.user:null);
   window.Play80Cloud=Object.freeze({
     user:()=>verifiedAuth?session?.user||null:null,
     botArena:async(payload)=>raw('/functions/v1/bot-arena','POST',payload,await token()),
@@ -1671,6 +1672,7 @@
     if(isStaff()){
       add('প্রোফাইল',account('profile'));
       add('ডিপোজিট ও উইথড্র রিকোয়েস্ট',staff('wallet'),'wallet',quick);
+      if(isOwner())add('প্রচার পরিচালনা',campaigns.manage);
       if(isOwner())add('ডিপোজিটের নম্বর চেঞ্জ করুন',account('numbers'));
       add('ড্যাশবোর্ড',staff('stats'),null,quick);
       add('ইউজার দেখুন',staff('users'));

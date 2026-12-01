@@ -137,3 +137,18 @@ dialog#play80ActionPin::backdrop {
 #p8BonusOfferDialog :is(h2, strong) {
   color: var(--royal-gold);
 }
+
+.play80-campaign-dialog {
+  max-width: min(92vw, 32rem);
+  max-height: 90dvh;
+  overflow: auto;
+  border: 1px solid var(--royal-border);
+  border-radius: 1rem;
+  background: var(--royal-surface);
+  color: var(--royal-white);
+}
+
+.play80-campaign-dialog::backdrop { background: #100518cf; }
+.play80-campaign-dialog img { display: block; max-width: 100%; max-height: 68dvh; margin: auto; object-fit: contain; }
+.play80-campaign-dialog form { display: grid; gap: .6rem; margin-block: 1rem; }
+.play80-campaign-dialog input { max-width: 100%; }
