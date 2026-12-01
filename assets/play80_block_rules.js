@@ -24,12 +24,19 @@
   const COLORS=['#ef547b','#35bcec','#f5c641','#58d88a','#a779ff','#fb9146'];
   const makePieces=(random=Math.random)=>Array.from({length:3},()=>({shape:SHAPES[Math.floor(random()*SHAPES.length)],color:COLORS[Math.floor(random()*COLORS.length)]}));
   function cellsFor(piece,row,col){
-    if(!piece||!Number.isInteger(row)||!Number.isInteger(col))return null;
-    const positions=piece.shape.map(([r,c])=>[row+r,col+c]);
-    if(positions.some(([r,c])=>r<0||c<0||r>=SIZE||c>=SIZE))return null;
-    return positions.map(([r,c])=>r*SIZE+c);
+    if(!piece||!Number.isInteger(row)||!Number.isInteger(col)||!Array.isArray(piece.shape)||piece.shape.length===0||piece.shape.length>SIZE*SIZE)return null;
+    const cells=new Set();
+    for(const offset of piece.shape){
+      if(!Array.isArray(offset)||offset.length!==2||!Number.isInteger(offset[0])||!Number.isInteger(offset[1]))return null;
+      const r=row+offset[0],c=col+offset[1];
+      if(r<0||c<0||r>=SIZE||c>=SIZE)return null;
+      const cell=r*SIZE+c;
+      if(cells.has(cell))return null;
+      cells.add(cell);
+    }
+    return [...cells];
   }
-  function canPlace(board,piece,row,col){const cells=cellsFor(piece,row,col);return !!cells&&cells.every(i=>!board[i]);}
+  function canPlace(board,piece,row,col){const cells=cellsFor(piece,row,col);return Array.isArray(board)&&board.length===SIZE*SIZE&&!!cells&&cells.every(i=>!board[i]);}
   function place(board,piece,row,col){
     if(!canPlace(board,piece,row,col))return null;
     const next=board.slice(),cells=cellsFor(piece,row,col);for(const i of cells)next[i]=piece.color;

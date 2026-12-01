@@ -21,6 +21,7 @@ try:
   page.wait_for_timeout(350)
   assert page.locator('#screen-account').is_visible(),'Login should be first page'
   assert page.locator('#screen-home').is_hidden(),'No game before login'
+  assert page.locator('body').evaluate("el => getComputedStyle(el).backgroundColor") == 'rgb(16, 5, 24)'
   assert page.locator('.play80TopTabs').is_hidden(),'Game tabs hidden before login'
   assert page.locator('#screen-account').bounding_box()['y'] < 60,'Account was pushed below the app; blank page bug'
   page.locator('#p8ModeSignup').click()
@@ -56,6 +57,9 @@ try:
    assert page.locator('#tourJoin').is_hidden()
    page.locator('#p8TourPractice').click()
    page.locator('#screen-skill-preview').wait_for(state='visible')
+   assert page.locator('.play80TopTabs').is_hidden(),'Catalog tabs must stay outside gameplay'
+   assert page.locator('#headerCoins').is_visible(),'Coin balance remains visible in the game'
+   assert page.locator('.app > .top').evaluate("el => getComputedStyle(el).position") == 'sticky'
    page.locator('#p8SkillStart').click()
    if game=='candy': assert page.locator('#p8SkillCandy button').count()==49
    else: assert page.locator('#p8SkillCanvas').is_visible()

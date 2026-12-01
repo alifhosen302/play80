@@ -1018,6 +1018,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 .p8BreakDialog{max-width:290px;width:calc(100% - 40px);border:1px solid #d4bb8c;background:#252030;color:#fff;border-radius:12px;padding:16px}
 .p8BreakDialog::backdrop{background:#1119}.p8BreakDialog button{width:100%;margin-top:8px;min-height:38px;border-radius:7px;border:1px solid #b9996f;background:#38334a;color:#fff}
 </style>
+<link rel="stylesheet" href="play80_royal.css">
 </head>
 <body class="p8-auth-locked">
 <div class="app">
@@ -2531,7 +2532,7 @@ setInterval(v27Countdown,1000);
 // play80 v2.8: ten original offline mini-games. All coin transactions are TEST VIRTUAL COINS ONLY.
 const ARCADE_GAMES={
  carnival:{name:'Carnival Wheel',symbol:'🎪',desc:'A vibrant game-show style wheel.',help:'Tap SPIN. A random wheel prize returns 0, 1×, 2×, 3× or 5× your 10-coin play cost.'},
- cups:{name:'Cup Shuffle',symbol:'🥤',desc:'Track the hidden ball.',help:'Watch the ball under one of 3 cups, follow 6 shuffles, then tap a cup. Find it to receive 30 coins.'},
+ cups:{name:'Cup Shuffle',symbol:'🥤',desc:'Track the hidden ball.',help:'Free visual tracking practice. Follow six faster swaps, then choose the cup. No coins are charged or awarded.'},
  apples:{name:'Apple Tree',symbol:'🍎',desc:'Find the safe apples.',help:'Reveal a tile in each row: 2 apples and 1 rotten apple per row. Cash out after any safe row; rotten ends the round.'},
  slots:{name:'Fruit Slots',symbol:'🍒',desc:'Spin 3 fruit reels.',help:'Three strawberries win 150 coins; other triple fruits win 60; any pair wins 15.'},
  roulette:{name:'Roulette',symbol:'🎯',desc:'Pick a color and spin.',help:'Pick Red or Black for a 20-coin win, or Green (0) for 100 coins. Each spin costs 10 test coins.'},
@@ -2551,12 +2552,12 @@ function arSetActions(...items){arActions.replaceChildren();items.forEach(x=>arA
 function arMarkup(html){arPlay.innerHTML=html}
 function arBegin(){if(arc.live){toast('Finish the current round first');return false}if(!debitCoins(arc.game==='plinko'?(arc.stake||10):10,ARCADE_GAMES[arc.game].name+' • play cost')){arHelp('Insufficient free-play coins. Request demo coins from your wallet.');return false}arc.live=true;arc.complete=false;arc.id=++arcCounter;return true}
 function arEnd(payout,explain){if(!arc.live||arc.complete)return;arc.complete=true;arc.live=false;arc.finished=true;if(payout>0){award(payout,ARCADE_GAMES[arc.game].name+' • '+explain)}else{state.games++;addGameEntry(0,ARCADE_GAMES[arc.game].name+' • '+explain)}arHelp(explain+' · '+(payout?'+'+arNum(payout):'0')+' coins returned.');arSetActions(arButton('PLAY AGAIN • '+(arc.game==='plinko'?(arc.stake||10):10)+' COINS','reset'));}
-function arOpen(game){if(!ARCADE_GAMES[game])return;$('screen-arcade').classList.toggle('cup-focus',game==='cups');arc={game,live:false,finished:false,id:++arcCounter,stake:10};$('arcadeStakeLabel').textContent=game==='plinko'?'10 / 20 / 50 COINS':'10 COINS / ROUND';$('arcadeHero').textContent=ARCADE_GAMES[game].symbol;$('arcadeTitle').textContent=ARCADE_GAMES[game].name;$('arcadeDescription').textContent=ARCADE_GAMES[game].desc;$('arcadeHelp').textContent=ARCADE_GAMES[game].help;go('arcade');document.body.classList.toggle('p8-local-practice',!serverArcadeGames.has(game));arRender()}
+function arOpen(game){if(!ARCADE_GAMES[game])return;$('screen-arcade').classList.toggle('cup-focus',game==='cups');arc={game,live:false,finished:false,id:++arcCounter,stake:10};$('arcadeStakeLabel').textContent=game==='cups'?'FREE PRACTICE':game==='plinko'?'10 / 20 / 50 COINS':'10 COINS / ROUND';$('arcadeHero').textContent=ARCADE_GAMES[game].symbol;$('arcadeTitle').textContent=ARCADE_GAMES[game].name;$('arcadeDescription').textContent=ARCADE_GAMES[game].desc;$('arcadeHelp').textContent=ARCADE_GAMES[game].help;go('arcade');document.body.classList.toggle('p8-local-practice',!serverArcadeGames.has(game));arRender()}
 function arRender(){const g=arc.game;arPlay.classList.remove('forestArena');arActions.replaceChildren();if(g==='carnival'){arMarkup('<div class="arcadeWheel" id="arcWheel"><span>🎁</span></div>');arHelp('Spin the carnival wheel for a random virtual-coin prize.');arSetActions(arButton('SPIN • 10 COINS','spin'))}
 else if(g==='cups'){
   arc.table=createCupTable(arPlay);
   arHelp('লাল বলটি অনুসরণ করুন।');
-  arSetActions(arButton('START SHUFFLE • 10 COINS','start'));
+  arSetActions(arButton('START FREE SHUFFLE','start'));
 }
 else if(g==='apples'){arPlay.classList.add('forestArena');arMarkup('<div class="arcadeGrid" style="grid-template-columns:repeat(3,1fr)" id="appleGrid">'+Array.from({length:15},(_,i)=>'<button type="button" data-apple="'+i+'" disabled>✦</button>').join('')+'</div>');arHelp('Start and reveal apples row by row, or cash out to collect.');arSetActions(arButton('START APPLE TREE • 10','start'))}
 else if(g==='slots'){arMarkup('<div class="arcadeMachine slotCabinet" id="slotFaces"><span class="slotReel">🍒</span><span class="slotReel">🍋</span><span class="slotReel">🍓</span></div>');arHelp('Triple 🍓 is the jackpot! All three matching fruits win.');arSetActions(arButton('SPIN • 10 COINS','spin'))}
@@ -2629,14 +2630,17 @@ function arAction(name){if(screen!=='arcade')return;const g=arc.game;if(name==='
 if(serverArcadeGames.has(g)){void arServerRound();return;}
 if(g==='carnival'&&name==='spin'){if(!arBegin())return;const id=arc.id;arSetActions();const opts=[0,10,20,50,0,30,10,20];const ix=arPick(opts.length);const prize=opts[ix];$('arcWheel').style.transform='rotate('+(1440+360*ix/8)+'deg)';arHelp('Wheel spinning...');setTimeout(()=>{if(arc.id!==id)return;$('arcWheel').querySelector('span').textContent=prize===0?'💣':prize+' 🪙';arEnd(prize,prize?'Prize '+prize:'No prize this round')},1450)}
 else if(g==='cups'&&name==='start'){
-  if(!arBegin())return;
+  if(arc.live)return;
+  arc.live=true;arc.complete=false;arc.id=++arcCounter;
   const id=arc.id;
   arc.ball=arPick(3);
   arc.pickable=false;
   arSetActions();
   arHelp('বলটি যে কাপের নিচে আছে, অনুসরণ করুন।');
-  arc.table.shuffle(arc.ball,()=>arc.id===id,arPick).then(done=>{
-    if(done&&arc.id===id){arc.pickable=true;arHelp('একটি কাপ বেছে নিন।');}
+  arc.table.shuffle(arc.ball,()=>arc.id===id&&screen==='arcade'&&!document.hidden,arPick,{freePractice:true}).then(done=>{
+    if(arc.id!==id)return;
+    if(done){arc.pickable=true;arHelp('একটি কাপ বেছে নিন।');}
+    else{arc.live=false;arc.pickable=false;arc.id=++arcCounter;arHelp('অনুশীলন বন্ধ হয়েছে। আবার শুরু করুন।');arSetActions(arButton('PLAY AGAIN • FREE','reset'));}
   });
 }
 else if(g==='apples'&&name==='start'){if(!arBegin())return;arc.row=0;arc.rotten=Array.from({length:5},()=>arPick(3));arHelp('Row 1: pick an apple');document.querySelectorAll('[data-apple]').forEach(b=>b.disabled=false);arSetActions(arButton('CASH OUT AFTER APPLES','cash',true,true))}
@@ -2670,14 +2674,17 @@ if(el.hasAttribute('data-ar-color')&&arc.game==='roulette'&&!arc.live){arc.bet=e
 if(el.hasAttribute('data-cup')&&arc.game==='cups'&&arc.live&&arc.pickable){
   const guess=Number(el.dataset.cup),id=arc.id;
   arc.pickable=false;
-  const slot=arc.table.reveal(guess,()=>arc.id===id);
-  arEnd(guess===arc.ball?30:0,guess===arc.ball?'Found the ball!':'Ball was under cup '+slot);
+  const slot=arc.table.reveal(guess,()=>arc.id===id&&screen==='arcade'&&!document.hidden);
+  if(slot===null){arc.live=false;arHelp('রাউন্ড বন্ধ হয়েছে। আবার শুরু করুন।');}
+  else{arc.live=false;arc.complete=true;arc.finished=true;arHelp(guess===arc.ball?'Found the ball!':'Ball was under cup '+slot);}
+  arSetActions(arButton('PLAY AGAIN • FREE','reset'));
   return;
 }
 if(el.hasAttribute('data-apple')&&arc.game==='apples'&&arc.live){const idx=Number(el.dataset.apple);if(Math.floor(idx/3)!==arc.row)return;const bad=idx%3===arc.rotten[arc.row];el.textContent=bad?'💥':'🍎';el.disabled=true;el.classList.add('revealed');if(bad){document.querySelectorAll('[data-apple]').forEach(b=>b.disabled=true);arEnd(0,'Rotten apple, round over');return}arc.row++;document.querySelectorAll('[data-apple]').forEach(b=>{b.disabled=Math.floor(Number(b.dataset.apple)/3)!==arc.row});if(arc.row===5){arEnd(60,'All five rows completed!')}else{arSetActions(arButton('CASH OUT • '+[0,12,18,25,35,60][arc.row]+' COINS','cash',true));arHelp('Safe apple! Next row '+(arc.row+1)+' or Cash Out.')};return}
 if(el.hasAttribute('data-mine')&&arc.game==='mines'&&arc.live&&!el.disabled){const idx=Number(el.dataset.mine),bad=arc.mines.has(idx);el.textContent=bad?'💥':'💎';el.disabled=true;el.classList.add('revealed');if(bad){document.querySelectorAll('[data-mine]').forEach(b=>b.disabled=true);arEnd(0,'Mine hit — try again');return}arc.safe++;if(arc.safe===7){arEnd(120,'All 7 gems revealed!');return}arSetActions(arButton('COLLECT • '+([0,12,18,30,45,65,90,120][arc.safe])+' COINS','cash',true));arHelp(arc.safe+' safe gems found. Reveal more or Collect.');return}
 if(el.hasAttribute('data-keno')&&arc.game==='keno'&&!arc.live){const n=Number(el.dataset.keno);if(arc.selected.includes(n))arc.selected=arc.selected.filter(x=>x!==n);else if(arc.selected.length<4)arc.selected.push(n);else{toast('Only 4 numbers');return}el.classList.toggle('selected',arc.selected.includes(n));$('kenoResult').textContent=arc.selected.length+'/4 selected';arSetActions(arButton('DRAW • 10 COINS','draw',false,arc.selected.length!==4));return}
 if(el.hasAttribute('data-scratch')&&arc.game==='scratch'&&arc.live&&!el.disabled){const idx=Number(el.dataset.scratch);if(arc.revealed.has(idx))return;arc.revealed.add(idx);el.textContent=arc.symbols[idx];el.classList.add('revealed');el.disabled=true;if(arc.revealed.size===9){const counts={};arc.symbols.forEach(x=>counts[x]=(counts[x]||0)+1);const most=Math.max(...Object.values(counts));const amount=most>=5?80:most===4?40:most===3?15:0;arEnd(amount,most+' matching fruit symbols')}else arHelp(arc.revealed.size+'/9 cards revealed.');return}}
+document.addEventListener('play80:screen-changed',e=>{if(e.detail!=='arcade'&&arc.game==='cups'&&arc.live){arc.id=++arcCounter;arc.live=false;arc.pickable=false;arHelp('অনুশীলন বন্ধ হয়েছে। আবার শুরু করুন।');arSetActions(arButton('PLAY AGAIN • FREE','reset'));}});
 arActions.addEventListener('click',e=>{const button=e.target.closest('[data-arc-action]');if(button)arAction(button.dataset.arcAction)});
 arPlay.addEventListener('click',arPickInGame);
 document.querySelectorAll('[data-arcade]').forEach(el=>el.addEventListener('click',()=>arOpen(el.dataset.arcade)));

@@ -1,0 +1,112 @@
+:root {
+  --royal-black: #100518;
+  --royal-purple: #290a45;
+  --royal-gold: #ffc629;
+  --royal-magenta: #ec19ff;
+  --royal-crimson: #920c32;
+  --royal-white: #f5f3ff;
+  --royal-muted: #ddd1e8;
+  --royal-border: #957144;
+  --royal-surface: linear-gradient(145deg, var(--royal-purple), #1a0927 80%);
+  --royal-metal: linear-gradient(150deg, #fff1b9, var(--royal-gold) 50%, #df9d31);
+  --royal-shadow: 0 8px 24px #08020fb3;
+}
+
+body,
+body.p8-auth-locked {
+  background: radial-gradient(ellipse at 50% 0, var(--royal-purple), transparent 32rem),
+              var(--royal-black);
+  color: var(--royal-white);
+}
+
+.app > .top {
+  background: linear-gradient(110deg, var(--royal-black), #210d31);
+  border-bottom-color: var(--royal-border);
+  backdrop-filter: none;
+  z-index: 92;
+}
+
+.app > .play80TopTabs,
+.app > .footerNav {
+  background: var(--royal-black);
+  border-color: var(--royal-border);
+}
+
+.app > .play80TopTabs {
+  position: relative;
+  top: auto;
+}
+
+body[data-play80-screen]:not([data-play80-screen="home"], [data-play80-screen="bet"], [data-play80-screen="tournament"]) .play80TopTabs,
+body[data-play80-screen="tournament"]:has(#p8TournamentDetail:not(.hidden)) .play80TopTabs {
+  display: none;
+}
+
+.app .top .walletBadge,
+.app .homeTournament {
+  background: var(--royal-surface);
+  color: var(--royal-gold);
+  border-color: var(--royal-border);
+}
+
+.app .gameCard,
+.app .play80Surface,
+.app #screen-account .cloudPanel,
+.app #screen-remote-owner .cloudPanel,
+.app .p8-account-summary,
+.app .p8TourCard,
+.app .hero {
+  background: var(--royal-surface);
+  border-color: var(--royal-border);
+  box-shadow: var(--royal-shadow);
+}
+
+.app .gameCard .desc,
+.app #screen-account .p8AuthHero small {
+  color: var(--royal-muted);
+}
+
+.app #screen-owner-wallet {
+  --wallet-panel: var(--royal-purple);
+  --wallet-line: var(--royal-border);
+  --wallet-text: var(--royal-muted);
+}
+
+.app :is(#cloudLogin, #cloudRegister, .homeTournament, .gameCard),
+dialog button {
+  transition: filter 140ms ease;
+}
+
+.app :is(#cloudLogin, #cloudRegister) {
+  background: var(--royal-metal);
+  color: var(--royal-black);
+  border-color: var(--royal-gold);
+}
+
+.app :is(#cloudLogin, #cloudRegister, .homeTournament, .gameCard):active:not(:disabled) {
+  filter: brightness(.88);
+}
+
+.app :is(button, input, select, textarea, a):focus-visible,
+dialog :is(button, input, select):focus-visible {
+  outline: 2px solid var(--royal-magenta);
+  outline-offset: 2px;
+}
+
+dialog#play80ActionPin {
+  background: var(--royal-surface);
+  border-color: var(--royal-border);
+  color: var(--royal-white);
+  box-shadow: var(--royal-shadow);
+}
+
+dialog#play80ActionPin::backdrop {
+  background: #100518cf;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app :is(#cloudLogin, #cloudRegister, .homeTournament, .gameCard),
+  dialog button {
+    transition: none;
+  }
+}

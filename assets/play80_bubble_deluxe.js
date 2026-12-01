@@ -17,7 +17,8 @@ const css=document.createElement('style');css.textContent=[
 ].join('\n');document.head.append(css);
 const canvas=$('p8BubbleCanvas'),ctx=canvas.getContext('2d'),COLS=8,ROWS=12,R=20,CX=22,D=46,Y0=33,DY=39;
 const palette=['#f44b78','#3fc5fa','#f9d34f','#62e89b','#aa78f9'];const rand=n=>Math.floor(Math.random()*n),position=(r,c)=>({x:CX+c*D+(r%2)*21,y:Y0+r*DY});
-let board=[],score=0,current=0,next=0,aim={x:200,y:120},moving=null,frame=0,effectFrame=0,effects=[],bombs=2,bombMode=false,swapped=false,over=false;
+let board=[],score=0,current=0,next=0,aim={x:200,y:120},moving=null,frame=0,effectFrame=0,effects=[],bombs=2,bombMode=false,swapped=false,over=false,lastTick=null;
+const visible=()=>!wrap.classList.contains('hidden')&&!root.classList.contains('hidden')&&!document.hidden;
 function ball(x,y,color,r=R){const grad=ctx.createRadialGradient(x-r*.4,y-r*.55,2,x,y,r);grad.addColorStop(0,'#fff');grad.addColorStop(.22,palette[color]);grad.addColorStop(.85,palette[color]);grad.addColorStop(1,'#2a103b');ctx.fillStyle=grad;ctx.shadowColor=palette[color];ctx.shadowBlur=6;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff9';ctx.lineWidth=1.5;ctx.stroke();}
 function draw(){
 const bg=ctx.createLinearGradient(0,0,0,590);bg.addColorStop(0,'#2b2059');bg.addColorStop(.67,'#11162c');bg.addColorStop(1,'#391b52');ctx.fillStyle=bg;ctx.fillRect(0,0,400,590);
@@ -45,7 +46,7 @@ function announce(s){$('p8BubbleMessage').textContent=s;$('p8BubbleScore').textC
 function neighbors(r,c){const center=position(r,c),out=[];for(let rr=Math.max(0,r-2);rr<=Math.min(ROWS-1,r+2);rr++)for(let cc=Math.max(0,c-2);cc<=Math.min(COLS-1,c+2);cc++)if((rr!==r||cc!==c)&&Math.hypot(position(rr,cc).x-center.x,position(rr,cc).y-center.y)<R*2.4)out.push([rr,cc]);return out;}
 function cluster(r,c,match){const seen=new Set(),stack=[[r,c]];while(stack.length){const [rr,cc]=stack.pop(),key=rr*COLS+cc;if(seen.has(key)||board[rr][cc]===null||!match(board[rr][cc]))continue;seen.add(key);for(const n of neighbors(rr,cc))stack.push(n);}return seen;}
 function removeBubble(r,c,kind){const color=board[r][c];if(color===null)return;const p=position(r,c);effects.push({...p,color,kind,start:performance.now(),duration:kind==='fall'?650:230});board[r][c]=null;}
-function animateEffects(){cancelAnimationFrame(effectFrame);if(!effects.length||wrap.classList.contains('hidden'))return;draw();if(effects.length)effectFrame=requestAnimationFrame(animateEffects);}
+function animateEffects(){cancelAnimationFrame(effectFrame);if(!effects.length||!visible())return;draw();if(effects.length)effectFrame=requestAnimationFrame(animateEffects);}
 function dropFloating(){const attached=new Set();for(let c=0;c<COLS;c++)if(board[0][c]!==null)for(const key of cluster(0,c,()=>true))attached.add(key);
 let fallen=0;for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c]!==null&&!attached.has(r*COLS+c)){removeBubble(r,c,'fall');fallen++;}score+=fallen*15;return fallen;}
 function land(b){
@@ -57,21 +58,24 @@ else{board[row][col]=b.color;const group=cluster(row,col,v=>v===b.color);if(grou
 if(board.every(r=>r.every(v=>v===null))){score+=300;over=true;announce('🏆 BOARD CLEARED! +300');}
 if(board.slice(10).some(r=>r.some(v=>v!==null))){over=true;announce('GAME OVER — bubbles reached the cannon');}
 updateButtons();draw();animateEffects();}
-function tick(){if(!moving)return;for(let n=0;n<2;n++){moving.x+=moving.vx/2;moving.y+=moving.vy/2;if(moving.x<R||moving.x>400-R){moving.x=Math.min(400-R,Math.max(R,moving.x));moving.vx=-moving.vx;}
+function tick(now){frame=0;if(!moving||!visible()){lastTick=null;return;}const dt=lastTick===null?1000/60:Math.max(0,Math.min(50,now-lastTick));lastTick=now;const units=dt/(1000/60),steps=Math.max(1,Math.ceil(units*2));for(let n=0;n<steps;n++){moving.x+=moving.vx*units/steps;moving.y+=moving.vy*units/steps;if(moving.x<R||moving.x>400-R){moving.x=Math.min(400-R,Math.max(R,moving.x));moving.vx=-moving.vx;}
 let hit=moving.y<=R+8;
 if(!hit)for(let r=0;r<ROWS&&!hit;r++)for(let c=0;c<COLS;c++)if(board[r][c]!==null&&Math.hypot(moving.x-position(r,c).x,moving.y-position(r,c).y)<R*2-3){hit=true;break;}
-if(hit){const shot=moving;moving=null;land(shot);break;}}
+if(hit){const shot=moving;moving=null;lastTick=null;land(shot);break;}}
 draw();if(moving)frame=requestAnimationFrame(tick);}
 function updateButtons(){$('p8BubbleBomb').disabled=bombs<=0||!!moving||over;$('p8BubbleBomb').textContent=(bombMode?'💣 CANCEL':'💣 BOMB')+' ×'+bombs;}
-function fire(){if(over||moving)return;let dx=aim.x-200,dy=Math.min(-32,aim.y-522),l=Math.hypot(dx,dy);moving={x:200,y:505,vx:dx/l*10,vy:dy/l*10,color:current,bomb:bombMode};
-if(bombMode){bombs--;bombMode=false;}current=next;next=rand(palette.length);swapped=false;updateButtons();tick();}
-function reset(){cancelAnimationFrame(frame);cancelAnimationFrame(effectFrame);effects=[];moving=null;score=0;over=false;bombs=2;bombMode=false;swapped=false;aim={x:200,y:110};board=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},()=>r<4?rand(palette.length):null));current=rand(palette.length);next=rand(palette.length);updateButtons();announce('Tap NEXT or cannon to swap · Aim above to fire');draw();}
+function fire(){if(!visible()||over||moving)return;let dx=aim.x-200,dy=Math.min(-32,aim.y-522),l=Math.hypot(dx,dy);moving={x:200,y:505,vx:dx/l*10,vy:dy/l*10,color:current,bomb:bombMode};
+if(bombMode){bombs--;bombMode=false;}current=next;next=rand(palette.length);swapped=false;updateButtons();lastTick=null;frame=requestAnimationFrame(tick);}
+function reset(){cancelAnimationFrame(frame);cancelAnimationFrame(effectFrame);frame=0;effectFrame=0;lastTick=null;effects=[];moving=null;score=0;over=false;bombs=2;bombMode=false;swapped=false;aim={x:200,y:110};board=Array.from({length:ROWS},(_,r)=>Array.from({length:COLS},()=>r<4?rand(palette.length):null));current=rand(palette.length);next=rand(palette.length);updateButtons();announce('Tap NEXT or cannon to swap · Aim above to fire');draw();}
 function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*400/r.width,y:(e.clientY-r.top)*590/r.height};}
-canvas.addEventListener('pointermove',e=>{if(!moving){const p=point(e);if(p.y<480){aim=p;draw();}}});
-canvas.addEventListener('pointerdown',e=>{if(wrap.classList.contains('hidden'))return;e.preventDefault();const p=point(e);if((Math.hypot(p.x-341,p.y-545)<=35)||(Math.abs(p.x-200)<=55&&p.y>=480)){swapBalls();return;}if(p.y>=480)return;aim=p;fire();});
-function swapBalls(){if(moving||over||swapped)return;[current,next]=[next,current];swapped=true;updateButtons();draw();announce('Current and next bubbles swapped');}
-$('p8BubbleBomb').addEventListener('click',()=>{if(bombs<1||moving||over)return;bombMode=!bombMode;updateButtons();draw();});
+canvas.addEventListener('pointermove',e=>{if(visible()&&!moving){const p=point(e);if(p.y<480){aim=p;draw();}}});
+canvas.addEventListener('pointerdown',e=>{if(!visible()||e.isPrimary===false)return;e.preventDefault();const p=point(e);if((Math.hypot(p.x-341,p.y-545)<=35)||(Math.abs(p.x-200)<=55&&p.y>=480)){swapBalls();return;}if(p.y>=480)return;aim=p;fire();});
+function swapBalls(){if(!visible()||moving||over||swapped)return;[current,next]=[next,current];swapped=true;updateButtons();draw();announce('Current and next bubbles swapped');}
+$('p8BubbleBomb').addEventListener('click',()=>{if(!visible()||bombs<1||moving||over)return;bombMode=!bombMode;updateButtons();draw();});
 function launch(){wrap.classList.remove('hidden');$('p8PracticeGrid').classList.add('hidden');$('p8PracticeShapes').classList.add('hidden');$('p8PracticeScore').classList.add('hidden');reset();}
-function hide(){wrap.classList.add('hidden');$('p8PracticeGrid').classList.remove('hidden');$('p8PracticeShapes').classList.remove('hidden');$('p8PracticeScore').classList.remove('hidden');cancelAnimationFrame(frame);cancelAnimationFrame(effectFrame);effects=[];moving=null;}
+function hide(){wrap.classList.add('hidden');$('p8PracticeGrid').classList.remove('hidden');$('p8PracticeShapes').classList.remove('hidden');$('p8PracticeScore').classList.remove('hidden');cancelAnimationFrame(frame);cancelAnimationFrame(effectFrame);frame=0;effectFrame=0;lastTick=null;effects=[];moving=null;}
+function syncAnimation(){if(!visible()){cancelAnimationFrame(frame);cancelAnimationFrame(effectFrame);frame=0;effectFrame=0;lastTick=null;return;}if(moving&&!frame)frame=requestAnimationFrame(tick);if(effects.length)animateEffects();}
+document.addEventListener('visibilitychange',syncAnimation);
+document.addEventListener('play80:screen-changed',syncAnimation);
 window.Play80BubbleDeluxe=Object.freeze({launch,hide,reset});
 })();

@@ -4,8 +4,8 @@
 (() => {
  'use strict';
  const SIZE=4, MAX_TILE=2**48;
- function validTile(n){return Number.isSafeInteger(n)&&n>=0&&n<=MAX_TILE&&(n===0||Number.isInteger(Math.log2(n)));}
- function validGrid(value){return Array.isArray(value)&&value.length===SIZE&&value.every(row=>Array.isArray(row)&&row.length===SIZE&&row.every(validTile));}
+ function validTile(n){return Number.isSafeInteger(n)&&n>=0&&n<=MAX_TILE&&(n===0||(n>=2&&2**Math.round(Math.log2(n))===n));}
+ function validGrid(value){return Array.isArray(value)&&value.length===SIZE&&Array.from(value).every(row=>Array.isArray(row)&&row.length===SIZE&&Array.from(row).every(validTile));}
  function compactLine(source){
    const nonzero=source.filter(x=>x!==0), result=[];
    let gain=0;

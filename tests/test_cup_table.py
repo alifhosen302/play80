@@ -19,4 +19,15 @@ with sync_playwright() as playwright:
     assert page.evaluate("table.reveal(1, () => true)") == 3
     assert page.locator('[data-cup]:disabled').count() == 3
     assert not page.evaluate("table.shuffle(2, () => false, () => 0)")
+    assert page.locator('[data-cup]:disabled').count() == 3
+    assert page.evaluate("table.reveal(0, () => true)") is None
+    # A canceled/previous round must not carry cup positions into the next round.
+    page.evaluate("""async () => {
+        const moves = [0,1, 1,0, 1,0, 1,0, 1,0, 1,0];
+        if (!await table.shuffle(0, () => true, () => moves.shift(), {freePractice:true})) throw Error('Aborted free practice round');
+    }""")
+    assert page.locator('[data-cup="0"]').get_attribute('aria-label') == 'Cup 3'
+    assert page.evaluate("table.reveal(-1, () => true)") is None
+    assert page.evaluate("table.reveal(0, () => true)") == 3
+    assert page.evaluate("table.reveal(0, () => true)") is None
     browser.close()
