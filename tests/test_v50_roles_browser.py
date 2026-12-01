@@ -534,7 +534,11 @@ try:
   page.locator('#cloudLoginEmail').fill('admin@example.invalid')
   page.locator('#cloudLoginPassword').fill('123456')
   page.locator('#cloudLogin').click()
-  page.locator('#screen-remote-owner').wait_for(state='visible')
+  page.locator('#screen-home').wait_for(state='visible')
+  assert page.locator('#screen-remote-owner').is_hidden(), 'Admin login must open Games'
+  page.reload()
+  page.locator('#screen-home').wait_for(state='visible')
+  assert page.locator('#screen-remote-owner').is_hidden(), 'Admin restored session must open Games'
   page.locator('#p8MenuButton').click()
   assert page.locator('.footerNav [data-p8-footer="support"]').is_visible()
   assert page.locator('#p8MenuItems').get_by_role('button',name='AI').is_visible()
