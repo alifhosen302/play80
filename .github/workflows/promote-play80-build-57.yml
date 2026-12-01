@@ -1,0 +1,38 @@
+name: Promote verified PLAY80 build
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/promote-play80-build-57.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.event.head_commit.message == 'Publish owner-approved PLAY80 build 57'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: qa-v5.2-unified-login-20261125
+      EXPECTED: sha256:44e45c8ec2ae06b007a0447414ff17901c18a1cbc48e20d2163146d0d04cd248
+      OLD_DIGEST: sha256:ce7d595070034c6ad8578126fa770c667f896ff89098c402e948a086dec4bab2
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PLAY80
+          run-id: 46651719654
+          github-token: ${{ github.token }}
+      - name: Verify and publish the tested APK
+        run: |
+          set -euo pipefail
+          printf '%s  PLAY80.apk\n' "${EXPECTED#sha256:}" | sha256sum -c -
+          release="repos/$GITHUB_REPOSITORY/releases/tags/$TAG"
+          assets="$(gh api "$release" --jq '.assets')"
+          test "$(jq -r '.[] | select(.name=="PLAY80_V5_2_GitHub_QA.apk") | .digest' <<< "$assets")" = "$OLD_DIGEST"
+          legacy="$(jq -r '.[] | select(.name=="PLAY80_V5_2_GitHub_QA.apk") | .id' <<< "$assets")"
+          test -n "$legacy"
+          if ! jq -e '.[] | select(.name=="PLAY80.apk")' <<< "$assets" >/dev/null; then
+            gh release upload "$TAG" PLAY80.apk -R "$GITHUB_REPOSITORY"
+          fi
+          test "$(gh api "$release" --jq '.assets[] | select(.name=="PLAY80.apk") | .digest')" = "$EXPECTED"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$legacy"
+          gh api "$release" --jq '.assets[] | select(.name=="PLAY80.apk") | .browser_download_url'
