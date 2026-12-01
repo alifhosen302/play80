@@ -28,7 +28,7 @@ begin
   delete from public.play80_campaigns where name='Active';
   get diagnostics changed = row_count;
   assert changed=0;
-end $;
+end $$;
 select set_config('test.jwt', '{"app_metadata":{"role":"owner"}}', false);
 update public.play80_popup_settings set enabled=false;
 select set_config('test.jwt', '{"app_metadata":{"role":"player"}}', false);

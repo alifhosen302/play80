@@ -88,9 +88,12 @@ with sync_playwright() as playwright:
     dialog.locator('input[type=file]').set_input_files({
         'name': 'poster.png',
         'mimeType': 'image/png',
-        'buffer': base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGNgAAIAAAUAAen63NgAAAAASUVORK5CYII='),
+        'buffer': base64.b64decode(page.evaluate("document.createElement('canvas').toDataURL('image/png').split(',')[1]")),
     })
-    dialog.get_by_alt_text('নতুন ছবির প্রিভিউ').wait_for()
+    try:
+        dialog.get_by_alt_text('নতুন ছবির প্রিভিউ').wait_for(timeout=5000)
+    except Exception as error:
+        raise AssertionError(dialog.get_by_role('status').inner_text()) from error
     dialog.get_by_role('button', name='ছবি যোগ করুন').click()
     dialog.get_by_role('button', name='New Gallery Poster').wait_for()
     assert page.evaluate("fixture.requests.some(r => r.method === 'POST' && r.payload.active === false)")
