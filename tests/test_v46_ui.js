@@ -31,7 +31,7 @@ console.log('PASS V4.6: Tournament cards, source assets, login redirects, chess 
 for(const marker of ['cwRoundClock','cwHistory','cwStartSelection','cwGuardedDelay','cwPauseShow','cwCanSelect','data-phase="spin"','grid-template-columns:repeat(2,minmax(0,1fr))'])assert(html.includes(marker),marker);
 assert(html.includes('round&&cwPending===round&&!round.finished'),'Delayed callbacks cannot settle a later round');
 assert(html.includes('if(document.hidden){cwSoundStop();cwPauseShow();}'),'Backgrounding pauses new rounds');
-assert(html.includes('cwDeadline=Date.now()+12000'),'Selection countdown');
+assert(html.includes('cwDeadline=Date.now()+6000'),'Selection countdown');
 assert(html.includes('if(!cwCanSelect())return;const total=cwSum();'),'Spectator rounds do not require points');
 console.log('PASS: Original offline show presentation and lifecycle checks');
 
@@ -53,9 +53,9 @@ const context=vm.createContext({
 vm.runInContext(phaseSource,context);
 const run=src=>vm.runInContext(src,context);
 run('cwAutoRunning=true;cwStartSelection()');
-assert.equal(nodes.cwRoundClock.textContent,'12');
+assert.equal(nodes.cwRoundClock.textContent,'6');
 assert.equal(intervals.size,1);
-now+=11999;run('cwTick()');assert.equal(spins,0);
+now+=5999;run('cwTick()');assert.equal(spins,0);
 now+=1;run('cwTick()');assert.equal(spins,1);assert.equal(intervals.size,0);
 run('cwStartSelection();cwPauseShow()');assert.equal(intervals.size,0);assert.equal(run('cwCanSelect()'),false);
 now+=15000;run('cwTick()');assert.equal(spins,1,'Paused show cannot create another round');

@@ -22,7 +22,7 @@ html,body{margin:0;min-height:100%;font-family:system-ui,'Noto Sans Bengali','No
 .gameCard .art.ludoCard{background:radial-gradient(circle,#fcbd5a,#9242be 55%,#302057 85%);font-size:75px;color:#fff;text-shadow:0 0 28px #fff7}
 .diceArt{perspective:720px;min-height:205px;display:flex;align-items:center;gap:22px;padding:25px 6px;margin:8px 0 0;filter:none}
 .diceCube{width:100px;height:100px;position:relative;transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(-25deg);transition:transform 1.05s cubic-bezier(.17,.82,.17,1.01)}
-.diceFace{position:absolute;inset:0;background:linear-gradient(135deg,#fff 5%,#f8f6ff 45%,#c4b8de 100%);border:2px solid #e9e0ff;border-radius:16px;box-shadow:inset -7px -8px 10px #8772a63c,inset 5px 5px 9px #fff}
+.diceFace{backface-visibility:hidden;position:absolute;inset:0;background:linear-gradient(135deg,#fff 5%,#f8f6ff 45%,#c4b8de 100%);border:2px solid #e9e0ff;border-radius:16px;box-shadow:inset -7px -8px 10px #8772a63c,inset 5px 5px 9px #fff}
 .diceFace.front{transform:translateZ(50px)}.diceFace.back{transform:rotateY(180deg) translateZ(50px)}.diceFace.right{transform:rotateY(90deg) translateZ(50px)}.diceFace.left{transform:rotateY(-90deg) translateZ(50px)}.diceFace.top{transform:rotateX(90deg) translateZ(50px)}.diceFace.bottom{transform:rotateX(-90deg) translateZ(50px)}
 .pip{position:absolute;width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#bb66ff 2%,#8b22d9 45%,#500a9f 95%);box-shadow:inset 2px 2px 2px #2504558c,0 1px 2px #fff}
 .diceRolling{animation:none}
@@ -1237,7 +1237,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
  <div class="play80Promo"><h2>অ্যারিনা গেমস</h2><p>গেমের তথ্য দেখতে লোগো বেছে নিন।</p></div><div class="p8TourGrid p8ArenaInfoCatalog"><button type="button" class="p8TourCard" data-arena-info="ludo"><img class="p8TourLogo" src="ludo_icon.png" alt="Ludo"><strong>Color Ludo</strong></button><button type="button" class="p8TourCard" data-arena-info="chess"><img class="p8TourLogo" src="play80_chess_logo_premium.webp" alt="Chess"><strong>Chess</strong></button></div><section class="play80Surface" id="p8ArenaGameInfo" hidden><h3 id="p8ArenaInfoTitle"></h3><p id="p8ArenaInfoText"></p><button type="button" class="play80SecondaryBtn" id="p8ArenaInfoClose">বন্ধ করুন</button></section>
  <div class="play80Surface"><label for="arenaStake">বেটের পরিমাণ</label><select id="arenaStake"><option value="">কয়েন বেছে নাও</option><option value="50">50 কয়েন</option><option value="100">100 কয়েন</option><option value="150">150 কয়েন</option><option value="200">200 কয়েন</option><option value="300">300 কয়েন</option><option value="500">500 কয়েন</option></select><p id="arenaNotice" role="status"></p></div>
  <div class="play80Surface"><h2>🎲 লুডু</h2><p>কম্পিউটারের প্রথম ২ বা ৩ চালে ছয় ওঠে না। এরপর কাটার সুযোগ থাকলে ১–১২ ঘরের বিশেষ চাল পায়। নিরাপদ ঘরে কাটা যায় না। কাটার সুযোগ না থাকলে ঘরে গুটি থাকা পর্যন্ত পরপর ছয় পায়, তারপর হোমের জন্য ঠিক সংখ্যা পায়। তোমার পাশা ১–৬। ছয়, কাটাকাটি বা হোমে পৌঁছালে দুজনেই আবার চাল পাবে।</p><button type="button" class="play80PrimaryBtn" id="p8OpenBotLudo">কম্পিউটারের সঙ্গে লুডু খেলো</button></div>
- <div class="play80Surface"><h2>♟️ দাবা</h2><p>তুমি সাদা। কম্পিউটার কালো নিয়ে পাল্টা চাল হিসাব করে।</p><button type="button" class="play80SecondaryBtn" id="p8OpenChess">কম্পিউটারের সঙ্গে দাবা খেলো</button></div>
+ <div class="play80Surface"><h2>♟️ দাবা</h2><p>তুমি সাদা। কম্পিউটার কালো নিয়ে পাল্টা চাল হিসাব করে।</p><button type="button" class="play80SecondaryBtn" id="p8OpenChess">কম্পিউটারের সঙ্গে দাবা খেলো</button><button type="button" class="play80SecondaryBtn" id="p8OpenFreeChess">ফ্রি দাবা খেলুন</button></div>
  <div class="play80Surface"><p>ম্যাচ শুরু হলে বেট কাটা হবে। ম্যাচ ছেড়ে দিলে বেট ফেরত পাবে না।</p></div>
 </section>
 <section id="screen-tournament" class="screen hidden"><div id="p8TournamentCatalog">
@@ -1543,7 +1543,7 @@ function award(points,title){state.points+=points;state.earned+=points;state.gam
 function gift(points){state.points+=points;state.entries.unshift({points,title:'Free Points',date:new Date().toISOString()});state.entries=state.entries.slice(0,100);save();toast(points+' free points added')}
 function render(){const fmt=n=>Number(n).toLocaleString('en-US');$('walletPoints').textContent=fmt(state.points);$('totalGames').textContent=fmt(state.games);$('earnedPoints').textContent=fmt(state.earned);$('ledger').innerHTML='';if(!state.entries.length){$('ledger').innerHTML='<div class="empty">No game history yet</div>'}else{state.entries.forEach(row=>{const el=document.createElement('div');el.className='entry';const left=document.createElement('div');const strong=document.createElement('strong');strong.textContent=row.title;const when=document.createElement('div');when.className='when';try{when.textContent=new Date(row.date).toLocaleString('en-US')}catch(e){when.textContent=''}left.append(strong,when);const val=document.createElement('div');val.className='plus';val.textContent=(row.points>=0?'+':'')+fmt(row.points);if(row.points<0)val.style.color='#ffb6b6';el.append(left,val);$('ledger').appendChild(el)})}renderRequests()}
 const localPracticeScreens=new Set(['dice','flight','crazyshow','arcade','ludo','2048','memory','p8-practice','skill-preview']);
-function go(name){if(['owner','profile','deposit','withdraw','admin'].includes(name))name='account';if(document.body.classList.contains('p8-auth-locked'))name='account';if(name!=='ludo')document.body.classList.remove('ludo-playing');screen=name;document.body.dataset.play80Screen=name;document.body.classList.toggle('p8-local-practice',localPracticeScreens.has(name));document.body.classList.toggle('play80-game-section',['home','crazyshow','arcade','wheel','dice','flight','ludo','bet','tournament','2048','memory','p8-practice','skill-preview'].includes(name));document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('hidden',el.id!=='screen-'+name));document.querySelectorAll('.navBtn').forEach(el=>el.classList.toggle('active',el.dataset.open===name));window.scrollTo(0,0);document.dispatchEvent(new CustomEvent('play80:screen-changed',{detail:name}));}
+function go(name){if(['owner','profile','deposit','withdraw','admin'].includes(name))name='account';if(document.body.classList.contains('p8-auth-locked'))name='account';if(name!=='ludo')document.body.classList.remove('ludo-playing');screen=name;document.body.dataset.play80Screen=name;document.body.classList.toggle('p8-local-practice',localPracticeScreens.has(name));document.body.classList.toggle('play80-game-section',['home','crazyshow','arcade','wheel','dice','flight','ludo','chess','bet','tournament','2048','memory','p8-practice','skill-preview'].includes(name));document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('hidden',el.id!=='screen-'+name));document.querySelectorAll('.navBtn').forEach(el=>el.classList.toggle('active',el.dataset.open===name));window.scrollTo(0,0);document.dispatchEvent(new CustomEvent('play80:screen-changed',{detail:name}));}
 document.addEventListener('play80:menu-navigate',e=>{if(['account','remote-owner','owner-wallet','tournament','2048','p8-practice','skill-preview'].includes(e.detail))go(e.detail);});
 for(const name of localPracticeScreens){const view=$('screen-'+name);if(view){const marker=document.createElement('div');marker.className='p8-practice-marker';marker.textContent='অনুশীলন মোড · এখানকার পয়েন্ট মূল ওয়ালেট বা টার্নওভারে যোগ হয় না।';view.prepend(marker);}}
 function toast(message){const el=document.createElement('div');el.className='notice';el.textContent=message;document.body.appendChild(el);setTimeout(()=>el.remove(),2000)}
@@ -1598,6 +1598,8 @@ async function spin(){
 }
 function randomUnit(){try{if(window.crypto?.getRandomValues){const u=new Uint32Array(1);window.crypto.getRandomValues(u);return u[0]/4294967296}}catch(e){}return Math.random()}
 // Avatar Dice is a free probability practice; no wallet transaction.
+const avatarDiceSound=new Audio('dice_roll.wav');
+avatarDiceSound.preload='auto';
 const dicePractice={count:0,correct:0,history:[],timer:null,serial:0};
 function diceGroup(sum){return sum<7?1:sum===7?2:3}
 function diceFace(){return 1+Math.floor(randomUnit()*6)}
@@ -1629,17 +1631,20 @@ function diceRenderHistory(){
 }
 function diceCancel(){
  dicePractice.serial++;if(dicePractice.timer!==null)clearInterval(dicePractice.timer);dicePractice.timer=null;
+ avatarDiceSound.pause();
  rolling=false;choice=0;$('diceArt').classList.remove('diceRolling');diceSetControls();$('dicePhase').textContent='একটি ফল অনুমান করুন';$('diceResult').textContent='দুইটি ডাইসের যোগফল অনুমান করুন।';
 }
 function roll(){
  if(rolling||!choice||screen!=='dice')return;
  const selected=choice,serial=++dicePractice.serial,a=diceFace(),b=diceFace();
  rolling=true;diceSetControls();$('diceArt').classList.add('diceRolling');$('dicePhase').textContent='ROLLING…';$('diceResult').textContent='ডাইস ঘুরছে…';
+ try{avatarDiceSound.currentTime=0;avatarDiceSound.play().catch(()=>{});}catch(_){}
  let updates=0;dicePractice.timer=setInterval(()=>{
   if(serial!==dicePractice.serial||screen!=='dice'||document.hidden){diceCancel();return;}
   if(updates%3===0){show3dDice(0,diceFace());show3dDice(1,diceFace());}
   if(++updates<10)return;
   clearInterval(dicePractice.timer);dicePractice.timer=null;
+  avatarDiceSound.pause();
   show3dDice(0,a);show3dDice(1,b);$('diceArt').classList.remove('diceRolling');
   const sum=a+b,group=diceGroup(sum),matched=group===selected;
   dicePractice.count++;if(matched)dicePractice.correct++;
@@ -1741,7 +1746,13 @@ function createDice(el){
 }
 createDice($('dieOne'));createDice($('dieTwo'));
 let cubeTwist=[0,0];
-function show3dDice(i,value){const orientations={1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};const [rawX,rawY]=orientations[value];const x=rawX-17,y=rawY-18;cubeTwist[i]+=720;$(['dieOne','dieTwo'][i]).style.transform='rotateX('+(cubeTwist[i]+x)+'deg) rotateY('+(cubeTwist[i]+y)+'deg)'}
+function show3dDice(i,value){
+ const orientations={1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
+ const [x,y]=orientations[value],cube=$(['dieOne','dieTwo'][i]);
+ cubeTwist[i]+=720;
+ cube.style.transform='rotateX(-17deg) rotateY(-18deg) rotateX('+(cubeTwist[i]+x)+'deg) rotateY('+(cubeTwist[i]+y)+'deg)';
+ cube.dataset.face=String(value);
+}
 show3dDice(0,5);show3dDice(1,2);
 // Sky Flight v2.2: offline simulation using non-redeemable demo coins.
 // Crash multipliers are independent of participant spending and account balances.
@@ -2752,7 +2763,7 @@ function cwTick(){
 }
 function cwStartSelection(){
  if(!cwAutoRunning||screen!=='crazyshow'||document.hidden||cwBusy)return;
- cwStopClock();cwSetPhase('select');cwDeadline=Date.now()+12000;
+ cwStopClock();cwSetPhase('select');cwDeadline=Date.now()+6000;
  cwSpeak('রাউন্ডের প্রস্তুতি চলছে।');cwSetRoundMessage('চয়েস দেওয়ার সময়।');
  cwRefresh();cwTick();cwTickTimer=setInterval(cwTick,200);
 }
@@ -2968,7 +2979,9 @@ function cwSpinRound(){
 $('cwSpin').addEventListener('click',()=>{if(cwAutoRunning){cwPauseShow();return;}cwAutoRunning=true;if(cwBusy){cwRefresh();return;}cwStartSelection();});
 function cwOnOpen(){
  cwRecover();cwDraw();cwRenderAudio();cwRefresh();cwSoundStart();
- if(!cwPending){cwSwitchHost();cwSpeak('শো শুরু করতে START SHOW চাপুন।');}
+ if(!cwPending && screen==='crazyshow' && !document.hidden){
+  cwSwitchHost();cwAutoRunning=true;cwStartSelection();
+ }
 }
 const cwBaseGo=go;
 go=function(destination){if(destination!=='crazyshow'){cwSoundStop();cwPauseShow();}cwBaseGo(destination);document.body.classList.toggle('crazy-demo-screen',destination==='crazyshow');if(destination==='crazyshow')cwOnOpen()};
