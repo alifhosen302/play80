@@ -161,6 +161,31 @@ try:
   page.locator('#p8TourBack').click()
   page.locator('[data-main-tab="bet"]').click()
   assert page.locator('#p8OpenChess').is_disabled()
+  free_calls=[]
+  page.on('request',lambda request:free_calls.append(request.url) if '/functions/v1/bot-arena' in request.url else None)
+  balance=page.locator('#headerCoins').inner_text()
+  page.locator('#p8OpenFreeChess').click()
+  page.locator('#p8RulesAccept').click()
+  try:
+   page.locator('#p8ChessMode').wait_for(timeout=4000)
+  except Exception as error:
+   observed=page.evaluate("""() => {
+     const s=document.querySelector('#screen-chess'), p=document.querySelector('#p8ChessMode');
+     return {screen:document.body.dataset.play80Screen,bodyClass:document.body.className,
+       chessClass:s.className, parent:s.parentElement.id, display:getComputedStyle(s).display,
+       mode:getComputedStyle(p).display, boxes:p.getClientRects().length};
+   }""")
+   raise AssertionError(f'{observed} page errors={errors}') from error
+  page.get_by_role('button',name='e2 P',exact=True).click()
+  page.get_by_role('button',name='e4 empty',exact=True).click()
+  page.get_by_role('button',name='e4 P',exact=True).wait_for()
+  page.wait_for_function("document.querySelector('#p8WhiteRow').classList.contains('active')")
+  assert page.locator('#headerCoins').inner_text()==balance and not free_calls
+  page.locator('#p8ChessRestart').click()
+  page.get_by_role('button',name='e2 P',exact=True).wait_for()
+  page.locator('#p8ChessLeave').click()
+  page.locator('#p8OpenChess').wait_for()
+
   page.locator('#arenaStake').select_option('500')
   state=page.evaluate('()=>PLAY80Chess.start()')
   calls=[]

@@ -146,7 +146,8 @@ function createCupTable(host) {
       phase='shuffling';
       ball=id;cups.forEach(c=>{c.x=slots[c.id];c.z=0;c.lift=c.id===ball?49:0;c.button.disabled=true;});
       render();
-      const duration=options.freePractice===true && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 350 : 560;
+      const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const duration=options.freePractice===true&&!reducedMotion?280:560;
       if(!await animate(860,active,()=>{}))return false;
       if(!await animate(340,active,t=>{cups[ball].lift=49*(1-t);}))return false;
       for(let round=0;round<6;round++) {

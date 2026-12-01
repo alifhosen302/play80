@@ -39,14 +39,16 @@
   `;
  document.head.append(style);
  const homeLudo= document.querySelector('#screen-home .gameTile[data-game-id="ludo"]');
- if(homeLudo){const icon=homeLudo.querySelector('img');if(icon)el('p8OpenBotLudo').prepend(icon.cloneNode());homeLudo.hidden=true;homeLudo.classList.remove('gameTile');}
+ const ludoIcon=homeLudo?.querySelector('img');
+ if(ludoIcon)el('p8OpenBotLudo').prepend(ludoIcon.cloneNode());
  const logo=document.createElement('img');
  logo.className='p8ChessBrand';logo.src='play80_chess_logo_premium.webp';logo.alt='PLAY80 Chess';
  el('p8OpenChess').parentElement.prepend(logo);
  const picker=el('arenaStake');
  const notices=el('arenaNotice');
  const stakeButtons=['p8OpenBotLudo','p8OpenChess'].map(el);
- let match=null,busy=false,leaving=false,waitingBot=0;
+ let match=null,busy=false,leaving=false,waitingBot=0,freeChess=false;
+ const navigate=screen=>document.dispatchEvent(new CustomEvent('play80:menu-navigate',{detail:screen}));
  const owner=()=>window.Play80Cloud?.user()?.id;
  const key=()=> 'play80.bot.open.'+owner();
  function id(){const b=crypto.getRandomValues(new Uint8Array(16));b[6]=64|(b[6]&15);b[8]=128|(b[8]&63);const h=Array.from(b,v=>v.toString(16).padStart(2,'0')).join('');return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-');}
@@ -105,7 +107,7 @@
    if(match.status!=='active'){renderMatch();return;}
    if(game==='ludo'){
     window.Play80LudoView.open();
-   }else{document.querySelectorAll('.screen').forEach(x=>x.classList.add('hidden'));chessSection.classList.remove('hidden');window.scrollTo(0,0);}
+   }else{navigate('chess');}
    window.Play80Cloud.reloadAccount().catch(()=>{});message('');renderMatch();
   }catch(e){message(e.message||'বেট ম্যাচ শুরু হয়নি।');}
   finally{busy=false;locks();}
@@ -120,6 +122,7 @@
  window.addEventListener('pagehide',()=>{if(match)window.Play80Cloud.botArena({action:'forfeit',id:match.id}).catch(()=>{});});
  const chessSection=document.createElement('section');chessSection.id='screen-chess';chessSection.className='screen hidden';
  chessSection.innerHTML=`<div class="play80Surface p8ChessClean">
+ <div id="p8ChessMode" class="p8ChessNotice" hidden>ফ্রি দাবা · কয়েনের হিসাব বদলাবে না</div>
  <div class="p8ChessPlayer" id="p8BlackRow"><span>♟</span><input id="p8BlackName" maxlength="28" aria-label="Black player" value="Computer" readonly><span>●</span></div>
  <div id="p8ChessStatus" class="p8ChessNotice" role="status" aria-live="polite">White to play</div>
  <div id="p8ChessWin" class="p8ChessWin hidden" role="status"></div>
@@ -142,6 +145,7 @@
  function chessName(side){return el(side==='w'?'p8WhiteName':'p8BlackName').value.trim()||(side==='w'?'White Player':'Black Player');}
  function renderChess(){
   const board=el('p8ChessBoard');board.replaceChildren();
+  el('p8ChessMode').hidden=!freeChess;
   const legal=selected<0?[]:window.PLAY80Chess.legal(chess,selected).map(m=>m.to);
   for(let i=0;i<64;i++){const sq=document.createElement('button');sq.type='button';sq.className='p8Square '+((Math.floor(i/8)+i%8)%2===0?'light':'dark')+(i===selected?' sel':'')+(legal.includes(i)?' target':'');sq.dataset.cell=String(i);sq.disabled=!!chess.finished||chess.turn!=='w';const piece=chessPieceImage(chess.board[i]);if(piece)sq.append(piece);sq.setAttribute('aria-label',String.fromCharCode(97+i%8)+(8-Math.floor(i/8))+' '+(chess.board[i]==='.'?'empty':chess.board[i]));board.append(sq);}
   el('p8BlackRow').classList.toggle('active',chess.turn==='b'&&!chess.finished);el('p8WhiteRow').classList.toggle('active',chess.turn==='w'&&!chess.finished);
@@ -159,9 +163,40 @@
   el('p8ChessResign').disabled=!!chess.finished;
  }
  el('p8ChessBoard').addEventListener('click',e=>{
-  const b=e.target.closest('[data-cell]');if(!match||busy||!b||chess.finished||chess.turn!=='w')return;const to=Number(b.dataset.cell),p=chess.board[to];
-  if(selected>=0){const r=window.PLAY80Chess.move(chess,selected,to,'Q');if(r.ok){turn('chess',{from:selected,to});return;}}
+  const b=e.target.closest('[data-cell]');if((!match&&!freeChess)||busy||!b||chess.finished||chess.turn!=='w')return;const to=Number(b.dataset.cell),p=chess.board[to];
+  if(selected>=0){const r=window.PLAY80Chess.move(chess,selected,to,'Q');if(r.ok){if(freeChess)playFreeMove(r.state);else turn('chess',{from:selected,to});return;}}
   if(p!=='.'&&(p===p.toUpperCase()?'w':'b')===chess.turn){selected=to;renderChess();}else{selected=-1;renderChess();}
+ });
+ function startFreeChess(){
+  if(match||busy)return;
+  clearTimeout(waitingBot);
+  freeChess=true;
+  selected=-1;
+  chess=window.PLAY80Chess.start();
+  navigate('chess');
+  renderChess();
+ }
+ function playFreeMove(state){
+  chess=state;selected=-1;renderChess();
+  if(chess.finished)return;
+  waitingBot=setTimeout(()=>{
+   if(!freeChess||chess!==state||document.body.dataset.play80Screen!=='chess')return;
+   const move=window.PLAY80Chess.hardMove(state);
+   if(!move)return;
+   const result=window.PLAY80Chess.move(state,move.from,move.to,move.promo||'Q');
+   if(result.ok){chess=result.state;renderChess();}
+  },350);
+ }
+ el('p8OpenFreeChess').addEventListener('click',startFreeChess);
+ el('p8ChessRestart').addEventListener('click',()=>{if(freeChess)startFreeChess();});
+ el('p8ChessResign').addEventListener('click',()=>{
+  if(!freeChess||chess.finished)return;
+  clearTimeout(waitingBot);
+  chess=window.PLAY80Chess.resign(chess,'w').state;selected=-1;renderChess();
+ });
+ el('p8ChessLeave').addEventListener('click',()=>{if(freeChess)window.Play80LudoView.backToBet();});
+ document.addEventListener('play80:screen-changed',event=>{
+  if(freeChess&&event.detail!=='chess'){freeChess=false;clearTimeout(waitingBot);}
  });
  for(const id of ['p8WhiteName','p8BlackName'])el(id).addEventListener('input',renderChess);
 
