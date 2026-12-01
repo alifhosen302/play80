@@ -61,8 +61,33 @@ try:
    assert page.locator('#headerCoins').is_visible(),'Coin balance remains visible in the game'
    assert page.locator('.app > .top').evaluate("el => getComputedStyle(el).position") == 'sticky'
    page.locator('#p8SkillStart').click()
-   if game=='candy': assert page.locator('#p8SkillCandy button').count()==49
-   else: assert page.locator('#p8SkillCanvas').is_visible()
+   if game=='candy':
+    tiles=page.locator('#p8SkillCandy button')
+    assert tiles.count()==64
+    assert page.locator('#p8CandyGoal').is_visible()
+    pair=page.evaluate("""() => {
+      const shapes=Array.from(document.querySelectorAll('#p8SkillCandy button'),b=>b.textContent);
+      const palette=['●','◆','★','♥','✿','⬟'];
+      return window.PLAY80Candy.findLegalSwap(shapes.map(shape=>({color:palette.indexOf(shape),special:null})));
+    }""")
+    assert pair and len(pair)==2
+    tiles.nth(pair[0]).click()
+    tiles.nth(pair[1]).click()
+    page.wait_for_function("document.getElementById('p8SkillStatus').textContent.includes('বাকি চাল: 23')")
+    assert page.locator('#p8SkillScore').inner_text()!='Score: 0'
+    page.locator('#p8SkillStart').click()
+    assert page.locator('#p8SkillScore').inner_text()=='Score: 0'
+    assert 'বাকি চাল: 24' in page.locator('#p8SkillStatus').inner_text()
+   else:
+    assert page.locator('#p8SkillCanvas').is_visible()
+    page.wait_for_function("document.getElementById('p8SkillScore').textContent !== 'Score: 0'")
+    page.locator('#p8RunnerPause').click()
+    assert page.locator('#p8RunnerPause').inner_text()=='আবার চালু'
+    previous=page.locator('#p8SkillScore').inner_text()
+    page.locator('[data-skill="slide"]').click()
+    assert page.locator('#p8SkillScore').inner_text()==previous
+    page.locator('#p8RunnerPause').click()
+    page.wait_for_function("(score) => document.getElementById('p8SkillScore').textContent !== score",arg=previous)
    page.locator('#p8SkillBack').click()
    page.locator('#p8TournamentDetail').wait_for(state='visible')
    page.locator('#p8TourBack').click()
