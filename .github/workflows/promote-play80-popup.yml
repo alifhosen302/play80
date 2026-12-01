@@ -1,0 +1,50 @@
+name: Promote verified PLAY80 update
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/promote-play80-popup.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.event.head_commit.message == 'Publish verified PLAY80 popup update'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: qa-v5.2-unified-login-20261125
+      EXPECTED: sha256:de80097ede591895c9c8ca5677a9a3ed8092b615a812115d0b9630ea3262c2be
+      BASELINE: sha256:a7471a340b72f3e553ac3a2913217c7879e923eb1889d49af17fbb58925dba66
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PLAY80
+          run-id: 46683242155
+          github-token: ${{ github.token }}
+      - name: Promote the verified APK
+        run: |
+          set -euo pipefail
+          printf '%s  PLAY80.apk\n' "${EXPECTED#sha256:}" | sha256sum -c -
+          release="repos/$GITHUB_REPOSITORY/releases/tags/$TAG"
+          assets="$(gh api "$release" --jq '.assets')"
+          test "$(jq -r 'length' <<< "$assets")" = 1
+          test "$(jq -r '.[] | select(.name=="PLAY80.apk") | .digest' <<< "$assets")" = "$BASELINE"
+          previous="$(jq -r '.[0].id' <<< "$assets")"
+          cp PLAY80.apk PLAY80-update-pending.apk
+          gh release upload "$TAG" PLAY80-update-pending.apk -R "$GITHUB_REPOSITORY"
+          asset="$(gh api "$release" --jq '.assets[] | select(.name=="PLAY80-update-pending.apk")')"
+          pending="$(jq -r '.id' <<< "$asset")"
+          if [ "$(jq -r '.digest' <<< "$asset")" != "$EXPECTED" ]; then
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$pending"
+            exit 1
+          fi
+          assetPath="repos/$GITHUB_REPOSITORY/releases/assets"
+          gh api --method PATCH "$assetPath/$previous" -f name=PLAY80-update-previous.apk >/dev/null
+          if ! gh api --method PATCH "$assetPath/$pending" -f name=PLAY80.apk >/dev/null; then
+            gh api --method PATCH "$assetPath/$previous" -f name=PLAY80.apk >/dev/null
+            gh api --method DELETE "$assetPath/$pending"
+            exit 1
+          fi
+          test "$(gh api "$release" --jq '.assets[] | select(.name=="PLAY80.apk") | .digest')" = "$EXPECTED"
+          gh api --method DELETE "$assetPath/$previous"
+          gh api "$release" --jq '.assets[] | select(.name=="PLAY80.apk") | .browser_download_url'
