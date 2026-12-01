@@ -47,3 +47,9 @@
 - For functional changes use the existing verification workflow: source checks, database fixture tests, mobile browser regression tests and signed Android installation/upgrade tests as appropriate. Record results and unresolved issues. Do not declare final release readiness based on partial tests. Publish/replace distribution APK only with required owner approval.
 - For documentation-only changes, verify the diff contains only documentation; do not trigger an APK build or database deployment merely to record policy.
 - Future infrastructure: [Roadmap](docs/FUTURE_PLATFORM_ROADMAP.md). Existing [development guide](docs/DEVELOPMENT.md) provides implementation context; dated descriptions there are historical, not authority to override this policy or later verified owner decisions.
+
+## মালিকের স্থায়ী আপডেট ও ডেলিভারি নির্দেশনা
+
+একটি PLAY80 অ্যাপ, একটি মূল কোডবেস এবং একই রিপোজিটরির main শাখা ব্যবহার করতে হবে। সংশোধন, নতুন ফিচার ও রিলিজ এই অ্যাপেই হবে। পরবর্তী সেশনে কাজ শুরুর আগে এই নির্দেশনা পড়তে হবে। আগে অনুমোদিত একই কাজের জন্য বারবার অনুমতি চাওয়া যাবে না।
+
+আপডেট চাওয়া হলে পরীক্ষা শেষে GitHub-এ একই application ID ও স্থায়ী signing certificate দিয়ে APK বিল্ড করতে হবে। versionCode প্রতিটি বিতরণযোগ্য আপডেটে বাড়বে। আগের প্রকাশিত APK-এর ওপর আপডেট, সই এবং SHA-256 যাচাই করে একই রিলিজে একটিমাত্র PLAY80.apk রাখতে হবে। একই রিলিজের নিয়মিত APK আপডেট ও প্রকাশের জন্য মালিকের স্থায়ী অনুমতি আছে। সফল ডেলিভারিতে সরাসরি APK ডাউনলোড লিংকটিই দিতে হবে। প্রকৃত বাধা থাকলে সেটি জানাতে হবে। অন্য ফাইল, রিলিজ, ডেটা বা ইতিহাস মুছতে হলে মালিকের নির্দিষ্ট তালিকাভিত্তিক অনুমতির নিয়ম প্রযোজ্য।
