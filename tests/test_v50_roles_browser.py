@@ -54,7 +54,7 @@ try:
   assert page.locator('#p8RegistrationFields').is_visible()
   assert 'Owner' in page.locator('#p8ModeHelp').inner_text()
   page.locator('#p8ModeLogin').click()
-  # Same Sign In form must automatically route server-verified Owner to Owner dashboard.
+  # Owner opens Games first; the Dashboard is available from the menu.
   current_role[0]='owner'
   page.route('**/rest/v1/rpc/play80_staff_overview',lambda route:route.fulfill(json={
     'users':2,'today_deposit':100,'today_withdraw':20,'total_deposit':160,'total_withdraw':50,
@@ -66,10 +66,26 @@ try:
   }]))
   page.route('**/rest/v1/demo_wallets?*',lambda route:route.fulfill(json=[{'balance':50000,'held_balance':0}]))
   page.route('**/rest/v1/profiles?*',lambda route:route.fulfill(json=[{'username':'play80','display_name':'Owner','address_text':'Owner QA address'}]))
+  startup_art='data:image/webp;base64,UklGRhIAAABXRUJQVlA4TAUAAAAvAAAAAA=='
+  page.route('**/rest/v1/play80_popup_settings?*',lambda route:route.fulfill(json=[{'enabled':True,'max_count':1}]))
+  page.route('**/rest/v1/play80_campaigns?*',lambda route:route.fulfill(json=[{'artwork':startup_art}] if 'select=artwork' in route.request.url else [
+   {'id':'startup','name':'PLAY80 Welcome','image_key':'welcome','active':True,'priority':0}
+  ]))
   page.locator('#cloudLoginEmail').fill('play80.management@gmail.com')
   page.locator('#cloudLoginPassword').fill('123456')
   page.locator('#cloudLogin').click()
-  page.wait_for_timeout(450)
+  for visit in ('sign-in','restored session'):
+   if visit=='restored session': page.reload(wait_until='load')
+   page.locator('#screen-home').wait_for(state='visible')
+   assert page.locator('#screen-remote-owner').is_hidden(), visit
+   promotion=page.locator('#p8CampaignDialog')
+   promotion.get_by_alt_text('PLAY80 Welcome').wait_for()
+   promotion.get_by_role('button',name='বন্ধ করুন').click()
+   assert page.locator('#screen-home').is_visible(), visit
+  page.unroute('**/rest/v1/play80_popup_settings?*')
+  page.unroute('**/rest/v1/play80_campaigns?*')
+  page.locator('#p8MenuButton').click()
+  page.locator('#p8MenuQuick').get_by_role('button',name='ড্যাশবোর্ড',exact=True).click()
   assert page.locator('.play80TopTabs').is_hidden(),'Game tabs must stay off the Owner page'
   assert page.locator('#screen-remote-owner').is_visible(),'Owner dashboard not opened'
   assert page.locator('#cloudStaffPinGate').is_hidden(),'Owner dashboard should open directly'

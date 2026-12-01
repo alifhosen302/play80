@@ -63,9 +63,9 @@ jobs:
             gh release download qa-v5.2-unified-login-20261125 --pattern PLAY80_V5_2_GitHub_QA.apk --dir "$RUNNER_TEMP/baseline"
           fi
           if [[ "$GITHUB_REF" == 'refs/heads/gameplay/skill-scores-and-posters' ]]; then
-            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15512097872/zip" > "$RUNNER_TEMP/PLAY80-build61.zip"
-            unzip -p "$RUNNER_TEMP/PLAY80-build61.zip" PLAY80.apk > "$old"
-            printf '%s  %s\n' 'e099956682618f2626b8bd3c1b9ae84a3185565ad5c1f999ec598020eca50982' "$old" | sha256sum -c -
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15515877907/zip" > "$RUNNER_TEMP/PLAY80-build62.zip"
+            unzip -p "$RUNNER_TEMP/PLAY80-build62.zip" PLAY80.apk > "$old"
+            printf '%s  %s\n' 'd6cd553eab91c9aec373b09ec9c7c2f5bafcfb27272f2cbc5c9e22c09be373e6' "$old" | sha256sum -c -
           fi
           tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           info="$("$tools/aapt" dump badging "$old")"
