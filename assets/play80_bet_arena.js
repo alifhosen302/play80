@@ -48,6 +48,7 @@
  const notices=el('arenaNotice');
  const stakeButtons=['p8OpenBotLudo','p8OpenChess'].map(el);
  let match=null,busy=false,leaving=false,waitingBot=0,freeChess=false;
+ const navigate=screen=>document.dispatchEvent(new CustomEvent('play80:menu-navigate',{detail:screen}));
  const owner=()=>window.Play80Cloud?.user()?.id;
  const key=()=> 'play80.bot.open.'+owner();
  function id(){const b=crypto.getRandomValues(new Uint8Array(16));b[6]=64|(b[6]&15);b[8]=128|(b[8]&63);const h=Array.from(b,v=>v.toString(16).padStart(2,'0')).join('');return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-');}
@@ -106,7 +107,7 @@
    if(match.status!=='active'){renderMatch();return;}
    if(game==='ludo'){
     window.Play80LudoView.open();
-   }else{go('chess');}
+   }else{navigate('chess');}
    window.Play80Cloud.reloadAccount().catch(()=>{});message('');renderMatch();
   }catch(e){message(e.message||'বেট ম্যাচ শুরু হয়নি।');}
   finally{busy=false;locks();}
@@ -172,7 +173,7 @@
   freeChess=true;
   selected=-1;
   chess=window.PLAY80Chess.start();
-  go('chess');
+  navigate('chess');
   renderChess();
  }
  function playFreeMove(state){
@@ -193,7 +194,7 @@
   clearTimeout(waitingBot);
   chess=window.PLAY80Chess.resign(chess,'w').state;selected=-1;renderChess();
  });
- el('p8ChessLeave').addEventListener('click',()=>{if(freeChess)go('bet');});
+ el('p8ChessLeave').addEventListener('click',()=>{if(freeChess)window.Play80LudoView.backToBet();});
  document.addEventListener('play80:screen-changed',event=>{
   if(freeChess&&event.detail!=='chess'){freeChess=false;clearTimeout(waitingBot);}
  });
