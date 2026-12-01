@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id),home=$('p8TournamentCatalog'),detail=$('
 if(!home||!detail)return;
 const prizeButton=$('p8TourPrizeButton'),card=document.createElement('section');
 card.className='play80Surface';card.id='p8TourPrizeBreakdown';card.hidden=true;
-card.innerHTML='<h3>🏆 পুরস্কার</h3><p id="p8PrizeInfo">শুধু ডেমো কয়েন। সর্বোচ্চ বরাদ্দ ৭,৫০০; প্রকৃত পুরস্কার তহবিল অনুযায়ী কম হতে পারে।</p>';
+card.innerHTML='<h3>🏆 পুরস্কার</h3><p id="p8PrizeInfo">শুধু কয়েন। সর্বোচ্চ বরাদ্দ ৭,৫০০; প্রকৃত পুরস্কার তহবিল অনুযায়ী কম হতে পারে।</p>';
 const rankRewards=[1800,1200,1000,900,800,700,600,500];
 const list=document.createElement('div');
 rankRewards.forEach((amount,i)=>{const item=document.createElement('div');item.className='p8PrizeRow';const rank=document.createElement('span'),reward=document.createElement('strong');rank.textContent=(['🥇','🥈','🥉'][i]||'🏅')+' '+(i+1)+' নম্বর';reward.textContent=amount.toLocaleString('bn-BD')+' কয়েন পর্যন্ত';item.append(rank,reward);list.append(item);});
@@ -20,7 +20,7 @@ let current='memory',grid=[],score=0,selected=0,pieces=[],drag=null,blockOver=fa
 const past=document.createElement('section');past.className='play80Surface';past.id='p8TourPastWinners';
 const pastButton=document.createElement('button');pastButton.type='button';pastButton.className='play80SecondaryBtn';pastButton.textContent='🏅 আগের বিজয়ীদের তালিকা';
 const pastList=document.createElement('div');pastList.setAttribute('aria-live','polite');past.append(pastButton,pastList);detail.append(past);
-pastButton.addEventListener('click',async()=>{const chosen=current;pastList.textContent='লোড হচ্ছে…';try{const result=await window.Play80Cloud.rpc('play80_tournament_winners',{p_game:serverGames[chosen]});if(current!==chosen)return;pastList.replaceChildren();if(!result?.winners?.length){pastList.textContent='এই গেমের কোনো প্রকাশিত ফল নেই।';return;}const date=document.createElement('p');date.textContent='সমাপ্ত: '+new Date(result.ends_at).toLocaleString('bn-BD');pastList.append(date);for(const r of result.winners){const row=document.createElement('div');row.className='tourLeader';row.textContent=(r.rank===1?'🥇':r.rank===2?'🥈':r.rank===3?'🥉':'#'+r.rank)+' · '+r.username+(r.type==='ai'?' · AI Player':'')+' · '+r.score+' স্কোর · '+r.reward+' ডেমো কয়েন';pastList.append(row);}}catch(_){if(current===chosen)pastList.textContent='বিজয়ীদের তথ্য এখন পাওয়া যাচ্ছে না।';}});
+pastButton.addEventListener('click',async()=>{const chosen=current;pastList.textContent='লোড হচ্ছে…';try{const result=await window.Play80Cloud.rpc('play80_tournament_winners',{p_game:serverGames[chosen]});if(current!==chosen)return;pastList.replaceChildren();if(!result?.winners?.length){pastList.textContent='এই গেমের কোনো প্রকাশিত ফল নেই।';return;}const date=document.createElement('p');date.textContent='সমাপ্ত: '+new Date(result.ends_at).toLocaleString('bn-BD');pastList.append(date);for(const r of result.winners){const row=document.createElement('div');row.className='tourLeader';row.textContent=(r.rank===1?'🥇':r.rank===2?'🥈':r.rank===3?'🥉':'#'+r.rank)+' · '+r.username+(r.type==='ai'?' · AI Player':'')+' · '+r.score+' স্কোর · '+r.reward+' কয়েন';pastList.append(row);}}catch(_){if(current===chosen)pastList.textContent='বিজয়ীদের তথ্য এখন পাওয়া যাচ্ছে না।';}});
 const blockRules=window.Play80BlockRules;
 const colors=['#ed527b','#42c6fd','#fac851','#8be88a','#af80ff'],rand=n=>Math.floor(Math.random()*n);
 function choose(key){

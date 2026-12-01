@@ -1065,28 +1065,28 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
   </section>
 <section id="screen-crazyshow" class="screen hidden crazyShowScreen">
  <button class="back" data-open="home">❮ All Games</button>
- <div class="cwHeader"><div><span class="cwKicker">PLAY80 • AI GAME SHOW • OFFLINE</span><h1>✦ Crazy Wheel Show</h1><p>Original demo inspired by wheel game shows • no real money</p></div><button type="button" id="cwAudioBtn" class="cwAudioBtn" aria-pressed="true">🔊 Sound On</button></div>
+ <div class="cwHeader"><div><span class="cwKicker">PLAY80 • AI GAME SHOW • OFFLINE</span><h1>✦ Crazy Wheel Show</h1><p>Original wheel game show</p></div><button type="button" id="cwAudioBtn" class="cwAudioBtn" aria-pressed="true">🔊 Sound On</button></div>
  <div class="cwScene" id="cwScene" data-phase="paused"><span id="cwRoundCounter" class="p8RoundCounter">ROUND 0</span><div class="cwRoundClock" id="cwRoundClock" aria-label="Round countdown">—</div>
    <div class="cwCurtains" aria-hidden="true"></div>
    <div class="cwTopSlot" id="cwTopSlot"><small>★ TOP SLOT ★</small><strong id="cwSlotTarget">BONUS ?</strong><b id="cwSlotMultiplier">×?</b></div>
    <div class="cwShowFloor"><div class="cwWheelZone"><div class="cwPointer">▼</div><div class="cwWheelShell"><canvas id="cwWheelCanvas" width="620" height="620" aria-label="54-segment spinning show wheel"></canvas><div class="cwWheelCenter"><b>PLAY80</b><small>WHEEL SHOW</small></div></div></div>
    <div class="cwHostZone"><img id="cwHostAvatar" src="crazy_host_mira.webp" alt="Fictional animated AI host"/><div class="cwHostShadow"></div><div class="cwHostName" id="cwHostName">Mira • AI Host</div></div></div>
-   <div class="cwHostSpeech" id="cwHostSpeech" role="status">Welcome to our virtual game show! Choose your demo spots.</div>
+   <div class="cwHostSpeech" id="cwHostSpeech" role="status">Welcome to our virtual game show! Choose your spots.</div>
    <div class="cwAudience" hidden><div class="cwAudienceTitle"><span>◉ VIRTUAL AUDIENCE</span><small>Scripted AI simulation • not real players</small></div><div class="cwAudienceFaces"><span>👩🏽</span><span>👨🏽</span><span>👩🏻</span><span>🧑🏾</span><span>👨🏻</span><span>👩🏾</span></div><div id="cwAudienceChat" class="cwAudienceChat">AI Guest 01: Let’s spin! ✨</div></div>
  </div>
- <div id="cwHistory" class="cwHistory" aria-label="Recent demo results"></div><div class="cwStats"><div><small>PRACTICE POINTS</small><strong id="cwAvailable">0</strong></div><div><small>ON THIS ROUND</small><strong id="cwBetTotal">0</strong></div><div><small>LAST RESULT</small><strong id="cwLast">—</strong></div></div>
+ <div id="cwHistory" class="cwHistory" aria-label="Recent results"></div><div class="cwStats"><div><small>PRACTICE POINTS</small><strong id="cwAvailable">0</strong></div><div><small>ON THIS ROUND</small><strong id="cwBetTotal">0</strong></div><div><small>LAST RESULT</small><strong id="cwLast">—</strong></div></div>
  <div class="cwBetPanel"><div class="cwBetHeadline"><strong>SELECT YOUR SPOTS</strong><span>Choose chip, then tap any spot</span></div>
    <div id="cwChipChoices" class="cwChips"><button type="button" data-cw-chip="10" class="selected">10</button><button type="button" data-cw-chip="25">25</button><button type="button" data-cw-chip="50">50</button><button type="button" data-cw-chip="100">100</button></div>
    <div id="cwBetChoices" class="cwBetChoices"></div>
    <div class="cwActions"><button id="cwClear" class="cwClear" type="button">↶ CLEAR</button><button id="cwSpin" class="cwSpin" type="button">▶ START SHOW</button></div>
-   <div id="cwRoundMessage" class="cwRoundMessage" role="status">Demo game. Spin outcomes are random. No real-money prizes.</div>
+   <div id="cwRoundMessage" class="cwRoundMessage" role="status">Spin outcomes are random.</div>
  </div>
  <div id="cwBonus" class="cwBonus hidden" role="region" aria-label="Bonus round"><div class="cwBonusHeading"><strong id="cwBonusTitle">BONUS ROUND</strong><span id="cwBonusTimer" aria-live="polite">—</span></div><div id="cwBonusGame" class="cwBonusGame"></div></div>
- <p class="cwDisclaimer">Fictional AI hosts and audience. Every coin is virtual and non-redeemable. This is an original offline entertainment simulation, not an Evolution product or a live casino.</p>
+ <p class="cwDisclaimer">Fictional AI hosts and audience. Original offline game show.</p>
 </section>
   <section id="screen-arcade" class="screen hidden"><button type="button" class="back" data-open="home">❮ All Games</button>
   <div class="center"><div id="arcadeHero" class="arcadeHero">🎮</div><h1 class="bigTitle" id="arcadeTitle">Arcade</h1><p class="sub" id="arcadeDescription">10 playable mini games</p></div>
-  <div class="panel arcadePanel"><div class="arcadeBar"><span>🎟 FREE PLAY ONLY</span><b id="arcadeStakeLabel">10 COINS / ROUND</b></div><div class="arcadeHelp" id="arcadeHelp"></div><div id="arcadePlay" class="arcadePlay"></div><div id="arcadeStatus" class="result arcadeStatus" role="status" aria-live="polite">Select an action to play.</div><div id="arcadeActions" class="arcadeActions"></div><p class="gameHint">Demo coins only. No money, purchases, real-world prizes or cash-outs. Results are random and never adjusted to ensure a house profit.</p></div>
+  <div class="panel arcadePanel"><div class="arcadeBar"><span>🎟 FREE PLAY ONLY</span><b id="arcadeStakeLabel">10 COINS / ROUND</b></div><div class="arcadeHelp" id="arcadeHelp"></div><div id="arcadePlay" class="arcadePlay"></div><div id="arcadeStatus" class="result arcadeStatus" role="status" aria-live="polite">Select an action to play.</div><div id="arcadeActions" class="arcadeActions"></div><p class="gameHint">Random outcomes use the published game rules.</p></div>
   </section>
   <section id="screen-wheel" class="screen hidden"><button class="back" data-open="home">❮ All Games</button><div class="center"><h1 class="bigTitle">🎡 Spin Time</h1><p class="sub">Choose a free-play coin board. Your spin costs the selected virtual coins.</p></div><div class="panel"><div class="eyebrow center">CHOOSE SPIN BOARD · COINS</div><div class="boardPicker" id="boardPicker"><button type="button" class="boardBtn selected" data-stake="1">1</button><button type="button" class="boardBtn" data-stake="5">5</button><button type="button" class="boardBtn" data-stake="50">50</button><button type="button" class="boardBtn" data-stake="1000">1,000</button></div><div class="ruleStats"><span>💣 <strong>40%</strong> Bomb</span><span>⭐ <strong>30%</strong> 5×</span><span>🪙 <strong>30%</strong> 1×</span></div><div class="pointer"></div><div class="wheelWrap"><div class="wheelRot" id="wheelRot"><canvas id="wheelCanvas" width="680" height="680"></canvas></div><div class="wheelCenter">SPIN</div></div><div class="result" id="wheelResult">Choose a board and spin. Bomb pays 0.</div><button class="action" id="spinBtn">SPIN — 1 COIN</button><p class="gameHint">Bomb: lose the spin cost · 5× or 1×: win the amount shown<br>Virtual coins only • No cash value or withdrawal</p></div></section>
   <section id="screen-dice" class="screen hidden p8-dice-studio"><button class="back" data-open="home">❮ All Games</button>
@@ -1097,7 +1097,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 <div class="p8DiceStats"><div><small>সঠিক অনুমান</small><b id="diceCorrect">0</b></div><div><small>মোট রাউন্ড</small><b id="diceCount">0</b></div><div><small>শেষ যোগফল</small><b id="diceLast">—</b></div></div>
 <div class="p8DiceHistory"><div><b>সাম্প্রতিক ফল</b><small>এই সেশনের ফলাফল</small></div><div id="diceHistory"></div></div>
 <p class="p8PracticeNotice">বিনামূল্যের অনুশীলন। কোনো কয়েন বাজি, জমা, উত্তোলন বা Wallet পরিবর্তন নেই।</p></section>
-  <section id="screen-flight" class="screen hidden"><button class="back" data-open="home">❮ All Games</button><div class="center"><h1 class="bigTitle">✈ Sky Flight</h1><p class="sub">Join the countdown, watch the multiplier and cash out before the crash.</p></div><div class="flightAudioRow"><span>✦ SKY FLIGHT • LIVE DEMO</span><button id="flightMusicToggle" type="button" class="flightMusicToggle" aria-pressed="true">🔊 Music On</button></div><div class="panel"><div class="flightStage" id="flightStage"><div class="flightStars"></div><div class="flightAtmosphere" aria-hidden="true"><i></i><i></i><i></i></div><svg class="flightSvg" viewBox="0 0 350 270" preserveAspectRatio="none" aria-hidden="true"><path id="flightCurve" d="M12 248 L12 248" fill="none" stroke="#eb80ff" stroke-width="4" stroke-linecap="round" /></svg><div id="planeIcon" class="planeIcon" aria-hidden="true"><span class="jetTrail"></span><svg class="jetSvg" viewBox="0 0 210 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="jetBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9d0"/><stop offset=".36" stop-color="#ffcf62"/><stop offset=".72" stop-color="#ab65e9"/><stop offset="1" stop-color="#4c2d97"/></linearGradient><linearGradient id="jetWing" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1dbff"/><stop offset=".45" stop-color="#be8fff"/><stop offset="1" stop-color="#603a9b"/></linearGradient><linearGradient id="jetWindow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8f9ff"/><stop offset="1" stop-color="#3279f1"/></linearGradient></defs><ellipse cx="106" cy="84" rx="74" ry="4" fill="#c778ff" opacity=".22"/><path d="M18 49 L7 28 L22 21 L46 45 L123 44 Q155 42 180 48 L202 55 L180 64 Q128 70 64 65 L27 68 Z" fill="url(#jetBody)" stroke="#fff0c6" stroke-width="2"/><path d="M88 48 L113 7 L137 8 L131 51 L125 58 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M79 58 L119 95 L146 91 L129 60 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M23 51 L11 34 L11 20 L34 42" fill="#ce80ff" stroke="#fff4cc" stroke-width="2"/><path d="M131 44 Q153 41 176 49 L159 53 L133 52 Z" fill="url(#jetWindow)" stroke="#fffbe7" stroke-width="2"/><path d="M42 65 L57 65 L52 75 L30 73 Z" fill="#5e397c"/><path d="M8 49 L25 48 L28 61 L8 63 Z" fill="#2e2558"/><path d="M8 51 L21 53 L19 59 L7 59 Z" fill="#57eeff" opacity=".95"/><path d="M140 58 L180 60" stroke="#ffe5a2" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="flightMeter" id="flightMeter">1.00×</div><div class="flightPhase" id="flightPhase">READY TO TAKE OFF</div><div class="flightMountains"></div></div><div class="statGrid"><div class="stat"><small>Best Flight</small><strong id="flightBest">1.00×</strong></div><div class="stat"><small>Last Flight</small><strong id="flightLast">—</strong></div></div><div class="flightCountdown" id="flightCountdown">6 seconds to take off</div><div class="flightLiveBalance">AVAILABLE FREE COINS <strong id="flightBalance">0</strong></div><div class="flightControls"><div><label for="flightStake">PLAY COINS</label><input type="number" inputmode="numeric" id="flightStake" min="10" step="1" value="10" aria-label="Coins to play"></div><div><label for="flightAuto">AUTO CASH OUT (×)</label><input type="number" inputmode="decimal" id="flightAuto" min="1.15" max="50" step="0.01" value="1.50" aria-label="Auto cash out multiplier"></div></div><div class="flightPresets" id="flightPresets"><button class="flightPreset selected" data-flight-stake="10">10</button><button class="flightPreset" data-flight-stake="20">20</button><button class="flightPreset" data-flight-stake="50">50</button><button class="flightPreset" data-flight-stake="100">100</button><button class="flightPreset" data-flight-stake="1000">1,000</button><button class="flightPreset" data-flight-stake="5000">5,000</button></div><label class="flightAutoRow"><input type="checkbox" id="flightAutoToggle" checked><span><strong>Auto Cash Out</strong> — claim your play coins automatically at the chosen multiplier, if the plane has not crashed.</span></label><div id="flightStatus" class="result">No coins committed. Start a round to play.</div><button id="flightStart" class="action">▶ START 6s ROUND</button><div class="adminBtns" style="margin-top:10px"><button id="flightPlace" class="action secondary" disabled>PLACE COINS</button><button id="flightRecord" class="action secondary" disabled>✓ CASH OUT</button></div><p class="flightPlayNote">Offline free-play simulation. Crash result is chosen randomly per round, independently of the coins played. Coins have no monetary value.</p></div></section>
+  <section id="screen-flight" class="screen hidden"><button class="back" data-open="home">❮ All Games</button><div class="center"><h1 class="bigTitle">✈ Sky Flight</h1><p class="sub">Join the countdown, watch the multiplier and cash out before the crash.</p></div><div class="flightAudioRow"><span>✦ SKY FLIGHT • LIVE ROUND</span><button id="flightMusicToggle" type="button" class="flightMusicToggle" aria-pressed="true">🔊 Music On</button></div><div class="panel"><div class="flightStage" id="flightStage"><div class="flightStars"></div><div class="flightAtmosphere" aria-hidden="true"><i></i><i></i><i></i></div><svg class="flightSvg" viewBox="0 0 350 270" preserveAspectRatio="none" aria-hidden="true"><path id="flightCurve" d="M12 248 L12 248" fill="none" stroke="#eb80ff" stroke-width="4" stroke-linecap="round" /></svg><div id="planeIcon" class="planeIcon" aria-hidden="true"><span class="jetTrail"></span><svg class="jetSvg" viewBox="0 0 210 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="jetBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9d0"/><stop offset=".36" stop-color="#ffcf62"/><stop offset=".72" stop-color="#ab65e9"/><stop offset="1" stop-color="#4c2d97"/></linearGradient><linearGradient id="jetWing" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1dbff"/><stop offset=".45" stop-color="#be8fff"/><stop offset="1" stop-color="#603a9b"/></linearGradient><linearGradient id="jetWindow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8f9ff"/><stop offset="1" stop-color="#3279f1"/></linearGradient></defs><ellipse cx="106" cy="84" rx="74" ry="4" fill="#c778ff" opacity=".22"/><path d="M18 49 L7 28 L22 21 L46 45 L123 44 Q155 42 180 48 L202 55 L180 64 Q128 70 64 65 L27 68 Z" fill="url(#jetBody)" stroke="#fff0c6" stroke-width="2"/><path d="M88 48 L113 7 L137 8 L131 51 L125 58 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M79 58 L119 95 L146 91 L129 60 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M23 51 L11 34 L11 20 L34 42" fill="#ce80ff" stroke="#fff4cc" stroke-width="2"/><path d="M131 44 Q153 41 176 49 L159 53 L133 52 Z" fill="url(#jetWindow)" stroke="#fffbe7" stroke-width="2"/><path d="M42 65 L57 65 L52 75 L30 73 Z" fill="#5e397c"/><path d="M8 49 L25 48 L28 61 L8 63 Z" fill="#2e2558"/><path d="M8 51 L21 53 L19 59 L7 59 Z" fill="#57eeff" opacity=".95"/><path d="M140 58 L180 60" stroke="#ffe5a2" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="flightMeter" id="flightMeter">1.00×</div><div class="flightPhase" id="flightPhase">READY TO TAKE OFF</div><div class="flightMountains"></div></div><div class="statGrid"><div class="stat"><small>Best Flight</small><strong id="flightBest">1.00×</strong></div><div class="stat"><small>Last Flight</small><strong id="flightLast">—</strong></div></div><div class="flightCountdown" id="flightCountdown">6 seconds to take off</div><div class="flightLiveBalance">AVAILABLE FREE COINS <strong id="flightBalance">0</strong></div><div class="flightControls"><div><label for="flightStake">PLAY COINS</label><input type="number" inputmode="numeric" id="flightStake" min="10" step="1" value="10" aria-label="Coins to play"></div><div><label for="flightAuto">AUTO CASH OUT (×)</label><input type="number" inputmode="decimal" id="flightAuto" min="1.15" max="50" step="0.01" value="1.50" aria-label="Auto cash out multiplier"></div></div><div class="flightPresets" id="flightPresets"><button class="flightPreset selected" data-flight-stake="10">10</button><button class="flightPreset" data-flight-stake="20">20</button><button class="flightPreset" data-flight-stake="50">50</button><button class="flightPreset" data-flight-stake="100">100</button><button class="flightPreset" data-flight-stake="1000">1,000</button><button class="flightPreset" data-flight-stake="5000">5,000</button></div><label class="flightAutoRow"><input type="checkbox" id="flightAutoToggle" checked><span><strong>Auto Cash Out</strong> — claim your play coins automatically at the chosen multiplier, if the plane has not crashed.</span></label><div id="flightStatus" class="result">No coins committed. Start a round to play.</div><button id="flightStart" class="action">▶ START 6s ROUND</button><div class="adminBtns" style="margin-top:10px"><button id="flightPlace" class="action secondary" disabled>PLACE COINS</button><button id="flightRecord" class="action secondary" disabled>✓ CASH OUT</button></div><p class="flightPlayNote">Offline free-play simulation. Crash result is chosen randomly per round, independently of the coins played. Coins have no monetary value.</p></div></section>
 <section id="screen-ludo" class="screen hidden">
  <button class="back" data-open="home">❮ All Games</button>
  
@@ -1131,7 +1131,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
    <div class="ludoControls legacyLudoControls" aria-hidden="true"><div class="ludoDie" id="ludoDie">⚀</div><button id="ludoRoll" class="action" tabindex="-1">ROLL DICE</button><button id="ludoNew" class="action secondary" tabindex="-1">← SETUP</button></div>
   </div>
  </div>
- <details class="promoPanel"><summary>🎟 Promo Rewards <span>Open</span></summary><div class="promoInner"><div class="eyebrow">PROMOTIONAL REWARD</div><h3>🎟 Free Promo Points</h3><p>Redeem a promo code once for 302 demo points. Codes never change dice probabilities or guarantee a win. Points have no monetary value.</p>
+ <details class="promoPanel"><summary>🎟 Promo Rewards <span>Open</span></summary><div class="promoInner"><div class="eyebrow">PROMOTIONAL REWARD</div><h3>🎟 Free Promo Points</h3><p>Redeem a promo code once for 302 points. Codes never change dice probabilities or guarantee a win. Points have no monetary value.</p>
  <form id="promoForm"><label for="promoCode">Promo Code</label><div class="promoRow"><input id="promoCode" name="promoCode" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="PLAY80 / HOSSAIN302" required/><button type="submit" class="action">REDEEM</button></div></form><div id="promoMessage" class="small" aria-live="polite"></div></div></details>
 </section>
 <div class="ludoExitOverlay hidden" id="ludoExitOverlay" role="dialog" aria-modal="true" aria-label="Save or exit Ludo match">
@@ -1149,88 +1149,88 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
  <div class="skillPopup"><div class="eyebrow" id="skillPopupEyebrow">SPECIAL SKIN</div><h2 id="skillPopupTitle">Special Power Skill</h2><p id="skillPopupBody">Special rules apply.</p><div class="skillFooter"><span id="skillPopupTimer">Closes in 3s</span><button type="button" id="skillPopupClose">Close ✕</button></div></div>
 </div>
   <section id="screen-wallet" class="screen hidden">
-<div class="center"><h1 class="bigTitle">🪙 My Demo Coins</h1><p class="sub">Non-redeemable game coins • Local testing</p></div>
+<div class="center"><h1 class="bigTitle">🪙 Coin Balance</h1><p class="sub">Non-redeemable game coins • Local testing</p></div>
 <div class="panel"><span class="chipBanner">NO CASH VALUE • NO MONEY TRANSFERS</span>
 <div class="hubStat"><div><b>Available coins</b><small>Pending coin removal requests reserve coins</small></div><strong id="walletPoints">0</strong></div>
 <div class="walletActions"><button type="button" class="smallAction" data-open="deposit">➕ Deposit Coins</button><button type="button" class="smallAction" data-open="withdraw">➖ Withdraw Coins</button></div>
-<button class="action secondary" type="button" data-open="account" style="margin-top:13px">🌐 ONLINE ACCOUNT + SECURE DEMO WALLET</button>
-<p class="detail">Demo requests go to the <b>local Owner Preview</b> on this device. Nothing is paid or transferred.</p>
+<button class="action secondary" type="button" data-open="account" style="margin-top:13px">🌐 ONLINE ACCOUNT + SECURE WALLET</button>
+<p class="detail">requests go to the <b>local Owner Preview</b> on this device. Nothing is paid or transferred.</p>
 <div class="statGrid"><div class="stat"><small>Games Played</small><strong id="totalGames">0</strong></div><div class="stat"><small>Coins Earned</small><strong id="earnedPoints">0</strong></div></div>
 <div class="sectionTitle"><h2>My Requests</h2></div><div id="myRequests"></div><div class="sectionTitle"><h2>Coin History</h2></div><div class="ledger" id="ledger"></div></div></section>
 
   <section id="screen-deposit" class="screen hidden"><button class="back" data-open="wallet">❮ Wallet</button>
-    <div class="center"><h1 class="bigTitle">➕ Demo Deposit</h1><p class="sub">Request virtual coins for testing play80 games</p></div>
+    <div class="center"><h1 class="bigTitle">➕ Deposit</h1><p class="sub">Request virtual coins for testing play80 games</p></div>
     <div class="panel demoWalletPanel">
-      <div class="noCashHero"><span class="noCashIcon" aria-hidden="true">🛡️</span><strong>DO NOT PAY ANY MONEY FOR DEPOSITS</strong><small>100% DEMO • No payment, bKash, Nagad, Rocket, crypto or real transfer is required.</small></div>
-      <div class="walletDemoExplanation">Choose demo coins below. Your request appears in the <b>Owner Preview on this device</b>. Coins are added only after approval and have no monetary value.</div>
+      <div class="noCashHero"><span class="noCashIcon" aria-hidden="true">🛡️</span><strong>DO NOT PAY ANY MONEY FOR DEPOSITS</strong><small>No payment, bKash, Nagad, Rocket, crypto or real transfer is required.</small></div>
+      <div class="walletDemoExplanation">Choose coins below. Your request appears in the <b>Owner Preview on this device</b>. Coins are added only after approval and have no monetary value.</div>
       <form id="depositForm">
         <div class="eyebrow">SELECT COINS</div><div class="coinPresets" id="demoCoinPresets">
           <button type="button" data-coins="100">100</button><button type="button" data-coins="200">200</button><button type="button" data-coins="300">300</button>
           <button type="button" data-coins="500">500</button><button type="button" data-coins="1000">1,000</button><button type="button" data-coins="20000">20,000</button>
         </div>
         <div class="formGroup"><label for="depositAmount">Coin amount (100–20,000)</label><input type="number" inputmode="numeric" id="depositAmount" min="100" max="20000" step="1" value="100" required /></div>
-        <div class="formGroup"><label for="depositNote">Note for Owner <span class="optionalText">(optional)</span></label><textarea id="depositNote" maxlength="300" rows="3" placeholder="Tell the owner anything about this demo request..."></textarea></div>
-        <button class="action" type="submit">REQUEST DEMO COINS</button>
+        <div class="formGroup"><label for="depositNote">Note for Owner <span class="optionalText">(optional)</span></label><textarea id="depositNote" maxlength="300" rows="3" placeholder="Tell the owner anything about this request..."></textarea></div>
+        <button class="action" type="submit">REQUEST COINS</button>
       </form><p class="miniHelp">No transaction ID or payment proof is needed. Pending requests never add coins until the local Owner Preview approves.</p>
     </div>
   </section>
   <section id="screen-withdraw" class="screen hidden"><button class="back" data-open="wallet">❮ Wallet</button>
-    <div class="center"><h1 class="bigTitle">➖ Demo Withdraw</h1><p class="sub">Remove test coins from your balance, not cash</p></div>
+    <div class="center"><h1 class="bigTitle">➖ Withdraw</h1><p class="sub">Remove test coins from your balance, not cash</p></div>
     <div class="panel demoWalletPanel">
-      <div class="noCashHero"><span class="noCashIcon" aria-hidden="true">🪙</span><strong>NO CASH OR REAL MONEY WILL BE PAID</strong><small>Demo withdrawal removes virtual coins only. Your number is a test label, not a payment destination.</small></div>
-      <div class="hubStat"><div><b>Available demo coins</b><small>Pending withdrawals are reserved immediately</small></div><strong id="availablePoints">0</strong></div>
+      <div class="noCashHero"><span class="noCashIcon" aria-hidden="true">🪙</span><strong>NO CASH OR REAL MONEY WILL BE PAID</strong><small>withdrawal removes virtual coins only. Your number is a test label, not a payment destination.</small></div>
+      <div class="hubStat"><div><b>Available coins</b><small>Pending withdrawals are reserved immediately</small></div><strong id="availablePoints">0</strong></div>
       <form id="withdrawForm">
         <div class="formGroup"><label for="withdrawAmount">Coins to withdraw (minimum 200)</label><input type="number" inputmode="numeric" id="withdrawAmount" min="200" step="1" required placeholder="200" /></div>
-        <div class="formGroup"><label for="withdrawDemoId">Demo number</label><input type="tel" inputmode="tel" id="withdrawDemoId" maxlength="20" pattern="[0-9+() -]{6,20}" placeholder="Enter a test number only" autocomplete="off" required /></div>
+        <div class="formGroup"><label for="withdrawDemoId">Test number</label><input type="tel" inputmode="tel" id="withdrawDemoId" maxlength="20" pattern="[0-9+() -]{6,20}" placeholder="Enter a test number only" autocomplete="off" required /></div>
         <div class="formGroup"><label for="withdrawNote">Note for Owner <span class="optionalText">(optional)</span></label><textarea id="withdrawNote" maxlength="300" rows="3" placeholder="Anything you want the owner to know..."></textarea></div>
-        <button class="action" type="submit">REQUEST DEMO WITHDRAWAL</button>
+        <button class="action" type="submit">REQUEST WITHDRAWAL</button>
       </form>
       <p class="miniHelp">Requests reserve the chosen number of coins; Owner approval subtracts them, while rejection releases them. No money is ever paid.</p>
     </div>
   </section>
   <div class="demoWalletOverlay hidden" id="demoWithdrawNotice" role="dialog" aria-modal="true" aria-labelledby="demoWithdrawTitle">
-    <div class="demoWalletDialog"><div class="noticeGlyph">🛡️</div><h2 id="demoWithdrawTitle">DEMO WITHDRAWAL ONLY</h2>
-    <p>You will NOT receive any cash, bKash, Nagad, Rocket or other real payment. This action only requests removal of virtual demo coins.</p>
+    <div class="demoWalletDialog"><div class="noticeGlyph">🛡️</div><h2 id="demoWithdrawTitle">COIN REMOVAL</h2>
+    <p>You will NOT receive any cash, bKash, Nagad, Rocket or other real payment. This action only requests removal of virtual coins.</p>
     <button type="button" id="demoWithdrawUnderstand" class="action">I UNDERSTAND</button></div>
   </div>
   <section id="screen-admin" class="screen hidden"><button class="back" data-open="owner">❮ Owner Preview</button><div class="center"><h1 class="bigTitle">🛡️ Owner Requests</h1><p class="sub">Local approvals • no banking or transfers</p></div><div class="panel"><div class="demoBanner">This is an unsecured same-device preview, not a production Owner Account. No real users or payments are connected.</div><div class="sectionTitle"><h2>Pending Coin Requests</h2><span id="pendingCount">0</span></div><div id="adminRequests"></div><div class="sectionTitle"><h2>Grant Test Coins</h2></div><div class="adminBtns"><button class="action" id="gift100">+100 Coins</button><button class="action secondary" id="gift500">+500 Coins</button></div></div></section>
 
 
-<section id="screen-owner" class="screen hidden"><div class="center"><div class="ownerBrandBadge"><img src="play80_logo_mark.png" width="56" height="56" alt="play80 official logo"/></div><h1 class="bigTitle">🛡️ play80 Owner Preview</h1><p class="sub">Accounts • Demo Deposit & Withdraw • Inbox</p></div><div class="panel">
+<section id="screen-owner" class="screen hidden"><div class="center"><div class="ownerBrandBadge"><img src="play80_logo_mark.png" width="56" height="56" alt="play80 official logo"/></div><h1 class="bigTitle">🛡️ play80 Owner Preview</h1><p class="sub">Accounts • Deposit & Withdraw • Inbox</p></div><div class="panel">
 <span class="chipBanner">LOCAL QA PREVIEW ONLY — USE VERIFIED LOGIN</span><div class="demoBanner">All records here come from this phone only. This is NOT an authenticated admin account and cannot receive remote players' requests.</div>
 <div class="ownerKpi"><div><small>Pending requests</small><strong id="ownerPending">0</strong></div><div><small>Local coin balance</small><strong id="ownerBalance">0</strong></div></div>
 <button type="button" class="action secondary" data-open="account" style="margin-bottom:12px">🔐 ONLINE OWNER LOGIN</button>
 <button type="button" class="action" data-open="admin">📥 APPROVE DEPOSIT / WITHDRAW</button><div class="ownerGameTest"><b>🧪 Owner QA</b><p>Play all 15 games to test them. No remotely connected users or real coins.</p><button type="button" class="action secondary" id="ownerTestGames">🎮 TEST ALL GAMES</button></div>
 <div class="sectionTitle"><h2>👥 User List</h2></div><div id="ownerUsers" class="ownerList"></div>
 <div class="sectionTitle"><h2>💬 Owner Support Inbox</h2></div><div class="chatLog" id="ownerChatLog"></div>
-<form id="ownerReplyForm"><div class="formGroup"><label for="ownerReply">Reply to local player</label><textarea id="ownerReply" maxlength="500" rows="2" placeholder="Type a reply for this same-device demo..." required></textarea></div><button type="submit" class="action secondary">SEND LOCAL REPLY</button></form>
+<form id="ownerReplyForm"><div class="formGroup"><label for="ownerReply">Reply to local player</label><textarea id="ownerReply" maxlength="500" rows="2" placeholder="Type a reply for this local preview..." required></textarea></div><button type="submit" class="action secondary">SEND LOCAL REPLY</button></form>
 <button type="button" class="action secondary ownerExit" id="ownerExit">RETURN TO PLAYER APP</button>
 </div></section>
 <section id="screen-online" class="screen hidden"><div class="center"><h1 class="bigTitle">🌐 Online Play</h1><p class="sub">Multiplayer built for future game rooms</p></div>
-<div class="panel"><span class="chipBanner">SERVER NOT CONNECTED</span><h2 style="margin:0 0 10px">Play with friends</h2><p class="detail">Online matchmaking and private rooms require a live server. No real players are being matched in this demo.</p>
+<div class="panel"><span class="chipBanner">SERVER NOT CONNECTED</span><h2 style="margin:0 0 10px">Play with friends</h2><p class="detail">Online matchmaking and private rooms require a live server. No real players are being matched here.</p>
 <div class="hubFeature"><strong>🧩 Local Ludo — Up to 4 Players</strong><p>Pass one phone around and play an actual offline match. Includes 2, 3 or 4 players, 2 vs 2 team setups and AI Model.</p><button class="action" style="margin-top:14px" id="localLudoBtn">PLAY ON THIS DEVICE</button></div>
 <div class="hubFeature"><strong>🌍 Public Matchmaking</strong><p>Planned: find available players, auto-match, reconnect and keep turns in sync. Coming later with an authenticated backend.</p></div>
 <div class="hubFeature"><strong>🛡 Fair Match Rules</strong><p>Dice must remain impartial. Any power mode is disclosed before a match begins. No real-money wagering.</p></div></div></section>
 <section id="screen-rewards" class="screen hidden"><div class="center"><h1 class="bigTitle">🎁 Rewards</h1><p class="sub">Free coins to enjoy play80 games</p></div><div class="panel">
-<span class="chipBanner">FREE COINS • NO CASH VALUE</span><div class="hubStat"><div><div>Available Coins</div><small>Same demo points across all games</small></div><strong id="rewardBalance">0</strong></div>
-<h2>Welcome Rewards</h2><p class="detail">Claim 50 free coins every 24 hours during your first 7 days, then once every 7 days. Demo timing is stored on this device only.</p>
-<div id="rewardNext" class="result">Create a demo profile to activate rewards.</div><button type="button" class="action" id="claimReward">CLAIM 50 FREE COINS</button><p class="miniHelp">These coins can be used for free-play activities. They cannot be deposited, sold or withdrawn as money.</p>
+<span class="chipBanner">FREE COINS • NO CASH VALUE</span><div class="hubStat"><div><div>Available Coins</div><small>Balance for local games</small></div><strong id="rewardBalance">0</strong></div>
+<h2>Welcome Rewards</h2><p class="detail">Claim 50 free coins every 24 hours during your first 7 days, then once every 7 days. Reward timing is stored on this device only.</p>
+<div id="rewardNext" class="result">Create a profile to activate rewards.</div><button type="button" class="action" id="claimReward">CLAIM 50 FREE COINS</button><p class="miniHelp">These coins can be used for free-play activities. They cannot be deposited, sold or withdrawn as money.</p>
 <div class="hubFeature"><strong>📊 My Play History</strong><p>Results and score history are shared across all included games.</p><button class="action secondary" style="margin-top:12px" data-open="wallet">VIEW POINT HISTORY</button></div></div></section>
-<section id="screen-support" class="screen hidden"><div class="center"><h1 class="bigTitle">💬 Support</h1><p class="sub">Messaging interface preview</p></div><div class="panel"><span class="chipBanner">LOCAL DEMO CHAT</span><p class="detail">Messages are saved on your device and are <b>not sent to the owner</b>. A backend is required for real text, screenshot and voice support.</p>
+<section id="screen-support" class="screen hidden"><div class="center"><h1 class="bigTitle">💬 Support</h1><p class="sub">Messaging interface preview</p></div><div class="panel"><span class="chipBanner">LOCAL CHAT</span><p class="detail">Messages are saved on your device and are <b>not sent to the owner</b>. A backend is required for real text, screenshot and voice support.</p>
 <div class="chatLog" id="chatLog"><div class="chatBubble system">Welcome to play80 Support. This is an offline UI preview; no operator is connected.</div></div>
 <div class="libraryMeta"><span id="supportSavedCount">Local messages: 0</span><span>Stored on this device only</span></div>
-<form id="supportForm"><div class="formGroup"><label for="supportCategory">Topic</label><select id="supportCategory"><option value="Game issue">Game issue</option><option value="Profile">Profile</option><option value="Free coins">Free coins</option><option value="Other">Other</option></select></div><div class="formGroup"><label for="supportMessage">Message</label><textarea id="supportMessage" rows="2" maxlength="500" placeholder="Type a demo message..." required></textarea></div><button type="submit" class="action">ADD TO DEMO CHAT</button></form>
+<form id="supportForm"><div class="formGroup"><label for="supportCategory">Topic</label><select id="supportCategory"><option value="Game issue">Game issue</option><option value="Profile">Profile</option><option value="Free coins">Free coins</option><option value="Other">Other</option></select></div><div class="formGroup"><label for="supportMessage">Message</label><textarea id="supportMessage" rows="2" maxlength="500" placeholder="Type a message..." required></textarea></div><button type="submit" class="action">ADD TO CHAT</button></form>
 <p class="miniHelp">Planned online support: private owner conversations, optional image attachments, voice notes, delivery status and moderation.</p></div></section>
 <section id="screen-profile" class="screen hidden"><div class="center"><h1 class="bigTitle"><img class="profileBrandMini" src="play80_logo_mark.png" alt="play80"> 👤 My Profile</h1><p class="sub">One profile for every play80 game</p></div>
 <div class="panel"><span class="chipBanner">OFFLINE PROFILE PREVIEW</span><p class="detail">Use test values only. This screen does not create a server account, verify an email, reserve a global username or store your PIN.</p>
 <form id="profileForm">
-<div class="miniCard"><label for="profileEmail">Email address</label><input id="profileEmail" inputmode="email" type="email" placeholder="demo@example.com" required /><p>Locked after creating this local demo profile.</p></div>
+<div class="miniCard"><label for="profileEmail">Email address</label><input id="profileEmail" inputmode="email" type="email" placeholder="player@example.com" required /><p>Locked after creating this local profile.</p></div>
 <div class="miniCard"><label for="profileUsername">Unique Username (preview)</label><input id="profileUsername" placeholder="player80" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required /><p>A real unique username can only be enforced by the shared server database.</p></div>
 <div class="miniCard"><label for="profilePin">Six-digit PIN (validation only)</label><input id="profilePin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" placeholder="••••••" required /><p>Never enter a real account PIN here. This value is discarded.</p></div>
 <div class="miniCard"><label for="profileDisplayName">Display name (editable)</label><input id="profileDisplayName" maxlength="32" placeholder="Player display name"/><p>This public-facing name can change; email and username stay locked.</p></div>
 <div class="miniCard"><label for="profileAvatar">Avatar (editable)</label><select id="profileAvatar" aria-label="Avatar"><option value="🎮">🎮 Gamer</option><option value="👑">👑 Champion</option><option value="🚀">🚀 Pilot</option><option value="🎲">🎲 Dice Master</option><option value="⭐">⭐ Star</option><option value="♟">♟ Ludo Player</option></select></div>
-<button class="action" type="submit" id="profileSave">SAVE DEMO PROFILE</button></form>
-<div id="profileStatus" class="result">No demo profile yet.</div><div class="hubFeature"><strong>Account menu</strong><p>Email and username are immutable in the full design. Display name and avatar are editable in this demo. Real account sign-in/out needs an online server.</p><div class="adminBtns" style="margin-top:12px"><button class="action secondary" data-open="wallet">MY COINS</button><button class="action secondary" data-open="rewards">REWARDS</button></div></div><div class="hubFeature"><strong>🛡 Owner workspace preview</strong><p>Demo only. Opens an owner-only layout with no games. Live access requires server authentication and verified owner role.</p><button type="button" class="action secondary" id="openOwner">OPEN OWNER PREVIEW</button></div></div></section>
+<button class="action" type="submit" id="profileSave">SAVE PROFILE</button></form>
+<div id="profileStatus" class="result">No profile yet.</div><div class="hubFeature"><strong>Account menu</strong><p>Email and username are immutable in the full design. Display name and avatar are editable here. Real account sign-in/out needs an online server.</p><div class="adminBtns" style="margin-top:12px"><button class="action secondary" data-open="wallet">MY COINS</button><button class="action secondary" data-open="rewards">REWARDS</button></div></div><div class="hubFeature"><strong>🛡 Owner workspace preview</strong><p>Opens an owner-only layout with no games. Live access requires server authentication and verified owner role.</p><button type="button" class="action secondary" id="openOwner">OPEN OWNER PREVIEW</button></div></div></section>
 
 
 <section id="screen-bet" class="screen hidden">
@@ -1258,11 +1258,11 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
  <div class="play80Surface p8TourOverview">
   <div class="p8TourClock"><small id="tourClockLabel">খেলা শুরু হতে বাকি</small><strong id="tourCountdown">--:--:--</strong><span id="tourState">লোড হচ্ছে…</span></div>
   <div class="p8TourStats"><div><small>নিবন্ধিত</small><strong id="tourHumans">—</strong></div><div><small>AI</small><strong id="tourBots">—</strong></div><div><small>আমার স্কোর</small><strong id="tourMyScore">0</strong></div></div>
-  <div class="p8TourFeeLine"><span id="tourFeeMode">রাউন্ড ফি</span><span id="tourFeeAmount"> · ৫০০ ডেমো কয়েন</span><span class="hidden" id="tourPool">—</span></div>
+  <div class="p8TourFeeLine"><span id="tourFeeMode">রাউন্ড ফি</span><span id="tourFeeAmount"> · ৫০০ কয়েন</span><span class="hidden" id="tourPool">—</span></div>
   <div class="tourBtnRow"><button id="tourJoin" class="play80PrimaryBtn" type="button" disabled>নিবন্ধন করুন</button><button id="tourPlay" class="play80PrimaryBtn hidden" type="button" disabled>খেলুন</button><button id="tourRefresh" class="play80SecondaryBtn" type="button" aria-label="রিফ্রেশ">↻</button></div>
   <div id="p8TourUpcoming" class="hidden"><button type="button" class="play80SecondaryBtn" id="p8TourPractice">🎮 গেম প্রিভিউ · ফ্রি</button></div><div class="tourNotice" id="tourNotice" role="status">সার্ভারের তথ্য লোড হচ্ছে…</div>
   <details class="tourRules"><summary>খেলার নিয়ম</summary>
-   <ul id="tourRulesList"><li>Entry fee: 500 non-redeemable Demo Coins, paid once per tournament. Repeat games require no further fee.</li>
+   <ul id="tourRulesList"><li>Entry fee: 500 non-redeemable Coins, paid once per tournament. Repeat games require no further fee.</li>
    <li>Registration lasts three hours; 15 human players start early. If one to 14 humans register, bots join at the deadline. With zero humans the countdown restarts.</li>
    <li>The tournament runs exactly 72 hours; late human entries are allowed until its end. AI identity is disclosed on the leaderboard.</li>
    <li>Human entry fees alone fund the prize. Current prize = min(7,500, 500 × humans); company contribution = zero.</li>
@@ -1277,7 +1277,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
  <button type="button" class="back" data-open="tournament">❮ TOURNAMENT</button>
  <div class="play80Surface"><h2>🔢 2048 — Premium Practice</h2>
  <p>Swipe the board or use the direction buttons. Combine identical numbers to reach 2048.</p>
- <p class="tourNotice"><strong>Practice only:</strong> This game does not award tournament points, demo coins, or wallet rewards until a server-side move validator is deployed.</p>
+ <p class="tourNotice"><strong>Practice only:</strong> This game does not award tournament points, coins, or wallet rewards until a server-side move validator is deployed.</p>
  <div class="p2048ScoreRow"><div>Score <strong id="practice2048Score">0</strong></div><div>Best <strong id="practice2048Best">0</strong></div></div>
  <div class="p2048Grid" id="practice2048Grid" aria-label="2048 number tile board"></div>
  <div id="practice2048Status" class="tourNotice" role="status">Start matching tiles.</div>
@@ -1312,6 +1312,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
       <div class="formGroup"><label for="cloudLoginPassword">৬ সংখ্যার PIN</label><input id="cloudLoginPassword" type="password" autocomplete="current-password" /></div>
       <div class="cloudActions"><button type="button" id="cloudRegister" class="action">SIGN UP · অ্যাকাউন্ট তৈরি করুন</button><button type="button" id="cloudLogin" class="action secondary">SIGN IN · লগইন</button></div>
       <button type="button" class="smallAction" id="cloudRecover" style="margin-top:12px">RESET PIN BY EMAIL</button>
+      <details class="p8-coin-terms"><summary>Terms &amp; Conditions</summary><p>PLAY80 কয়েন শুধু অ্যাপের ভেতরে খেলার জন্য। এগুলোর কোনো আর্থিক মূল্য নেই এবং টাকা, পণ্য বা নগদ পুরস্কারে বদলানো যায় না। কোনো টাকা বা আসল পেমেন্ট পাঠাবেন না।</p></details>
       <p class="tiny">ইমেইল যাচাই করা বাধ্যতামূলক। PIN ভুলে গেলে ইমেইল দিয়ে পুনরুদ্ধার করা যাবে।</p>
     </div>
     <div id="cloudSignedIn" class="hidden">
@@ -1324,7 +1325,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
  </div><div class="sectionTitle"><h2>কয়েনের অনুরোধ</h2></div>
       <div class="formGroup"><label for="cloudRequestKind">Request type</label><select id="cloudRequestKind" class="cloudSelect"><option value="demo_credit">➕ Add virtual coins (100–20,000)</option><option value="demo_debit">➖ Remove virtual coins (min 200)</option></select></div>
       <div class="formGroup"><label for="cloudAmount">কয়েনের পরিমাণ</label><input id="cloudAmount" type="number" min="100" step="1" value="100" /></div>
-      <div class="formGroup" id="play80DemoReferenceField"><label for="cloudNote">ট্রান্সেকশন নম্বর</label><input id="cloudNote" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="যেমন DEMO-1001" /><small>শুধু ডেমো ট্রান্সেকশন নম্বর দিন।</small></div>
+      <div class="formGroup" id="play80DemoReferenceField"><label for="cloudNote">রিকোয়েস্ট রেফারেন্স</label><input id="cloudNote" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="যেমন REF-1001" /><small>বাস্তব পেমেন্টের তথ্য দেবেন না।</small></div>
       <button type="button" id="cloudSubmit" class="action">অনুরোধ পাঠাও</button>
       <div class="sectionTitle"><h2>আমার রিকোয়েস্টের ইতিহাস</h2></div><div id="cloudRequests" class="cloudList" tabindex="-1"></div>
       <button type="button" class="action secondary" id="cloudRefresh">ব্যালেন্স ও ইতিহাস রিফ্রেশ</button>
@@ -1539,7 +1540,7 @@ const wheelColors=['#b54061','#713bcc','#239786','#b54061','#713bcc','#239786','
 let wheelStake=1;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){} render()}
 function award(points,title){state.points+=points;state.earned+=points;state.games++;state.entries.unshift({points,title,date:new Date().toISOString()});state.entries=state.entries.slice(0,100);save()}
-function gift(points){state.points+=points;state.entries.unshift({points,title:'Demo Free Points',date:new Date().toISOString()});state.entries=state.entries.slice(0,100);save();toast(points+' free demo points added')}
+function gift(points){state.points+=points;state.entries.unshift({points,title:'Free Points',date:new Date().toISOString()});state.entries=state.entries.slice(0,100);save();toast(points+' free points added')}
 function render(){const fmt=n=>Number(n).toLocaleString('en-US');$('walletPoints').textContent=fmt(state.points);$('totalGames').textContent=fmt(state.games);$('earnedPoints').textContent=fmt(state.earned);$('ledger').innerHTML='';if(!state.entries.length){$('ledger').innerHTML='<div class="empty">No game history yet</div>'}else{state.entries.forEach(row=>{const el=document.createElement('div');el.className='entry';const left=document.createElement('div');const strong=document.createElement('strong');strong.textContent=row.title;const when=document.createElement('div');when.className='when';try{when.textContent=new Date(row.date).toLocaleString('en-US')}catch(e){when.textContent=''}left.append(strong,when);const val=document.createElement('div');val.className='plus';val.textContent=(row.points>=0?'+':'')+fmt(row.points);if(row.points<0)val.style.color='#ffb6b6';el.append(left,val);$('ledger').appendChild(el)})}renderRequests()}
 const localPracticeScreens=new Set(['dice','flight','crazyshow','arcade','ludo','2048','memory','p8-practice','skill-preview']);
 function go(name){if(['owner','profile','deposit','withdraw','admin'].includes(name))name='account';if(document.body.classList.contains('p8-auth-locked'))name='account';if(name!=='ludo')document.body.classList.remove('ludo-playing');screen=name;document.body.dataset.play80Screen=name;document.body.classList.toggle('p8-local-practice',localPracticeScreens.has(name));document.body.classList.toggle('play80-game-section',['home','crazyshow','arcade','wheel','dice','flight','ludo','bet','tournament','2048','memory','p8-practice','skill-preview'].includes(name));document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('hidden',el.id!=='screen-'+name));document.querySelectorAll('.navBtn').forEach(el=>el.classList.toggle('active',el.dataset.open===name));window.scrollTo(0,0);document.dispatchEvent(new CustomEvent('play80:screen-changed',{detail:name}));}
@@ -1560,7 +1561,7 @@ function newDemoRoundId(){
 async function spin(){
  if(spinning)return;
  const account=window.Play80Cloud?.user?.();
- if(!account){toast('Sign in to use the demo wallet');return;}
+ if(!account){toast('Sign in to use the wallet');return;}
  if(!pendingDemoSpin||pendingDemoSpin.user!==account.id){
    try{const saved=JSON.parse(localStorage.getItem('p8.demo.spin.pending:'+account.id));pendingDemoSpin=saved?.user===account.id?saved:null;}catch(_){pendingDemoSpin=null;}
  }
@@ -1571,7 +1572,7 @@ async function spin(){
  const round=pendingDemoSpin,stake=round.stake;
  if(wheelStake!==stake)setWheelStake(stake);
  spinning=true;
- const btn=$('spinBtn'),result=$('wheelResult');btn.disabled=true;result.className='result';result.textContent='ডেমো স্পিন যাচাই হচ্ছে…';
+ const btn=$('spinBtn'),result=$('wheelResult');btn.disabled=true;result.className='result';result.textContent='স্পিন যাচাই হচ্ছে…';
  try{
    const settled=await window.Play80Cloud.rpc('play80_demo_spin',{p_round_id:round.id,p_stake:stake});
    if(window.Play80Cloud.user()?.id!==round.user)return;
@@ -1585,7 +1586,7 @@ async function spin(){
    void window.Play80Cloud.reloadAccount().catch(()=>{});
    await new Promise(resolve=>setTimeout(resolve,4100));
    if(window.Play80Cloud.user()?.id!==round.user)return;
-   result.textContent=reward?'🎉 '+wheelValues[index]+'× — '+reward.toLocaleString('en-US')+' demo coins awarded!':'💣 BOMB — '+stake.toLocaleString('en-US')+' coins spent.';
+   result.textContent=reward?'🎉 '+wheelValues[index]+'× — '+reward.toLocaleString('en-US')+' coins awarded!':'💣 BOMB — '+stake.toLocaleString('en-US')+' coins spent.';
    result.className=reward?'result win':'result';
  }catch(error){
    // An uncertain transport failure retains the operation ID for an idempotent retry.
@@ -1656,7 +1657,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rolling)di
 function pendingHeld(){return state.requests.reduce((sum,r)=>sum+(r.type==='withdraw'&&r.status==='pending'&&Number.isSafeInteger(r.amount)&&r.amount>0?r.amount:0),0)}
 function available(){return Math.max(0,state.points-pendingHeld())}
 function dateText(s){try{return new Date(s).toLocaleString('en-US')}catch(_){return ''}}
-function requestTitle(r){return r.type==='deposit'?'⊕ Demo Deposit':'↗ Demo Withdraw'}
+function requestTitle(r){return r.type==='deposit'?'⊕ Deposit':'↗ Withdraw'}
 function statusTitle(s){return s==='approved'?'Approved':s==='rejected'?'Rejected':'Pending'}
 function requestCard(r,admin){
   const el=document.createElement('div');el.className='reqCard';
@@ -1667,10 +1668,10 @@ function requestCard(r,admin){
   const meta=document.createElement('div');meta.className='reqMeta';
   const lines=['Request #'+r.id+' • '+dateText(r.date)];
   if(r.note)lines.push('Note: '+r.note);
-  else if(r.reference)lines.push('Legacy demo reference: '+r.reference);
-  if(r.demoNumber)lines.push('Demo number (NOT a payout): '+r.demoNumber);
+  else if(r.reference)lines.push('Legacy reference: '+r.reference);
+  if(r.demoNumber)lines.push('Test number (NOT a payout): '+r.demoNumber);
   if(r.status==='rejected'&&r.reason)lines.push('Rejection reason: '+r.reason);
-  if(r.status==='approved')lines.push(r.type==='deposit'?'Demo coins added':'Demo coins removed — no cash paid');
+  if(r.status==='approved')lines.push(r.type==='deposit'?'coins added':'coins removed — no cash paid');
   meta.textContent=lines.join(' | ');el.append(meta);if(r.status==='pending'){const countdown=document.createElement('span');countdown.className='demoCountdown';countdown.dataset.deadline=String(Date.parse(r.date)+12*60*60*1000);el.append(countdown);}
   if(admin&&r.status==='pending'){
      const actions=document.createElement('div');actions.className='reqBtns';
@@ -1697,14 +1698,14 @@ function renderRequests(){
 function submitDemoRequest(type,amount,note='',demoNumber=''){
   const n=Number(amount);
   if(!Number.isSafeInteger(n)||n<=0){toast('Enter a valid point amount');return false}
-  if(type==='deposit'&&(n<100||n>20000)){toast('Demo coin request limit: 100–20,000');return false}
+  if(type==='deposit'&&(n<100||n>20000)){toast('coin request limit: 100–20,000');return false}
   if(type==='withdraw'&&(n<200||n>available())){toast('Enter 200 or more coins within your available balance');return false}
   if(!['withdraw','deposit'].includes(type)){toast('Unknown request type');return false}
   const normalizedNote=String(note||'').trim().slice(0,300);
   const normalizedNumber=String(demoNumber||'').trim().slice(0,20);
-  if(type==='withdraw'&&!/^[0-9+() -]{6,20}$/.test(normalizedNumber)){toast('Enter a demo number (6–20 digits/symbols)');return false}
+  if(type==='withdraw'&&!/^[0-9+() -]{6,20}$/.test(normalizedNumber)){toast('Enter a test number (6–20 digits/symbols)');return false}
   state.requests.push({id:state.nextReqId++,type,amount:n,note:normalizedNote,demoNumber:normalizedNumber,status:'pending',reason:'',date:new Date().toISOString()});
-  state.requests=state.requests.slice(-200);save();go('wallet');toast('Demo request submitted');return true;
+  state.requests=state.requests.slice(-200);save();go('wallet');toast('request submitted');return true;
 }
 function decideRequest(id,approval,reasonText){
   const r=state.requests.find(x=>x.id===id);
@@ -1715,9 +1716,9 @@ function decideRequest(id,approval,reasonText){
   if(approval){
     if(r.type==='withdraw'){
       if(r.amount>state.points){toast('Insufficient points; not approved');return}
-      state.points-=r.amount;state.entries.unshift({points:-r.amount,title:'Demo Coin Withdrawal Approved — no cash',date:new Date().toISOString()});
+      state.points-=r.amount;state.entries.unshift({points:-r.amount,title:'Coin Withdrawal Approved — no cash',date:new Date().toISOString()});
     } else if(r.type==='deposit'){
-      state.points+=r.amount;state.entries.unshift({points:r.amount,title:'Demo Deposit Approved',date:new Date().toISOString()});
+      state.points+=r.amount;state.entries.unshift({points:r.amount,title:'Deposit Approved',date:new Date().toISOString()});
     }else{toast('Unknown request');return}
     r.status='approved';
   }else{r.status='rejected';r.reason=reason}
@@ -1727,7 +1728,7 @@ $('depositForm').addEventListener('submit',e=>{e.preventDefault();const success=
 $('withdrawForm').addEventListener('submit',e=>{e.preventDefault();const success=submitDemoRequest('withdraw',$('withdrawAmount').value,$('withdrawNote').value,$('withdrawDemoId').value);if(success)e.target.reset()});
 $('adminRequests').addEventListener('click',e=>{
   const approve=e.target.closest('[data-approve]'),reject=e.target.closest('[data-reject]');
-  if(approve){const req=state.requests.find(x=>x.id===Number(approve.dataset.approve));if(req&&confirm('Approve '+req.amount+' DEMO coins ('+req.type+')? No money is transferred.'))decideRequest(req.id,true);}
+  if(approve){const req=state.requests.find(x=>x.id===Number(approve.dataset.approve));if(req&&confirm('Approve '+req.amount+' coins ('+req.type+')? No money is transferred.'))decideRequest(req.id,true);}
   if(reject){const reason=reject.closest('.reqCard').querySelector('.rejectReason').value;decideRequest(Number(reject.dataset.reject),false,reason)}
 });
 
@@ -1759,10 +1760,10 @@ function flightPause(){if(flightPauseAt===null)flightPauseAt=performance.now();f
 function flightCountdownTick(){if(screen!=='flight'||document.hidden){flightPause();return;}flightRound.seconds=Math.max(0,Math.ceil((flightDeadline-performance.now())/1000));$('flightCountdown').textContent=flightRound.seconds+' seconds to take off';if(!flightRound.seconds){clearInterval(flightTimer);flightTimer=null;flightLiftOff();}}
 function flightResume(){if(screen!=='flight'||document.hidden)return;if(flightPauseAt!==null){const offset=performance.now()-flightPauseAt;flightDeadline+=offset;flightStartTime+=offset;flightPauseAt=null;}if(flightRound.phase==='idle'||flightRound.phase==='crashed'){flightStart();return;}if(flightRound.phase==='betting'&&flightTimer===null){flightCountdownTick();if(flightRound.phase==='betting')flightTimer=setInterval(flightCountdownTick,200);}else if(flightRound.phase==='flying'&&!flightFrame)flightFrame=requestAnimationFrame(flightTick);}
 function flightStart(){if(screen!=='flight'||document.hidden||flightRound.phase!=='idle'&&flightRound.phase!=='crashed')return;flightPauseAt=null;if(flightRestartTimeout){clearTimeout(flightRestartTimeout);flightRestartTimeout=null;}clearInterval(flightTimer);cancelAnimationFrame(flightFrame);flightRound={phase:'betting',wager:0,crashAt:flightRandomCrash(),cashed:false,auto:1.5,autoEnabled:true,seconds:6};$('flightStage').classList.remove('crashed');flightScore=1;flightDraw(0);$('flightPhase').textContent='JOIN THE ROUND';$('flightCountdown').textContent='6 seconds to take off';flightSetStatus('Select coins and place your stake before the countdown ends.');flightUpdateButtons();flightDeadline=performance.now()+6000;flightTimer=setInterval(flightCountdownTick,200)}
-function flightPlaceCoins(){if(flightRound.phase!=='betting'||flightRound.wager)return;const stake=Number($('flightStake').value);if(!Number.isSafeInteger(stake)||stake<10){toast('Enter at least 10 whole demo coins');return}const auto=Number($('flightAuto').value),enabled=$('flightAutoToggle').checked;if(enabled&&(!Number.isFinite(auto)||auto<1.15||auto>50)){toast('Auto cash out must be 1.15×–50.00×');return}if(!debitCoins(stake,'Sky Flight — '+stake+' demo coins committed')){toast('Insufficient demo coins');return}flightRound.wager=stake;flightRound.auto=enabled?auto:1.5;flightRound.autoEnabled=enabled;state.games++;save();$('flightBalance').textContent=available().toLocaleString('en-US');flightSetStatus(stake.toLocaleString('en-US')+' coins locked for this round'+(enabled?' • Auto cash out '+auto.toFixed(2)+'×':' • Manual cash out')+'.');flightUpdateButtons()}
+function flightPlaceCoins(){if(flightRound.phase!=='betting'||flightRound.wager)return;const stake=Number($('flightStake').value);if(!Number.isSafeInteger(stake)||stake<10){toast('Enter at least 10 whole coins');return}const auto=Number($('flightAuto').value),enabled=$('flightAutoToggle').checked;if(enabled&&(!Number.isFinite(auto)||auto<1.15||auto>50)){toast('Auto cash out must be 1.15×–50.00×');return}if(!debitCoins(stake,'Sky Flight — '+stake+' coins committed')){toast('Insufficient coins');return}flightRound.wager=stake;flightRound.auto=enabled?auto:1.5;flightRound.autoEnabled=enabled;state.games++;save();$('flightBalance').textContent=available().toLocaleString('en-US');flightSetStatus(stake.toLocaleString('en-US')+' coins locked for this round'+(enabled?' • Auto cash out '+auto.toFixed(2)+'×':' • Manual cash out')+'.');flightUpdateButtons()}
 function flightLiftOff(){if(flightRound.phase!=='betting')return;flightRound.phase='flying';flightStartTime=performance.now();flightScore=1;$('flightPhase').textContent='FLIGHT IN PROGRESS';$('flightCountdown').textContent='Plane in the air — cash out before the crash';if(!flightRound.wager)flightSetStatus('Spectator round — no coins at risk.');else flightSetStatus('Flying • '+flightRound.wager.toLocaleString('en-US')+' coins at risk.');flightUpdateButtons();flightFrame=requestAnimationFrame(flightTick)}
 function flightCashOut(mode){if(flightRound.phase!=='flying'||flightRound.cashed||!flightRound.wager)return false;if(flightScore>=flightRound.crashAt)return false;flightRound.cashed=true;const gross=Math.floor(flightRound.wager*flightScore);state.points+=gross;state.earned+=gross;addGameEntry(gross,'Sky Flight — '+(mode==='auto'?'Auto':'Manual')+' cash out at '+flightScore.toFixed(2)+'×');$('flightBalance').textContent=available().toLocaleString('en-US');flightSetStatus('✓ '+(mode==='auto'?'Auto':'Manual')+' cash out • +'+gross.toLocaleString('en-US')+' coins at '+flightScore.toFixed(2)+'× • flight continues.',true);flightUpdateButtons();return true}
-function flightCrash(){flightRound.phase='crashed';cancelAnimationFrame(flightFrame);flightFrame=0;flightScore=flightRound.crashAt;state.lastFlight=flightScore;state.bestFlight=Math.max(state.bestFlight,flightScore);save();flightDisplay();$('flightStage').classList.add('crashed');$('flightPhase').textContent='💥 CRASH';$('flightCountdown').textContent='Round ended at '+flightScore.toFixed(2)+'×';flightSetStatus(flightRound.wager?(flightRound.cashed?'You cashed out before the crash!':'💥 CRASHED — lost '+flightRound.wager.toLocaleString('en-US')+' demo coins.'):'Plane crashed at '+flightScore.toFixed(2)+'× • No coins played.',flightRound.cashed);flightUpdateButtons();flightRestartTimeout=setTimeout(()=>{flightRestartTimeout=null;if(screen==='flight'&&!document.hidden&&flightRound.phase==='crashed')flightStart()},1200)}
+function flightCrash(){flightRound.phase='crashed';cancelAnimationFrame(flightFrame);flightFrame=0;flightScore=flightRound.crashAt;state.lastFlight=flightScore;state.bestFlight=Math.max(state.bestFlight,flightScore);save();flightDisplay();$('flightStage').classList.add('crashed');$('flightPhase').textContent='💥 CRASH';$('flightCountdown').textContent='Round ended at '+flightScore.toFixed(2)+'×';flightSetStatus(flightRound.wager?(flightRound.cashed?'You cashed out before the crash!':'💥 CRASHED — lost '+flightRound.wager.toLocaleString('en-US')+' coins.'):'Plane crashed at '+flightScore.toFixed(2)+'× • No coins played.',flightRound.cashed);flightUpdateButtons();flightRestartTimeout=setTimeout(()=>{flightRestartTimeout=null;if(screen==='flight'&&!document.hidden&&flightRound.phase==='crashed')flightStart()},1200)}
 function flightTick(){flightFrame=0;if(screen!=='flight'||document.hidden){flightPause();return;}if(flightRound.phase!=='flying')return;const elapsed=performance.now()-flightStartTime;const next=Math.min(50,Math.exp(elapsed/2450));const threshold=flightRound.auto; // an auto claim succeeds only if its threshold precedes the crash
 if(flightRound.wager&&!flightRound.cashed&&flightRound.autoEnabled&&threshold<=next&&threshold<flightRound.crashAt){flightScore=threshold;flightCashOut('auto')}
 if(next>=flightRound.crashAt){flightCrash();return}
@@ -2186,9 +2187,9 @@ function redeemPromo(value){
  if(localStorage.getItem(redeemKey)==='1')return {ok:false,message:'Code already redeemed on this device'};
  localStorage.setItem(redeemKey,'1');
  state.points+=302;state.earned+=302;
- state.entries.unshift({points:302,title:'play80 — Promotional Demo Points',date:new Date().toISOString()});
+ state.entries.unshift({points:302,title:'play80 — Promotional Points',date:new Date().toISOString()});
  state.entries=state.entries.slice(0,100);save();
- return {ok:true,message:'🎉 Added 302 free demo points'};
+ return {ok:true,message:'🎉 Added 302 free points'};
 }
 $('promoForm').addEventListener('submit',event=>{
  event.preventDefault();const r=redeemPromo($('promoCode').value);
@@ -2328,11 +2329,11 @@ function v2Profile(){const x=v2Load(V2PROFILE);return x&&typeof x.email==='strin
 function v2Bonus(){const b=v2Load(V2BONUS);return b&&typeof b==='object'?b:{lastClaim:0,count:0}}
 function v21Save(k,x){try{localStorage.setItem(k,JSON.stringify(x));return true}catch(e){toast('Device storage is unavailable');return false}}
 function v2RenderProfile(){const p=v2Profile();
- $('profileStatus').textContent=p?((p.avatar||'🎮')+' '+(p.displayName||p.username)+'  •  @'+p.username+'  •  '+p.email):'No demo profile yet.';
- if(p){$('profileEmail').value=p.email;$('profileUsername').value=p.username;$('profileEmail').disabled=true;$('profileUsername').disabled=true;$('profilePin').required=false;$('profilePin').value='';$('profilePin').placeholder='Not used in offline demo';$('profileDisplayName').value=p.displayName||p.username;$('profileAvatar').value=p.avatar||'🎮';$('profileSave').textContent='UPDATE DISPLAY PROFILE';}
- else {$('profileEmail').disabled=false;$('profileUsername').disabled=false;$('profilePin').required=true;$('profileDisplayName').value='';$('profileSave').textContent='SAVE DEMO PROFILE';}}
+ $('profileStatus').textContent=p?((p.avatar||'🎮')+' '+(p.displayName||p.username)+'  •  @'+p.username+'  •  '+p.email):'No profile yet.';
+ if(p){$('profileEmail').value=p.email;$('profileUsername').value=p.username;$('profileEmail').disabled=true;$('profileUsername').disabled=true;$('profilePin').required=false;$('profilePin').value='';$('profilePin').placeholder='Not used in offline play';$('profileDisplayName').value=p.displayName||p.username;$('profileAvatar').value=p.avatar||'🎮';$('profileSave').textContent='UPDATE DISPLAY PROFILE';}
+ else {$('profileEmail').disabled=false;$('profileUsername').disabled=false;$('profilePin').required=true;$('profileDisplayName').value='';$('profileSave').textContent='SAVE PROFILE';}}
 function v2RewardCountdown(){const p=v2Profile(),b=v2Bonus();$('rewardBalance').textContent=Number(state.points).toLocaleString('en-US');
- if(!p){$('rewardNext').textContent='Create a demo profile first.';$('claimReward').disabled=true;return;}
+ if(!p){$('rewardNext').textContent='Create a profile first.';$('claimReward').disabled=true;return;}
  const now=Date.now(),firstWeek=now-p.createdAt<604800000,period=firstWeek?86400000:604800000;
  if(Number.isFinite(b.lastClaim)&&b.lastClaim>now){$('claimReward').disabled=true;$('rewardNext').textContent='Device clock is earlier than your last claim; check the date/time.';return;}
  const remaining=Math.max(0,(b.lastClaim||0)+period-now);$('claimReward').disabled=remaining>0;
@@ -2350,8 +2351,8 @@ $('profileForm').addEventListener('submit',e=>{e.preventDefault();const existing
  if(!/^[0-9]{6}$/.test(pin)){toast('PIN must be six digits');return;}
  // PIN is checked for UI validation, deliberately not saved or used as authentication.
  const profile={email,username,displayName:displayName||username,avatar,createdAt:Date.now()};
- $('profilePin').value='';if(v21Save(V2PROFILE,profile)){v2RenderProfile();v2RenderReward();toast('Local demo profile created');}});
-$('claimReward').addEventListener('click',()=>{const p=v2Profile();if(!p){go('profile');toast('Create a demo profile first');return;}
+ $('profilePin').value='';if(v21Save(V2PROFILE,profile)){v2RenderProfile();v2RenderReward();toast('Local profile created');}});
+$('claimReward').addEventListener('click',()=>{const p=v2Profile();if(!p){go('profile');toast('Create a profile first');return;}
  const now=Date.now(),b=v2Bonus(),period=(now-p.createdAt<604800000)?86400000:604800000;
  if(b.lastClaim&&((b.lastClaim>now)||(now-b.lastClaim<period))){toast('Reward is not yet available');v2RenderReward();return;}
  b.lastClaim=now;b.count=(b.count||0)+1;if(!v21Save(V2BONUS,b))return;gift(50);v2RenderReward();toast('50 free coins added');});
@@ -2369,7 +2370,7 @@ $('favoritesOnly').addEventListener('click',()=>{v21OnlyFavourites=!v21OnlyFavou
 document.querySelectorAll('[data-favorite]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.favorite,liked=v21Favorites();
  const updated=liked.includes(id)?liked.filter(x=>x!==id):liked.concat(id);if(v21Save(V21FAV,updated))v21RefreshCatalog();}));
 function v21LocalSupport(){const m=v2Load(V21SUPPORT);return Array.isArray(m)?m.filter(x=>x&&typeof x.text==='string'&&typeof x.topic==='string').slice(-30):[]}
-function v21RenderSupport(){const log=$('chatLog');log.innerHTML='';const welcome=document.createElement('div');welcome.className='chatBubble system';welcome.textContent='Offline demo only. Messages are stored here, not sent to a person.';log.appendChild(welcome);
+function v21RenderSupport(){const log=$('chatLog');log.innerHTML='';const welcome=document.createElement('div');welcome.className='chatBubble system';welcome.textContent='Offline chat. Messages are stored here, not sent to a person.';log.appendChild(welcome);
  const messages=v21LocalSupport();messages.forEach(row=>{const bubble=document.createElement('div');bubble.className='chatBubble';const topic=document.createElement('strong');topic.textContent=row.topic+' — ';const msg=document.createElement('span');msg.textContent=row.text;bubble.append(topic,msg);
  const when=document.createElement('small');when.className='supportWhen';when.textContent=Number.isFinite(row.at)?new Date(row.at).toLocaleString('en-US'):'';bubble.appendChild(when);log.appendChild(bubble)});
  $('supportSavedCount').textContent='Local messages: '+messages.length;log.scrollTop=log.scrollHeight;}
@@ -2470,6 +2471,8 @@ const play80GoBase=go;
 go=function(next){if(next!==screen){play80NavStack.push(screen);if(play80NavStack.length>30)play80NavStack.shift();}play80GoBase(next);document.body.classList.toggle('ludo-screen',next==='ludo');
  $('globalBack').classList.toggle('hidden',next==='home');};
 function play80Back(){
+ const bonusOffer=document.getElementById("p8BonusOfferDialog");
+ if(bonusOffer?.open){bonusOffer.close();return;}
  if(window.Play80Arena?.active()){window.Play80Arena.leave();return;}
  if(!$('demoWithdrawNotice').classList.contains('hidden')){$('demoWithdrawNotice').classList.add('hidden');go('wallet');return;}
  if(!$('ludoExitOverlay').classList.contains('hidden')){hideLudoExitDialog();return;}
@@ -2510,14 +2513,14 @@ go=function(next){if(next!=='flight'){stopFlightMusic();if(screen==='flight')fli
  }};
 
 // v2.7 local simulation. Not authenticated. Do not use for production money or users.
-function v27Countdown(){document.querySelectorAll('.demoCountdown').forEach(el=>{const ms=Number(el.dataset.deadline)-Date.now();if(ms<=0)el.textContent='Demo review window elapsed — still pending owner decision';else{const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000),sec=Math.floor((ms%60000)/1000);el.textContent='Demo review countdown: '+h+'h '+m+'m '+sec+'s';}})}
+function v27Countdown(){document.querySelectorAll('.demoCountdown').forEach(el=>{const ms=Number(el.dataset.deadline)-Date.now();if(ms<=0)el.textContent='review window elapsed — still pending owner decision';else{const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000),sec=Math.floor((ms%60000)/1000);el.textContent='review countdown: '+h+'h '+m+'m '+sec+'s';}})}
 const v27RenderRequests=renderRequests;
 renderRequests=function(){v27RenderRequests();v27Countdown();if(screen==='owner')v27RenderOwner()};
 const v27Presets=$('demoCoinPresets');v27Presets.addEventListener('click',e=>{const b=e.target.closest('[data-coins]');if(!b)return;$('depositAmount').value=b.dataset.coins;v27Presets.querySelectorAll('[data-coins]').forEach(x=>x.classList.toggle('picked',x===b));});
 $('depositAmount').addEventListener('input',()=>v27Presets.querySelectorAll('button').forEach(x=>x.classList.toggle('picked',Number(x.dataset.coins)===Number($('depositAmount').value))));
 function v27RenderOwner(){const p=v2Profile();$('ownerPending').textContent=state.requests.filter(x=>x.status==='pending').length;
  $('ownerBalance').textContent=available().toLocaleString('en-US');$('ownerUsers').replaceChildren();const user=document.createElement('div');user.className='ownerUser';
- const name=document.createElement('strong');name.textContent=p?((p.displayName||p.username)+' • @'+p.username):'No local test profile';const detail=document.createElement('small');detail.textContent=p?(p.email+' • only this device'):'Create a local demo profile to view it here';
+ const name=document.createElement('strong');name.textContent=p?((p.displayName||p.username)+' • @'+p.username):'No local test profile';const detail=document.createElement('small');detail.textContent=p?(p.email+' • only this device'):'Create a local profile to view it here';
  const bal=document.createElement('span');bal.textContent='Available: '+available().toLocaleString('en-US')+' coins • Reserved: '+pendingHeld().toLocaleString('en-US');user.append(name,detail,bal);$('ownerUsers').append(user);
  const list=$('ownerChatLog');list.replaceChildren();const msgs=v21LocalSupport();if(!msgs.length){const empty=document.createElement('p');empty.className='detail';empty.textContent='No local messages yet.';list.append(empty)}
  msgs.forEach(m=>{const box=document.createElement('div');box.className='ownerMessage '+(m.sender==='owner'?'owner':'player');const label=document.createElement('b');label.textContent=(m.sender==='owner'?'Owner':'Player')+' • '+(m.topic||'Support')+' — ';const msg=document.createElement('span');msg.textContent=m.text;box.append(label,msg);list.append(box)});list.scrollTop=list.scrollHeight;
@@ -2531,7 +2534,7 @@ const v27Go=go;go=function(name){v27Go(name);document.body.classList.toggle('own
 const v27RenderSupport=v21RenderSupport;
 v21RenderSupport=function(){v27RenderSupport();$('chatLog').querySelectorAll('.chatBubble').forEach(()=>{});
  // Distinguish owner replies in chat transcript.
- const log=$('chatLog');log.replaceChildren();const welcome=document.createElement('div');welcome.className='chatBubble system';welcome.textContent='Offline support demo. No remote operator is connected.';log.append(welcome);
+ const log=$('chatLog');log.replaceChildren();const welcome=document.createElement('div');welcome.className='chatBubble system';welcome.textContent='Offline support. No remote operator is connected.';log.append(welcome);
  v21LocalSupport().forEach(m=>{const bubble=document.createElement('div');bubble.className='chatBubble'+(m.sender==='owner'?' system':'');bubble.textContent=(m.sender==='owner'?'Owner: ':m.topic+': ')+m.text;log.append(bubble)});
  $('supportSavedCount').textContent='Local messages: '+v21LocalSupport().length;log.scrollTop=log.scrollHeight;
 };
@@ -2545,7 +2548,7 @@ const ARCADE_GAMES={
  apples:{name:'Apple Tree',symbol:'🍎',desc:'Find the safe apples.',help:'Reveal a tile in each row: 2 apples and 1 rotten apple per row. Cash out after any safe row; rotten ends the round.'},
  slots:{name:'Fruit Slots',symbol:'🍒',desc:'Spin 3 fruit reels.',help:'Three strawberries win 150 coins; other triple fruits win 60; any pair wins 15.'},
  roulette:{name:'Roulette',symbol:'🎯',desc:'Pick a color and spin.',help:'Pick Red or Black for a 20-coin win, or Green (0) for 100 coins. Each spin costs 10 test coins.'},
- blackjack:{name:'Blackjack',symbol:'🃏',desc:'Beat the house hand.',help:'Draw cards toward 21 without busting; the demo dealer draws to 17. Winner receives 20 coins, tie 10 coins.'},
+ blackjack:{name:'Blackjack',symbol:'🃏',desc:'Beat the house hand.',help:'Draw cards toward 21 without busting; the dealer draws to 17. Winner receives 20 coins, tie 10 coins.'},
  plinko:{name:'Plinko',symbol:'🔵',desc:'Drop a bouncing ball.',help:'Choose a 10, 20 or 50 coin ball, then watch it bounce into a payout bucket.'},
  mines:{name:'Mines',symbol:'💎',desc:'Reveal gems, avoid mines.',help:'There are 2 randomly hidden mines in 9 tiles. Collect gems, then cash out after 1–3 safe reveals.'},
  keno:{name:'Keno',symbol:'🔢',desc:'Choose lucky numbers.',help:'Choose 4 numbers from 1–20. Draw 6; 2 hits pay 15, 3 pay 40, and 4 pay 100 coins.'},
@@ -2559,7 +2562,7 @@ function arHelp(text){arStatus.textContent=text}
 function arButton(label,action,secondary=false,disabled=false){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.arcAction=action;b.disabled=disabled;if(secondary)b.className='secondary';return b}
 function arSetActions(...items){arActions.replaceChildren();items.forEach(x=>arActions.append(x))}
 function arMarkup(html){arPlay.innerHTML=html}
-function arBegin(){if(arc.live){toast('Finish the current round first');return false}if(!debitCoins(arc.game==='plinko'?(arc.stake||10):10,ARCADE_GAMES[arc.game].name+' • play cost')){arHelp('Insufficient free-play coins. Request demo coins from your wallet.');return false}arc.live=true;arc.complete=false;arc.id=++arcCounter;return true}
+function arBegin(){if(arc.live){toast('Finish the current round first');return false}if(!debitCoins(arc.game==='plinko'?(arc.stake||10):10,ARCADE_GAMES[arc.game].name+' • play cost')){arHelp('Insufficient free-play coins. Request coins from your wallet.');return false}arc.live=true;arc.complete=false;arc.id=++arcCounter;return true}
 function arEnd(payout,explain){if(!arc.live||arc.complete)return;arc.complete=true;arc.live=false;arc.finished=true;if(payout>0){award(payout,ARCADE_GAMES[arc.game].name+' • '+explain)}else{state.games++;addGameEntry(0,ARCADE_GAMES[arc.game].name+' • '+explain)}arHelp(explain+' · '+(payout?'+'+arNum(payout):'0')+' coins returned.');arSetActions(arButton('PLAY AGAIN • '+(arc.game==='plinko'?(arc.stake||10):10)+' COINS','reset'));}
 function arOpen(game){if(!ARCADE_GAMES[game])return;$('screen-arcade').classList.toggle('cup-focus',game==='cups');arc={game,live:false,finished:false,id:++arcCounter,stake:10};$('arcadeStakeLabel').textContent=game==='cups'?'FREE PRACTICE':game==='plinko'?'10 / 20 / 50 COINS':'10 COINS / ROUND';$('arcadeHero').textContent=ARCADE_GAMES[game].symbol;$('arcadeTitle').textContent=ARCADE_GAMES[game].name;$('arcadeDescription').textContent=ARCADE_GAMES[game].desc;$('arcadeHelp').textContent=ARCADE_GAMES[game].help;go('arcade');document.body.classList.toggle('p8-local-practice',!serverArcadeGames.has(game));arRender()}
 function arRender(){const g=arc.game;arPlay.classList.remove('forestArena');arActions.replaceChildren();if(g==='carnival'){arMarkup('<div class="arcadeWheel" id="arcWheel"><span>🎁</span></div>');arHelp('Spin the carnival wheel for a random virtual-coin prize.');arSetActions(arButton('SPIN • 10 COINS','spin'))}
@@ -2591,7 +2594,7 @@ async function arServerRound(){
   try{localStorage.setItem(key,JSON.stringify(pending));}catch(_){}
  }
  const action=view.game==='keno'?'draw':view.game==='plinko'?'start':'spin';
- arcadePendingBusy=true;view.live=true;arSetActions();arHelp('সার্ভারে ডেমো ফলাফল যাচাই হচ্ছে…');
+ arcadePendingBusy=true;view.live=true;arSetActions();arHelp('সার্ভারে ফলাফল যাচাই হচ্ছে…');
  try{
   const r=await window.Play80Cloud.rpc('play80_demo_arcade',{p_round_id:pending.id,p_game:pending.game,p_stake:pending.stake,p_choice:pending.choice});
   if(!r||r.game!==pending.game||Number(r.stake)!==pending.stake||!Number.isSafeInteger(Number(r.reward))||Number(r.reward)<0||Number(r.net)!==Number(r.reward)-pending.stake)throw Error('Invalid server result');
@@ -2628,7 +2631,7 @@ async function arServerRound(){
   }
   if(arc!==view||window.Play80Cloud.user()?.id!==account.id)return;
   view.complete=true;view.finished=true;
-  arHelp(Number(r.net)>0?'জয় · +'+arNum(r.net)+' ডেমো কয়েন':Number(r.net)<0?'পরাজয় · −'+arNum(-r.net)+' ডেমো কয়েন':'ড্র · ব্যালেন্স অপরিবর্তিত');
+  arHelp(Number(r.net)>0?'জয় · +'+arNum(r.net)+' কয়েন':Number(r.net)<0?'পরাজয় · −'+arNum(-r.net)+' কয়েন':'ড্র · ব্যালেন্স অপরিবর্তিত');
   arSetActions(arButton('PLAY AGAIN','reset'));
  }catch(error){
   if(/পর্যাপ্ত ব্যবহারযোগ্য|Invalid demo|Round choice mismatch|Verified demo player/.test(error.message)){try{localStorage.removeItem(key);}catch(_){}}
@@ -2750,7 +2753,7 @@ function cwTick(){
 function cwStartSelection(){
  if(!cwAutoRunning||screen!=='crazyshow'||document.hidden||cwBusy)return;
  cwStopClock();cwSetPhase('select');cwDeadline=Date.now()+12000;
- cwSpeak('ডেমো রাউন্ডের প্রস্তুতি চলছে।');cwSetRoundMessage('চয়েস দেওয়ার সময়।');
+ cwSpeak('রাউন্ডের প্রস্তুতি চলছে।');cwSetRoundMessage('চয়েস দেওয়ার সময়।');
  cwRefresh();cwTick();cwTickTimer=setInterval(cwTick,200);
 }
 function cwPauseShow(){
@@ -2821,18 +2824,18 @@ function cwBuildSpots(){
  cwSpots.forEach(opt=>{
   const btn=document.createElement('button');btn.type='button';btn.className='cwBetChoice';btn.dataset.cwBet=opt.key;
   const title=document.createElement('span');title.textContent=opt.name;
-  const sub=document.createElement('small');sub.textContent=opt.key.length<3?'DEMO '+opt.key+'×':'BONUS SHOW';
+  const sub=document.createElement('small');sub.textContent=opt.key.length<3?opt.key+'×':'BONUS SHOW';
   const amt=document.createElement('b');amt.textContent='';btn.append(title,sub,amt);
   btn.addEventListener('click',()=>{
    if(!cwCanSelect())return;
-   if(cwSum()+cwChip>available()){toast('Not enough free demo coins');return}
+   if(cwSum()+cwChip>available()){toast('Not enough free coins');return}
    cwBets[opt.key]=(cwBets[opt.key]||0)+cwChip;
-   cwRefresh();cwSpeak('Great choice! '+opt.name+' gets '+cwBets[opt.key]+' demo coins.');
+   cwRefresh();cwSpeak('Great choice! '+opt.name+' gets '+cwBets[opt.key]+' coins.');
   });grid.append(btn);
  });
 }
 $('cwChipChoices').addEventListener('click',e=>{const b=e.target.closest('[data-cw-chip]');if(b&&cwCanSelect()){cwChip=Number(b.dataset.cwChip);cwRefresh()}});
-$('cwClear').addEventListener('click',()=>{if(!cwCanSelect())return;cwBets={};cwRefresh();cwSpeak('Board cleared. Choose any new demo spot!')});
+$('cwClear').addEventListener('click',()=>{if(!cwCanSelect())return;cwBets={};cwRefresh();cwSpeak('Board cleared. Choose any new spot!')});
 function cwSetRoundMessage(msg,win=false){$('cwRoundMessage').textContent=msg;$('cwRoundMessage').style.color=win?'#ffe398':'#e8dcff'}
 function cwRecover(){
  // Lost/restarted app in the middle of a round: refund virtual stakes, never keep half-spins.
@@ -2854,14 +2857,14 @@ function cwFinish(multiplier,description){
  if(!Number.isSafeInteger(payout)||payout>50000000){
    // Defensive rollback for impossible future multiplier arithmetic.
    state.points+=w.total;delete state.cwOpen;addGameEntry(w.total,'Crazy Wheel • invalid reward refunded');
-   cwSetRoundMessage('The result was invalid. Your demo coins were returned.');
+   cwSetRoundMessage('The result was invalid. Your coins were returned.');
  }else if(w.total===0){
    cwSetRoundMessage('দর্শক রাউন্ডের ফলাফল: '+description);
  }else{
    state.points+=payout;state.earned+=payout;state.games+=1;delete state.cwOpen;
    state.entries.unshift({points:payout,title:'Crazy Wheel Show • '+description+(chosen?' • '+(m*extra)+'×':' • spectator'),date:new Date().toISOString()});
    state.entries=state.entries.slice(0,100);save();
-   cwSetRoundMessage(chosen?(payout?'🎉 '+description+'! +'+payout+' demo coins (includes stake)':'No prize this round.'):'Show finished: '+description+' — no matching demo spot selected.',payout>0);
+   cwSetRoundMessage(chosen?(payout?'🎉 '+description+'! +'+payout+' coins (includes stake)':'No prize this round.'):'Show finished: '+description+' — no matching spot selected.',payout>0);
  }
  cwAutoFinish&&clearTimeout(cwAutoFinish);cwAutoFinish=null;cwStopBonusClock();$('cwBonusTimer').textContent='—';
  $('cwLast').textContent=cwTitle(picked);$('cwBonus').classList.add('hidden');
@@ -2878,7 +2881,7 @@ function cwBonusReady(){cwAutoFinish&&clearTimeout(cwAutoFinish);cwStopBonusCloc
 function cwShowCoin(){
  $('cwBonusTitle').textContent='🪙 COIN FLIP BONUS';const stage=$('cwBonusGame');stage.replaceChildren();
  const coin=document.createElement('div');coin.className='cwCoin';coin.textContent='?';
- const desc=document.createElement('p');desc.textContent='A fictional host flips a golden virtual coin. The two faces have randomly assigned demo multipliers.';
+ const desc=document.createElement('p');desc.textContent='A fictional host flips a golden virtual coin. The two faces have randomly assigned multipliers.';
  const goBtn=document.createElement('button');goBtn.textContent='🪙 FLIP THE COIN';goBtn.onclick=()=>{
   if(!cwClaimBonusAction())return;goBtn.disabled=true;
   const a=cwPick([2,3,5,8,10]),b=cwPick([2,4,6,10,15]);const side=cwRand(2),value=side?b:a;
@@ -2888,7 +2891,7 @@ function cwShowCoin(){
 }
 function cwShowHunt(){
  $('cwBonusTitle').textContent='🎯 CASH HUNT BONUS';const stage=$('cwBonusGame');stage.replaceChildren();
- const info=document.createElement('p');info.textContent='Choose one mystery badge from 20. Each badge hides a preassigned demo multiplier.';
+ const info=document.createElement('p');info.textContent='Choose one mystery badge from 20. Each badge hides a preassigned multiplier.';
  const grid=document.createElement('div');grid.className='cwBonusGrid';
  const arr=Array.from({length:20},()=>cwPick([2,3,4,5,8,10,15,20]));
  arr.forEach((value,i)=>{const btn=document.createElement('button');btn.type='button';btn.textContent=['⭐','💎','🍀','🎈','🌟'][i%5];btn.setAttribute('aria-label','Mystery badge '+(i+1));btn.onclick=()=>{
@@ -2949,10 +2952,10 @@ function cwSpinRound(){
  cwBusy=true;cwSetPhase('spin');cwRoundNum++;$('cwRoundCounter').textContent='ROUND '+cwRoundNum;
  cwPending={bets:{...cwBets},total,outcome,boostKey,boostValue,finished:false};
  // All wager state, pending state, and debit persist in one atomic localStorage value.
- if(total>0){state.points-=total;state.cwOpen={stake:total,started:new Date().toISOString()};state.entries.unshift({points:-total,title:'Crazy Wheel Show • '+total+' offline demo coins',date:new Date().toISOString()});state.entries=state.entries.slice(0,100);save();}cwRefresh();cwSwitchHost();cwAudienceUpdate();
+ if(total>0){state.points-=total;state.cwOpen={stake:total,started:new Date().toISOString()};state.entries.unshift({points:-total,title:'Crazy Wheel Show • '+total+' offline coins',date:new Date().toISOString()});state.entries=state.entries.slice(0,100);save();}cwRefresh();cwSwitchHost();cwAudienceUpdate();
  $('cwBonus').classList.add('hidden');
  $('cwTopSlot').classList.add('highlight');$('cwSlotTarget').textContent=cwTitle(boostKey);$('cwSlotMultiplier').textContent='×'+boostValue;
- cwSpeak('Spinning our original virtual show wheel! Good luck with your demo picks!');
+ cwSpeak('Spinning our original virtual show wheel! Good luck with your picks!');
  cwSetRoundMessage('The giant wheel is spinning… Your Top Slot is '+cwTitle(boostKey)+' ×'+boostValue);
  cwPlaySpin();
  const sector=360/cwRoundChoices.length;
@@ -2965,7 +2968,7 @@ function cwSpinRound(){
 $('cwSpin').addEventListener('click',()=>{if(cwAutoRunning){cwPauseShow();return;}cwAutoRunning=true;if(cwBusy){cwRefresh();return;}cwStartSelection();});
 function cwOnOpen(){
  cwRecover();cwDraw();cwRenderAudio();cwRefresh();cwSoundStart();
- if(!cwPending){cwSwitchHost();cwSpeak('ডেমো শো শুরু করতে START SHOW চাপুন।');}
+ if(!cwPending){cwSwitchHost();cwSpeak('শো শুরু করতে START SHOW চাপুন।');}
 }
 const cwBaseGo=go;
 go=function(destination){if(destination!=='crazyshow'){cwSoundStop();cwPauseShow();}cwBaseGo(destination);document.body.classList.toggle('crazy-demo-screen',destination==='crazyshow');if(destination==='crazyshow')cwOnOpen()};

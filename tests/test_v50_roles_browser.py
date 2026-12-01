@@ -333,9 +333,10 @@ try:
   daily_claims=[]
   pending_referrals=['referral-fixture-1','referral-fixture-2']
   referral_claims=[]
+  first_claimed=[False]
   def reward_response():
    return {'server_at':'2026-11-26T12:00:00Z','next_at':'2026-11-27T11:59:59Z',
-           'referral_code':'example_player','referral_count':2,'first_claimed':True,
+           'referral_code':'example_player','referral_count':2,'first_claimed':first_claimed[0],
            'pending_periods':pending_periods[:],'pending_referrals':pending_referrals[:]}
   def capture_daily_claim(route):
    due=route.request.post_data_json['p_due_at']
@@ -358,6 +359,15 @@ try:
   page.locator('.p8-referral-row').first.get_by_role('button',name='ক্লেইম',exact=True).click()
   page.wait_for_function("document.querySelectorAll('.p8-referral-row').length === 1")
   assert referral_claims==['referral-fixture-1']
+  page.locator('#p8MenuButton').click()
+  page.locator('.footerNav [data-p8-footer="bonus"]').click()
+  page.locator('#p8FirstCreditBonusRow').get_by_role('button',name='অফারের বিস্তারিত').click()
+  offer=page.locator('#p8BonusOfferDialog')
+  assert offer.get_by_role('heading',name='5,000 BONUS COINS',exact=True).is_visible()
+  assert offer.get_by_text('TOTAL 6,000 COINS',exact=True).is_visible()
+  page.evaluate('window.play80NativeBack()')
+  assert offer.is_hidden()
+  first_claimed[0]=True
   page.locator('#p8MenuButton').click()
   page.locator('.footerNav [data-p8-footer="bonus"]').click()
   page.get_by_text('৫,০০০ কয়েন · ক্লেম ✓ পাওয়া হয়েছে').wait_for()
@@ -423,7 +433,7 @@ try:
   page.locator('#globalBack').click()
   assert page.locator('#cloudSubmit').is_visible()
   page.get_by_role('button',name='অনুরোধ পাঠাও').click()
-  page.get_by_text('ডেমো ট্রান্সেকশন নম্বর লিখুন।',exact=True).wait_for()
+  page.get_by_text('রিকোয়েস্ট রেফারেন্স লিখুন।',exact=True).wait_for()
   deposit_requests=[]
   def capture_deposit(route):
    deposit_requests.append(route.request.post_data_json)
@@ -432,7 +442,7 @@ try:
   page.route('**/rest/v1/rpc/play80_submit_demo_credit',capture_deposit)
   page.get_by_label('ট্রান্সেকশন নম্বর',exact=True).fill('DEMO-1001')
   page.get_by_role('button',name='অনুরোধ পাঠাও').click()
-  page.get_by_text('ডেমো কয়েন যোগ হয়েছে। যাচাইয়ে বাতিল হলে কয়েন ফেরত কাটা হবে।',exact=True).wait_for()
+  page.get_by_text('কয়েন যোগ হয়েছে। যাচাইয়ে বাতিল হলে কয়েন ফেরত কাটা হবে।',exact=True).wait_for()
   assert page.locator('#headerCoins').inner_text()=='১০০'
   player_wallet['balance']=0
   assert deposit_requests==[{'p_amount':100,'p_reference':'DEMO-1001'}]
@@ -472,7 +482,7 @@ try:
   page.locator('#p8MenuQuick').get_by_role('button',name='উইথড্র',exact=True).click()
   page.locator('.p8-amount-grid [data-amount="500"]').click()
   page.get_by_role('button',name='অনুরোধ পাঠাও').click()
-  page.get_by_text('পর্যাপ্ত উইথড্রযোগ্য ডেমো কয়েন নেই।',exact=True).wait_for()
+  page.get_by_text('পর্যাপ্ত উইথড্রযোগ্য কয়েন নেই।',exact=True).wait_for()
   page.locator('#p8WithdrawalNotice').get_by_role('button',name='ঠিক আছে').click()
   assert not page.locator('#play80ActionPin').is_visible()
   player_wallet['balance']=6500

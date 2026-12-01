@@ -65,7 +65,7 @@
      join.textContent=t.joined?'✓ নিবন্ধিত':roundMode?(t.status==='running'?'এখনই যোগ দিন · ফ্রি':'নিবন্ধন করুন · ফ্রি'):'নিবন্ধন · ৫০০ কয়েন';
      join.classList.toggle('hidden',t.status==='running'&&t.joined);
      setText('tourFeeMode',roundMode?'প্রতি নতুন রাউন্ড':'একবারের ফি');
-     setText('p8PrizeInfo','বর্তমান তহবিল: '+fmt(t.funded_pool)+' / ৭,৫০০ ডেমো কয়েন। প্রকৃত পুরস্কার তহবিল অনুযায়ী বণ্টিত হবে।');
+     setText('p8PrizeInfo','বর্তমান তহবিল: '+fmt(t.funded_pool)+' / ৭,৫০০ কয়েন। প্রকৃত পুরস্কার তহবিল অনুযায়ী বণ্টিত হবে।');
      const rules=$('tourRulesList');
      const ruleMode=roundMode?(lateAllowed?'round-late':'round'):'once';
      if(rules&&rules.dataset.mode!==ruleMode){
@@ -73,7 +73,7 @@
        rules.dataset.mode=ruleMode;
        if(roundMode){
          rules.replaceChildren();
-         for(const rule of [lateAllowed?'৩ ঘণ্টা প্রাথমিক নিবন্ধন; তারপর ৭২ ঘণ্টা প্রতিযোগিতা। খেলা শেষ হওয়ার আগ পর্যন্ত যোগ দেওয়া যাবে।':'৩ ঘণ্টা নিবন্ধন; তারপর ৭২ ঘণ্টা প্রতিযোগিতা।','নিবন্ধন ফ্রি; প্রতিটি নতুন রাউন্ডে ৫০০ ডেমো কয়েন। অসমাপ্ত রাউন্ড আবার চালাতে কোনো ফি নেই।','সার্ভারে যাচাই করা মোট স্কোরে র‍্যাঙ্কিং।','১৫ জন চিহ্নিত AI প্রতিযোগী, দিনে সর্বোচ্চ ৮ ঘণ্টা এবং ইভেন্টে ২৪ ঘণ্টা।','সর্বোচ্চ পুরস্কার তহবিল ৭,৫০০ ডেমো কয়েন; প্রকৃত ফান্ড অনুযায়ী ঘোষিত র‍্যাঙ্কে বণ্টন। AI পুরস্কার কোম্পানির ডেমো লেজারে।','কোনো বাস্তব টাকা বা নগদে রূপান্তর নেই।']){const li=document.createElement('li');li.textContent=rule;rules.append(li);}
+         for(const rule of [lateAllowed?'৩ ঘণ্টা প্রাথমিক নিবন্ধন; তারপর ৭২ ঘণ্টা প্রতিযোগিতা। খেলা শেষ হওয়ার আগ পর্যন্ত যোগ দেওয়া যাবে।':'৩ ঘণ্টা নিবন্ধন; তারপর ৭২ ঘণ্টা প্রতিযোগিতা।','নিবন্ধন ফ্রি; প্রতিটি নতুন রাউন্ডে ৫০০ কয়েন। অসমাপ্ত রাউন্ড আবার চালাতে কোনো ফি নেই।','সার্ভারে যাচাই করা মোট স্কোরে র‍্যাঙ্কিং।','১৫ জন চিহ্নিত AI প্রতিযোগী, দিনে সর্বোচ্চ ৮ ঘণ্টা এবং ইভেন্টে ২৪ ঘণ্টা।','সর্বোচ্চ পুরস্কার তহবিল ৭,৫০০ কয়েন; প্রকৃত ফান্ড অনুযায়ী ঘোষিত র‍্যাঙ্কে বণ্টন। AI পুরস্কার PLAY80 কয়েনের লেজারে।','কোনো বাস্তব টাকা বা নগদে রূপান্তর নেই।']){const li=document.createElement('li');li.textContent=rule;rules.append(li);}
        }else rules.innerHTML=rules.dataset.original;
      }
      const play=$('tourPlay');play.disabled=!signed||!(t.joined&&t.status==='running'&&t.game==='memory');
@@ -120,7 +120,7 @@
    btn.disabled=true;
    try{
      const out=await call(tournament.fee_mode==='per_round'?'play80_tournament_join_v2':'play80_tournament_join',{p_tournament_id:tournament.id});
-     notice(out.already_joined?'Already registered. No second entry fee was charged.':out.fee_mode==='per_round'?'Registered for free. Each new round costs 500 demo coins.':'Joined successfully. 500 nonredeemable demo coins charged once.');
+     notice(out.already_joined?'Already registered. No second entry fee was charged.':out.fee_mode==='per_round'?'Registered for free. Each new round costs 500 coins.':'Joined successfully. 500 nonredeemable coins charged once.');
      await api().reloadAccount().catch(()=>{});await loadTournament();
    }catch(err){notice(err.message,true);btn.disabled=false;}
  });
@@ -141,7 +141,7 @@
      if(['owner','admin'].includes(active()?.app_metadata?.role))throw Error('Use the local game test menu.');
      if(!tournament||tournament.status!=='running'||!tournament.joined)throw Error('Join the active tournament first.');
      const perRound=tournament.fee_mode==='per_round';
-     if(perRound&&!window.confirm('নতুন রাউন্ডে ৫০০ ডেমো কয়েন লাগবে। অসমাপ্ত রাউন্ড চালু থাকলে কোনো কয়েন কাটা হবে না। চালিয়ে যাবেন?'))return false;
+     if(perRound&&!window.confirm('নতুন রাউন্ডে ৫০০ কয়েন লাগবে। অসমাপ্ত রাউন্ড চালু থাকলে কোনো কয়েন কাটা হবে না। চালিয়ে যাবেন?'))return false;
      const out=await call(perRound?'play80_memory_start_v2':'play80_memory_start',{p_tournament_id:tournament.id});
      if(out.charged)await api().reloadAccount().catch(()=>{});
      board={id:out.run_id,matched:new Map(),shown:new Map(),firstIndex:null,busy:false,finished:false};

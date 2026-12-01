@@ -114,3 +114,26 @@ dialog#play80ActionPin::backdrop {
 .p8-first-credit-row:not([hidden]) {
   display: grid;
 }
+
+.p8-coin-terms {
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+#p8BonusOfferDialog {
+  box-sizing: border-box;
+  max-width: min(90vw, 25rem);
+  padding: 1rem;
+  border: 1px solid var(--royal-border);
+  border-radius: 1rem;
+  background: var(--royal-surface);
+  color: var(--royal-white);
+}
+
+#p8BonusOfferDialog::backdrop {
+  background: #100518cf;
+}
+
+#p8BonusOfferDialog :is(h2, strong) {
+  color: var(--royal-gold);
+}

@@ -77,7 +77,7 @@
     const on=!!session?.access_token && verifiedAuth;
     document.body.classList.toggle('p8-auth-locked',!on);
     document.getElementById('screen-account')?.classList.toggle('hidden',!on?false:document.getElementById('screen-account')?.classList.contains('hidden'));
-    if(!on)window.scrollTo(0,0);
+    if(!on){$('p8BonusOfferDialog')?.close();window.scrollTo(0,0);}
     show('cloudSignedOut',!on);show('cloudSignedIn',on);
     show('cloudOwnerEntry',on&&isStaff());show('cloudOwnerAuthBlocked',!on||!isStaff());show('cloudOwnerContent',on&&isStaff());show('play80OwnerWalletContent',on&&isStaff());
     if(menuReady && on){renderMenu();syncFooter();}
@@ -306,7 +306,7 @@
     const type=$('cloudRequestKind').value;
     const amount=Number($('cloudAmount').value);
     const reference=$('cloudNote').value.trim();
-    if(type==='demo_credit'&&!reference)throw Error('ডেমো ট্রান্সেকশন নম্বর লিখুন।');
+    if(type==='demo_credit'&&!reference)throw Error('রিকোয়েস্ট রেফারেন্স লিখুন।');
     if(!Number.isSafeInteger(amount)||amount<1)throw Error('Enter a whole number of coins');
     if(type==='demo_credit'&&(amount<100||amount>20000))throw Error('Request between 100 and 20,000 coins');
     if(type==='demo_debit'&&(amount<200||amount>1000000))throw Error('Remove between 200 and 1,000,000 coins');
@@ -315,7 +315,7 @@
       const record=await readTurnover();
       if(!verifiedAuth||session?.user?.id!==viewer||signedIn.dataset.section!=='wallet')return;
       if(!record||amount>record.withdrawable){
-        showWithdrawalNotice(record&&record.remaining?'আপনার টার্নওভার এখনো পূর্ণ হয়নি। টার্নওভারে গিয়ে চেক করুন।':record?'পর্যাপ্ত উইথড্রযোগ্য ডেমো কয়েন নেই।':'টার্নওভারের হিসাব এখন পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।');
+        showWithdrawalNotice(record&&record.remaining?'আপনার টার্নওভার এখনো পূর্ণ হয়নি। টার্নওভারে গিয়ে চেক করুন।':record?'পর্যাপ্ত উইথড্রযোগ্য কয়েন নেই।':'টার্নওভারের হিসাব এখন পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।');
         return;
       }
     }
@@ -333,13 +333,13 @@
         requirePinSuccess(await db('rpc/play80_confirm_wallet_request','POST',{p_pin:pin,p_kind:type,p_amount:amount,p_note:demoNote}));
       }
     }catch(error){
-      if(type==='demo_debit'&&error.message.includes('PLAY80_UNVERIFIED_DEMO_CREDIT'))throw Error('অযাচাইকৃত ডেমো কয়েন বা ফেরত কাটার বাকি হিসাব থাকলে কয়েন অপসারণ করা যায় না।');
+      if(type==='demo_debit'&&error.message.includes('PLAY80_UNVERIFIED_DEMO_CREDIT'))throw Error('অযাচাইকৃত কয়েন বা ফেরত কাটার বাকি হিসাব থাকলে কয়েন অপসারণ করা যায় না।');
       if(type!=='demo_debit'||!error.message.includes('PLAY80_TURNOVER_PENDING'))throw error;
       showWithdrawalNotice('আপনার টার্নওভার এখনো পূর্ণ হয়নি। টার্নওভারে গিয়ে চেক করুন।');
       return;
     }
     $('cloudNote').value='';if(type==='demo_debit')withdrawNumber.value='';await loadAccount();
-    showWalletResponse(instantCredit?'ডেমো কয়েন যোগ হয়েছে। যাচাইয়ে বাতিল হলে কয়েন ফেরত কাটা হবে।':type==='demo_debit'?'কয়েন সংরক্ষিত হয়েছে। উইথড্র রিকোয়েস্ট অপেক্ষমাণ।':'রিকোয়েস্ট পাঠানো হয়েছে। সিদ্ধান্ত রিকোয়েস্টের ইতিহাসে দেখাবে।');
+    showWalletResponse(instantCredit?'কয়েন যোগ হয়েছে। যাচাইয়ে বাতিল হলে কয়েন ফেরত কাটা হবে।':type==='demo_debit'?'কয়েন সংরক্ষিত হয়েছে। উইথড্র রিকোয়েস্ট অপেক্ষমাণ।':'রিকোয়েস্ট পাঠানো হয়েছে। সিদ্ধান্ত রিকোয়েস্টের ইতিহাসে দেখাবে।');
   },showWalletResponse));
   $('cloudRefresh').addEventListener('click',e=>busy(e.currentTarget,loadAccount));
   $('cloudSignOut').hidden=true;
@@ -730,7 +730,7 @@
   document.querySelectorAll('[data-open="account"]').forEach(b=>b.addEventListener('click',()=>window.scrollTo(0,0)));
   const ownerKeyNote=document.createElement('p');
   ownerKeyNote.className='tiny';
-  ownerKeyNote.textContent='Owner has an unlimited authorised DEMO-COIN ISSUANCE capability (1–1,000,000 per audited operation), not cash. Other players have finite server balances.';
+  ownerKeyNote.textContent='Owner has an unlimited authorised COIN ISSUANCE capability (1–1,000,000 per audited operation), not cash. Other players have finite server balances.';
   $('cloudStaffTab-users').prepend(ownerKeyNote);
   const accountSupport=document.createElement('div');
   accountSupport.className='play80Surface';
@@ -1205,7 +1205,7 @@
   withdrawalFields.append(withdrawProviders,withdrawLabel,withdrawNumber);
   const walletBalanceCard=$('cloudBalance').closest('.hubStat');
   ownWallet.classList.add('p8-wallet-form');
-  ownWallet.append(walletHeading,walletBalanceCard,requestToolbar,walletControls,paymentMethod,withdrawalFields,firstCreditOffer,...requestFields);
+  ownWallet.append(walletHeading,walletBalanceCard,createText("p","কয়েনের কোনো আর্থিক মূল্য নেই এবং নগদে বদলানো যায় না। কোনো আসল পেমেন্ট পাঠাবেন না।","p8-coin-terms"),requestToolbar,walletControls,paymentMethod,withdrawalFields,firstCreditOffer,...requestFields);
   walletBalanceCard.hidden=true;
   for(const field of requestFields)if(field.classList.contains('sectionTitle'))field.hidden=true;
   ownWallet.querySelector('#cloudSubmit').after(walletResponse);
@@ -1272,11 +1272,27 @@
   firstBonusRow.style.cssText='grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 8px;margin-top:10px;border:1px solid #514265;border-radius:12px;background:#28233f';
   const firstGift=createText('span','🎁');firstGift.setAttribute('aria-hidden','true');
   const firstLabel=createText('div','');
-  const firstAmount=createText('strong','৫,০০০ কয়েন বোনাস');
+  const firstAmount=createText('strong','5,000 BONUS COINS');
   firstAmount.style.cssText='display:block;color:#ffe29c;font-size:1rem;text-align:center';
   const firstHint=createText('small','প্রথম অনুমোদিত ডিপোজিট ঠিক ১,০০০ ভার্চুয়াল কয়েন');
   firstHint.style.cssText='display:block;font-size:.7rem;text-align:center';
   firstLabel.append(firstAmount,firstHint);
+  const firstDetails=createText('button','অফারের বিস্তারিত','smallAction');
+  firstDetails.type='button';
+  const offerDialog=document.createElement('dialog');
+  offerDialog.id='p8BonusOfferDialog';
+  offerDialog.setAttribute('aria-labelledby','p8BonusOfferTitle');
+  const offerTitle=createText('h2','5,000 BONUS COINS');
+  offerTitle.id='p8BonusOfferTitle';
+  const closeOffer=createText('button','×','smallAction');
+  closeOffer.type='button';
+  closeOffer.setAttribute('aria-label','অফার বন্ধ করুন');
+  closeOffer.addEventListener('click',()=>offerDialog.close());
+  firstDetails.addEventListener('click',()=>{if(!firstBonusRow.hidden)offerDialog.showModal();});
+  offerDialog.append(closeOffer,offerTitle,createText('strong','TOTAL 6,000 COINS'),
+    createText('p','প্রথম অনুমোদিত ডিপোজিট ঠিক ১,০০০ কয়েন হলে একবার ৫,০০০ বোনাস কয়েন যোগ হবে। এই কয়েন খেলার জন্য ব্যবহারযোগ্য। এগুলোর কোনো আর্থিক মূল্য নেই এবং নগদে বদলানো যায় না।'));
+  document.body.append(offerDialog);
+  firstLabel.append(firstDetails);
   const firstButton=createText('button','CLAIM','smallAction p8-first-credit-claim-button');
   firstButton.type='button';
   firstButton.style.cssText='width:auto;min-height:32px;margin:0;padding:4px 9px;background:linear-gradient(135deg,#ffe29c,#c99b42);color:#21182c;font-weight:800;border:1px solid #ffe29c;border-radius:9px';
@@ -1483,7 +1499,7 @@
           createText('small','বাকি '+walletMoney(Number(item.required)-Number(item.completed))+' কয়েন'));
         turnoverList.append(card);
       }
-      turnoverList.append(createText('p','উইথড্রযোগ্য ডেমো কয়েন: '+walletMoney(record.withdrawable)));
+      turnoverList.append(createText('p','উইথড্রযোগ্য কয়েন: '+walletMoney(record.withdrawable)));
       if(record.remaining&&!record.withdrawal_guard_enabled){
         turnoverList.append(createText('p','উইথড্রের টার্নওভার লক এখনো চালু হয়নি।'));
       }
