@@ -361,6 +361,7 @@ try:
   page.locator('#p8MenuButton').click()
   page.locator('.footerNav [data-p8-footer="bonus"]').click()
   page.get_by_text('৫,০০০ কয়েন · ক্লেম ✓ পাওয়া হয়েছে').wait_for()
+  assert page.locator('#p8FirstCreditBonusRow').is_hidden(),'Claimed bonus must not be offered again'
   assert page.locator('.p8-countdown').inner_text().startswith('23:59:')
   assert page.locator('#cloudSignOut').is_hidden()
   rows=page.locator('.p8-daily-row')

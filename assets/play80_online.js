@@ -84,7 +84,7 @@
     if(menuReady)renderIdentity();
     if(menuReady && !on){
       setMenuCounts(0,0);turnoverList.replaceChildren();rewardData=null;referralLink.value='';referralTotal.textContent='';
-      copyNote.textContent='';countdown.textContent='—';claim.textContent='৫,০০০ কয়েন · ক্লেম —';
+      copyNote.textContent='';countdown.textContent='—';claim.hidden=true;
       firstCreditEligible=false;showFirstCreditOffer();
       dailyStatus.textContent='';referralStatus.textContent='';nextRewardCheck=0;renderDailyClaim();renderReferralClaims();
       $('p8MyMessages').replaceChildren();$('p8OwnerInboxList').replaceChildren();
@@ -1178,7 +1178,7 @@
   function showFirstCreditOffer(){
     const eligible=verifiedAuth&&!isStaff()&&!isDsr()&&firstCreditEligible;
     firstCreditOffer.hidden=!eligible||kindField.value!=='demo_credit';
-    if(firstBonusRow){firstBonusRow.hidden=!eligible;firstBonusRow.style.display=eligible?'grid':'none';}
+    if(firstBonusRow)firstBonusRow.hidden=!eligible||!claim.hidden;
   }
   const walletResponse=createText('p','');
   walletResponse.setAttribute('role','status');
@@ -1264,13 +1264,12 @@
   const dailyTitle=createText('h3','প্রতি ২৪ ঘণ্টায় ৫০ ভার্চুয়াল কয়েন');dailyTitle.style.cssText='margin:14px 0 6px;font-size:1rem';
   daily.append(countdown);
   dailyStatus.style.cssText='margin:0;font-size:.85rem';
-  const claim=createText('p','৫,০০০ কয়েন · ক্লেম —','p8-claim');
-  // Preserve the existing internal bonus status nodes; the large card is never displayed.
-  bonusCard.append(claim);bonusCard.hidden=true;bonusCard.style.setProperty('display','none','important');
-  firstBonusRow=createText('div','','p8-daily-row p8-first-credit-row');
+  const claim=createText('p','৫,০০০ কয়েন · ক্লেম ✓ পাওয়া হয়েছে','p8-claim');
+  claim.hidden=true;
+  firstBonusRow=createText('div','','p8-first-credit-row');
   firstBonusRow.id='p8FirstCreditBonusRow';
   firstBonusRow.hidden=true;
-  firstBonusRow.style.cssText='display:none;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 8px;margin-top:10px;border:1px solid #514265;border-radius:12px;background:#28233f';
+  firstBonusRow.style.cssText='grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 8px;margin-top:10px;border:1px solid #514265;border-radius:12px;background:#28233f';
   const firstGift=createText('span','🎁');firstGift.setAttribute('aria-hidden','true');
   const firstLabel=createText('div','');
   const firstAmount=createText('strong','৫,০০০ কয়েন বোনাস');
@@ -1281,9 +1280,10 @@
   const firstButton=createText('button','CLAIM','smallAction p8-first-credit-claim-button');
   firstButton.type='button';
   firstButton.style.cssText='width:auto;min-height:32px;margin:0;padding:4px 9px;background:linear-gradient(135deg,#ffe29c,#c99b42);color:#21182c;font-weight:800;border:1px solid #ffe29c;border-radius:9px';
-  firstButton.addEventListener('click',()=>{if(verifiedAuth&&firstCreditEligible&&!isStaff()&&!isDsr())void openAccountPage('wallet','demo_credit').catch(error=>navigationStatus(error.message,true));});
+  firstButton.addEventListener('click',()=>{if(verifiedAuth&&!firstBonusRow.hidden&&!isStaff()&&!isDsr())void openAccountPage('wallet','demo_credit').catch(error=>navigationStatus(error.message,true));});
   firstBonusRow.append(firstGift,firstLabel,firstButton);
-  ownBonus.append(bonusCard,dailyTitle,daily,dailyList,dailyStatus,firstBonusRow);
+  bonusCard.hidden=true;
+  ownBonus.append(bonusCard,dailyTitle,daily,dailyList,dailyStatus,firstBonusRow,claim);
   showFirstCreditOffer();
   const referralLink=document.createElement('input');referralLink.readOnly=true;
   referralLink.setAttribute('aria-label','PLAY80 আমন্ত্রণ লিংক');
@@ -1380,10 +1380,11 @@
     if(data){
       referralLink.value=data.referral_code?APK_DOWNLOAD+'?ref='+encodeURIComponent(data.referral_code):'';
       referralTotal.textContent='সফল রেফার '+Number(data.referral_count||0).toLocaleString('bn-BD')+'টি';
-      claim.textContent='৫,০০০ কয়েন · ক্লেম '+(data.first_claimed?'✓ পাওয়া হয়েছে':'✕ পাওয়া যায়নি');
       const serverTime=Date.parse(data.server_at);
       serverOffset=Number.isFinite(serverTime)?serverTime-Date.now():0;
     }
+    claim.hidden=!data?.first_claimed;
+    showFirstCreditOffer();
     renderDailyClaim();renderReferralClaims();renderRewardClock();
   }
   async function loadRewards(){
