@@ -122,7 +122,7 @@
  window.addEventListener('pagehide',()=>{if(match)window.Play80Cloud.botArena({action:'forfeit',id:match.id}).catch(()=>{});});
  const chessSection=document.createElement('section');chessSection.id='screen-chess';chessSection.className='screen hidden';
  chessSection.innerHTML=`<div class="play80Surface p8ChessClean">
- <p id="p8ChessMode" class="p8ChessNotice" hidden>ফ্রি দাবা · কয়েনের হিসাব বদলাবে না</p>
+ <div id="p8ChessMode" class="p8ChessNotice" hidden>ফ্রি দাবা · কয়েনের হিসাব বদলাবে না</div>
  <div class="p8ChessPlayer" id="p8BlackRow"><span>♟</span><input id="p8BlackName" maxlength="28" aria-label="Black player" value="Computer" readonly><span>●</span></div>
  <div id="p8ChessStatus" class="p8ChessNotice" role="status" aria-live="polite">White to play</div>
  <div id="p8ChessWin" class="p8ChessWin hidden" role="status"></div>
