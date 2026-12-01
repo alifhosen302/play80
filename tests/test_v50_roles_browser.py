@@ -386,6 +386,8 @@ try:
   page.locator('#p8MenuButton').click()
   page.locator('.footerNav [data-p8-footer="support"]').click()
   assert page.get_by_role('button',name='ডিপোজিট সমস্যা',exact=True).count()==0
+  assert page.locator('#p8SupportThread').is_hidden()
+  page.locator('#p8SupportSessionList button').click()
   page.locator('#p8SupportText').fill('হ্যালো')
   page.locator('#p8SendMessage').click()
   page.get_by_role('button',name='ডিপোজিট সমস্যা',exact=True).click()
@@ -395,6 +397,9 @@ try:
   page.locator('#p8SendMessage').click()
   page.get_by_text('আপনার তথ্য সংরক্ষণ হয়েছে।',exact=True).wait_for()
   assert [r['p_body'] for r in sent]==['হ্যালো','ডিপোজিট সমস্যা','Demo reference 101']
+  page.evaluate('window.play80NativeBack()')
+  assert page.locator('#p8SupportThread').is_hidden()
+  assert page.locator('#p8SupportSessionList button').is_visible()
   assert not page.locator('#play80ActionPin').is_visible()
   page.locator('#p8MenuButton').click()
   page.locator('#p8MenuQuick').get_by_role('button',name='ডিপোজিট',exact=True).click()

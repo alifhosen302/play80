@@ -158,6 +158,7 @@ try:
   assert page.locator('#p8PracticeGrid .blockFilled').count()>0,'Dragging a shaped piece fills cells'
   assert page.locator('#p8PracticeScore').inner_text()!='Score: 0'
   page.locator('#p8PracticeBack').click()
+  page.locator('#p8TourBack').click()
   page.locator('[data-main-tab="bet"]').click()
   assert page.locator('#p8OpenChess').is_disabled()
   page.locator('#arenaStake').select_option('500')
