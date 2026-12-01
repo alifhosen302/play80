@@ -9,7 +9,7 @@
  const active=()=>api()?.user();
  const memorySelected=()=>!['owner','admin'].includes(active()?.app_metadata?.role)&&document.body.dataset.play80Screen==='tournament'&&$('p8TournamentDetail')?.dataset.game==='memory'&&!$('p8TournamentDetail').classList.contains('hidden');
  const fmt=n=>Number(n||0).toLocaleString('en-US');
- let tournament=null,serverDelta=0,board=null,lastSync=0,refreshing=false;
+ let tournament=null,serverDelta=0,board=null,lastSync=0,refreshing=false,openingRound=false;
  const setText=(id,text)=>{const el=$(id);if(el)el.textContent=String(text)};
  const notice=(s,error=false)=>{const el=$('tourNotice');if(el){el.textContent=String(s);el.style.color=error?'#ffbcb7':'#ffe5a1'}};
  const memNotice=s=>setText('memNotice',s);
@@ -136,23 +136,46 @@
      b.addEventListener('click',()=>flipCard(i));grid.append(b);
    }
  }
- async function beginRound(){
+ async function beginRound(preferResume){
+   if(openingRound||board?.busy)return false;
+   const event=tournament,user=active();
+   const screen=document.body.dataset.play80Screen;
+   const stillHere=()=>active()?.id===user?.id&&tournament?.id===event?.id
+     &&document.body.dataset.play80Screen===screen&&(screen!=='tournament'||memorySelected());
+   openingRound=true;
    try{
-     if(['owner','admin'].includes(active()?.app_metadata?.role))throw Error('Use the local game test menu.');
-     if(!tournament||tournament.status!=='running'||!tournament.joined)throw Error('Join the active tournament first.');
-     const perRound=tournament.fee_mode==='per_round';
-     if(perRound&&!window.confirm('নতুন রাউন্ডে ৫০০ কয়েন লাগবে। অসমাপ্ত রাউন্ড চালু থাকলে কোনো কয়েন কাটা হবে না। চালিয়ে যাবেন?'))return false;
-     const out=await call(perRound?'play80_memory_start_v2':'play80_memory_start',{p_tournament_id:tournament.id});
-     if(out.charged)await api().reloadAccount().catch(()=>{});
-     board={id:out.run_id,matched:new Map(),shown:new Map(),firstIndex:null,busy:false,finished:false};
-     const state=await call('play80_memory_state',{p_run_id:board.id});
+     if(!user||['owner','admin'].includes(user.app_metadata?.role))throw Error('প্লেয়ার অ্যাকাউন্টে লগইন করুন।');
+     if(!event||event.status!=='running'||!event.joined)throw Error('আগে চলমান টুর্নামেন্টে যোগ দিন।');
+     const perRound=event.fee_mode==='per_round';
+     let runId=null;
+     if(preferResume){
+       try{runId=await call('play80_memory_resume',{p_tournament_id:event.id});}
+       catch(error){if(error.code!=='PGRST202')throw error;}
+     }
+     if(!stillHere())return false;
+     let out={run_id:runId,resumed:true};
+     if(!runId){
+       if(perRound&&!window.confirm('নতুন রাউন্ডে ৫০০ কয়েন লাগবে। অসমাপ্ত রাউন্ড থাকলে সেটি খুলবে, নতুন ফি লাগবে না। চালিয়ে যাবেন?'))return false;
+       out=await call(perRound?'play80_memory_start_v2':'play80_memory_start',{p_tournament_id:event.id});
+       if(out.charged)void api().reloadAccount().catch(()=>{});
+     }
+     const state=await call('play80_memory_state',{p_run_id:out.run_id});
+     if(!stillHere())return false;
+     board={id:out.run_id,matched:new Map(),shown:new Map(),firstIndex:null,busy:false,finished:!!state.done};
      for(const x of state.matched_cards||[])board.matched.set(Number(x.index),Number(x.value));
-     if(state.first_index!==null && state.first_index!==undefined){board.firstIndex=Number(state.first_index);board.shown.set(board.firstIndex,Number(state.first_value));}
-     board.finished=!!state.done;
-     memNotice(out.resumed?'Resumed your unfinished game.':'New Memory Puzzle ready. Tap two cards to match.');
+     if(state.first_index!==null&&state.first_index!==undefined){
+       board.firstIndex=Number(state.first_index);board.shown.set(board.firstIndex,Number(state.first_value));
+     }
+     memNotice(out.resumed?'অসমাপ্ত রাউন্ড সার্ভার থেকে চালু হয়েছে।':'দুটি একই ছবি মিলিয়ে খেলুন।');
      renderBoard();
      return true;
-   }catch(e){memNotice(e.message||String(e));return false;}
+   }catch(e){
+     if(stillHere()){
+       if(screen==='tournament')notice(e.message||String(e),true);
+       else memNotice(e.message||String(e));
+     }
+     return false;
+   }finally{openingRound=false;}
  }
  async function resyncRound(){
    if(!board?.id)throw Error('No active Memory round to reconnect.');
@@ -208,9 +231,9 @@
    finally{if(board){board.busy=false;renderBoard();}}
  }
  $('tourPlay').addEventListener('click',async()=>{
-   if(await beginRound())$('tourOpenMemory').click();
+   if(await beginRound(true))$('tourOpenMemory').click();
  });
- $('memNewRound').addEventListener('click',beginRound);
+ $('memNewRound').addEventListener('click',()=>beginRound(false));
  renderBoard();
  setInterval(()=>{
    if(!$('screen-tournament').classList.contains('hidden')){

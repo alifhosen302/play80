@@ -45,6 +45,8 @@ database_checks() (
   docker exec -i "$db" psql -h 127.0.0.1 -U postgres -d play80_instant_demo_credit_test -v ON_ERROR_STOP=1 -f /work/tests/play80_instant_demo_credit.sql
   docker exec "$db" createdb -h 127.0.0.1 -U postgres play80_campaign_test
   docker exec -i "$db" psql -h 127.0.0.1 -U postgres -d play80_campaign_test -v ON_ERROR_STOP=1 -f /work/tests/play80_campaign_policies.sql
+  docker exec "$db" createdb -h 127.0.0.1 -U postgres play80_arcade_round_test
+  docker exec -i "$db" psql -h 127.0.0.1 -U postgres -d play80_arcade_round_test -v ON_ERROR_STOP=1 -f /work/tests/play80_arcade_rounds.sql
   docker exec "$db" createdb -h 127.0.0.1 -U postgres play80_wallet_audit_test
   docker exec -i "$db" psql -h 127.0.0.1 -U postgres -d play80_wallet_audit_test -v ON_ERROR_STOP=1 -f /work/tests/play80_wallet_audit.sql
 )

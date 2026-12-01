@@ -2575,7 +2575,7 @@ function arSetActions(...items){arActions.replaceChildren();items.forEach(x=>arA
 function arMarkup(html){arPlay.innerHTML=html}
 function arBegin(){if(arc.live){toast('Finish the current round first');return false}if(!debitCoins(arc.game==='plinko'?(arc.stake||10):10,ARCADE_GAMES[arc.game].name+' • play cost')){arHelp('Insufficient free-play coins. Request coins from your wallet.');return false}arc.live=true;arc.complete=false;arc.id=++arcCounter;return true}
 function arEnd(payout,explain){if(!arc.live||arc.complete)return;arc.complete=true;arc.live=false;arc.finished=true;if(payout>0){award(payout,ARCADE_GAMES[arc.game].name+' • '+explain)}else{state.games++;addGameEntry(0,ARCADE_GAMES[arc.game].name+' • '+explain)}arHelp(explain+' · '+(payout?'+'+arNum(payout):'0')+' coins returned.');arSetActions(arButton('PLAY AGAIN • '+(arc.game==='plinko'?(arc.stake||10):10)+' COINS','reset'));}
-function arOpen(game){if(!ARCADE_GAMES[game])return;$('screen-arcade').classList.toggle('cup-focus',game==='cups');arc={game,live:false,finished:false,id:++arcCounter,stake:10};$('arcadeStakeLabel').textContent=game==='cups'?'FREE PRACTICE':game==='plinko'?'10 / 20 / 50 COINS':'10 COINS / ROUND';$('arcadeHero').textContent=ARCADE_GAMES[game].symbol;$('arcadeTitle').textContent=ARCADE_GAMES[game].name;$('arcadeDescription').textContent=ARCADE_GAMES[game].desc;$('arcadeHelp').textContent=ARCADE_GAMES[game].help;go('arcade');document.body.classList.toggle('p8-local-practice',!serverArcadeGames.has(game));arRender()}
+function arOpen(game){if(!ARCADE_GAMES[game])return;$('screen-arcade').classList.toggle('cup-focus',game==='cups');arc={game,live:false,finished:false,id:++arcCounter,stake:10};$('arcadeStakeLabel').textContent=game==='cups'?'FREE PRACTICE':game==='plinko'?'10 / 20 / 50 COINS':'10 COINS / ROUND';$('arcadeHero').textContent=ARCADE_GAMES[game].symbol;$('arcadeTitle').textContent=ARCADE_GAMES[game].name;$('arcadeDescription').textContent=ARCADE_GAMES[game].desc;$('arcadeHelp').textContent=ARCADE_GAMES[game].help;go('arcade');document.body.classList.toggle('p8-local-practice',!serverArcadeGames.has(game)&&!interactiveArcadeGames.has(game));arRender();if(interactiveArcadeGames.has(game))void arServerAction('read')}
 function arRender(){const g=arc.game;arPlay.classList.remove('forestArena');arActions.replaceChildren();if(g==='carnival'){arMarkup('<div class="arcadeWheel" id="arcWheel"><span>🎁</span></div>');arHelp('Spin the carnival wheel for a random virtual-coin prize.');arSetActions(arButton('SPIN • 10 COINS','spin'))}
 else if(g==='cups'){
   arc.table=createCupTable(arPlay);
@@ -2649,8 +2649,75 @@ async function arServerRound(){
   if(arc===view){arHelp('সার্ভার ফলাফল নিশ্চিত হয়নি। '+error.message);arSetActions(arButton('আবার চেষ্টা করুন',action));}
  }finally{view.live=false;arcadePendingBusy=false;}
 }
+const interactiveArcadeGames=new Set(['apples','mines','blackjack','scratch']);
+function arRenderServerState(round){
+ const {state:result,reward}=round;
+ const finished=reward!==null;
+ if(arc.game==='blackjack'){
+  arc.player=result.player;arc.dealer=result.dealer;arBjShow(finished);
+  if(!finished)$('bjDealer').insertAdjacentHTML('beforeend','<span class="arcadeCardFace">🂠</span>');
+ }else{
+  const tiles=result.tiles, count=Object.keys(tiles).length;
+  const fruit=['🍎','🍒','🍋','🍇','💎'];
+  const selector={apples:'apple',mines:'mine',scratch:'scratch'}[arc.game];
+  arPlay.querySelectorAll('[data-'+selector+']').forEach(button=>{
+   const i=Number(button.getAttribute('data-'+selector));
+   const found=Object.hasOwn(tiles,i);
+   button.disabled=finished||found||(arc.game==='apples'&&Math.floor(i/3)!==count);
+   button.classList.toggle('revealed',found);
+   button.textContent=found?(fruit[tiles[i]]||{apple:'🍎',gem:'💎',bad:'💥'}[tiles[i]]):'❔';
+  });
+  if(!finished){
+   if(arc.game==='scratch'){arSetActions();arHelp(count+'/9 কার্ড খোলা হয়েছে।');return;}
+   arSetActions(arButton('কয়েন নিন','cash',true,count===0));
+   arHelp(arc.game==='apples'?'এই সারি থেকে একটি আপেল বেছে নিন।':'একটি ঘর বেছে নিন।');
+   return;
+  }
+ }
+ if(!finished){arSetActions(arButton('HIT','hit'),arButton('STAND','stand',true));arHelp('কার্ড নিন বা চাল শেষ করুন।');return;}
+ const net=reward-round.stake;
+ arHelp(net>0?'জয় · +'+arNum(net)+' কয়েন':net<0?'পরাজয় · −'+arNum(-net)+' কয়েন':'ড্র · ব্যালেন্স অপরিবর্তিত');
+ arSetActions(arButton('PLAY AGAIN • 10 COINS','start'));
+}
+async function arServerAction(action,cell=null){
+ const view=arc,account=window.Play80Cloud?.user?.();
+ if(view.serverBusy)return;
+ if(!account){arHelp('আগে অ্যাকাউন্টে লগইন করুন।');return;}
+ const key='p8.arcade.start:'+account.id+':'+view.game;
+ let startKey=null;
+ if(action==='start'){
+  try{startKey=localStorage.getItem(key);}catch(_){}
+  startKey||=view.startKey||newDemoRoundId();
+  view.startKey=startKey;
+  try{localStorage.setItem(key,startKey);}catch(_){}
+ }
+ view.serverBusy=true;
+ if(action==='start')arSetActions();
+ try{
+  const round=await window.Play80Cloud.rpc('play80_arcade_round',{
+   p_game:view.game,p_action:action,p_id:action==='start'?null:view.round?.id||null,
+   p_start_key:startKey,p_revision:view.round?.revision??null,p_cell:cell
+  });
+  if(window.Play80Cloud.user()?.id!==account.id)return;
+  if(action==='start'){
+   if(!round)throw Error('রাউন্ডের ফল পাওয়া যায়নি।');
+   view.startKey=null;
+   try{localStorage.removeItem(key);}catch(_){}
+  }
+  if(round&&(action==='start'||round.reward!==null))void window.Play80Cloud.reloadAccount().catch(()=>{});
+  if(arc!==view||screen!=='arcade')return;
+  view.round=round;
+  if(round)arRenderServerState(round);
+  else if(action==='read')arRender();
+ }catch(error){
+  if(arc!==view||screen!=='arcade')return;
+  arHelp('সার্ভারের সঙ্গে রাউন্ড মেলেনি। '+error.message);
+  arSetActions(arButton(action==='start'?'আবার চেষ্টা করুন':'রাউন্ড পুনরায় খুলুন',action==='start'?'start':'sync'));
+ }finally{view.serverBusy=false;}
+}
 function arAction(name){if(screen!=='arcade')return;const g=arc.game;if(name==='reset'){if(arc.live)return;arc.id=++arcCounter;arc.complete=false;arc.finished=false;arRender();return}
 if(serverArcadeGames.has(g)){void arServerRound();return;}
+if(interactiveArcadeGames.has(g)){void arServerAction(({cash:'collect',sync:'read'})[name]||name);return;}
 if(g==='carnival'&&name==='spin'){if(!arBegin())return;const id=arc.id;arSetActions();const opts=[0,10,20,50,0,30,10,20];const ix=arPick(opts.length);const prize=opts[ix];$('arcWheel').style.transform='rotate('+(1440+360*ix/8)+'deg)';arHelp('Wheel spinning...');setTimeout(()=>{if(arc.id!==id)return;$('arcWheel').querySelector('span').textContent=prize===0?'💣':prize+' 🪙';arEnd(prize,prize?'Prize '+prize:'No prize this round')},1450)}
 else if(g==='cups'&&name==='start'){
   if(arc.live)return;
@@ -2666,8 +2733,6 @@ else if(g==='cups'&&name==='start'){
     else{arc.live=false;arc.pickable=false;arc.id=++arcCounter;arHelp('অনুশীলন বন্ধ হয়েছে। আবার শুরু করুন।');arSetActions(arButton('PLAY AGAIN • FREE','reset'));}
   });
 }
-else if(g==='apples'&&name==='start'){if(!arBegin())return;arc.row=0;arc.rotten=Array.from({length:5},()=>arPick(3));arHelp('Row 1: pick an apple');document.querySelectorAll('[data-apple]').forEach(b=>b.disabled=false);arSetActions(arButton('CASH OUT AFTER APPLES','cash',true,true))}
-else if(g==='apples'&&name==='cash'&&arc.live&&arc.row>0){arEnd([0,12,18,25,35,60][arc.row],'Collected '+arc.row+' safe apple'+(arc.row>1?'s':''));document.querySelectorAll('[data-apple]').forEach(b=>b.disabled=true)}
 else if(g==='slots'&&name==='spin'){
  if(!arBegin())return;const id=arc.id;arSetActions();
  const reels=Array.from($('slotFaces').querySelectorAll('.slotReel'));
@@ -2678,20 +2743,19 @@ else if(g==='slots'&&name==='spin'){
  });
 }
 else if(g==='roulette'&&name==='spin'){if(!arBegin())return;const id=arc.id;arSetActions();const number=arPick(37),reds=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);const color=number===0?'green':reds.has(number)?'red':'black';$('rouletteWheel').style.transform='rotate(1440deg)';setTimeout(()=>{if(arc.id!==id)return;$('rouletteResult').textContent=number+' '+({red:'🔴',black:'⚫',green:'🟢'}[color]);arEnd(arc.bet===color?(color==='green'?100:20):0,'Landed on '+number+' '+color)},1450)}
-else if(g==='blackjack'&&name==='start'){if(!arBegin())return;arc.player=[arCard(),arCard()];arc.dealer=[arCard(),arCard()];arBjShow(false);arHelp('Hit or Stand?');arSetActions(arButton('HIT','hit'),arButton('STAND','stand',true))}
-else if(g==='blackjack'&&(name==='hit'||name==='stand')&&arc.live){if(name==='hit'){arc.player.push(arCard());arBjShow(false);if(arScore(arc.player)>21){arBjShow(true);arEnd(0,'Bust • '+arScore(arc.player));return}arHelp('You have '+arScore(arc.player)+' — Hit or Stand?')}
-else{while(arScore(arc.dealer)<17)arc.dealer.push(arCard());arBjShow(true);const ps=arScore(arc.player),ds=arScore(arc.dealer);arEnd(ds>21||ps>ds?20:ps===ds?10:0,'You '+ps+' • Dealer '+ds)}}
 else if(g==='plinko'&&name==='start'){if(!arBegin())return;const id=arc.id;arSetActions();let pos=3,steps=0;const roll=()=>{if(id!==arc.id)return;pos=Math.max(0,Math.min(6,pos+(arPick(2)?1:-1)));$('plinkoBall').style.transform='translate('+((pos-3)*30)+'px,'+((steps+1)*4)+'px)';arHelp('Ball bouncing... peg '+(steps+1)+'/7');if(++steps<7)setTimeout(roll,150);else{const mult=[5,3,2,0,2,3,5][pos];arEnd(mult*(arc.stake||10),'Ball landed in '+mult+'× bin')}};roll()}
-else if(g==='mines'&&name==='start'){if(!arBegin())return;arc.mines=new Set(arShuffle([0,1,2,3,4,5,6,7,8]).slice(0,2));arc.safe=0;document.querySelectorAll('[data-mine]').forEach(b=>b.disabled=false);arSetActions(arButton('COLLECT','cash',true,true));arHelp('Find a gem, then you may cash out.')}
-else if(g==='mines'&&name==='cash'&&arc.live&&arc.safe>0){const prizes=[0,12,18,30,45,65,90,120];arEnd(prizes[arc.safe]||120,'Collected '+arc.safe+' gems');document.querySelectorAll('[data-mine]').forEach(b=>b.disabled=true)}
 else if(g==='keno'&&name==='draw'){if(arc.selected.length!==4){toast('Select exactly 4 numbers');return}if(!arBegin())return;const drawn=arShuffle(Array.from({length:20},(_,i)=>i+1)).slice(0,6);const hits=arc.selected.filter(n=>drawn.includes(n)).length;document.querySelectorAll('[data-keno]').forEach(b=>{b.disabled=true;if(drawn.includes(Number(b.dataset.keno)))b.classList.add('drawn')});$('kenoResult').textContent='Draw: '+drawn.sort((a,b)=>a-b).join(', ')+' • '+hits+' hits';arEnd([0,5,15,40,100][hits],hits+' hits / 4')}
-else if(g==='scratch'&&name==='start'){if(!arBegin())return;const symbols=['🍎','🍒','🍋','🍇','💎'];arc.symbols=Array.from({length:9},()=>symbols[arPick(symbols.length)]);arc.revealed=new Set;document.querySelectorAll('[data-scratch]').forEach(b=>{b.disabled=false;b.textContent='❔';b.classList.remove('revealed')});arSetActions();arHelp('Tap any covered tile to scratch it.')}
 }
-function arCard(){return 1+arPick(13)}
 function arScore(hand){let total=hand.reduce((n,c)=>n+(c===1?11:Math.min(10,c)),0);for(const c of hand)if(c===1&&total>21)total-=10;return total}
 function arFace(c){return (['','A','2','3','4','5','6','7','8','9','10','J','Q','K'][c])+'♠'}
 function arBjShow(open){$('bjDealer').innerHTML=arc.dealer.map((c,i)=>'<span class="arcadeCardFace">'+(!open&&i===1?'🂠':arFace(c))+'</span>').join('');$('bjPlayer').innerHTML=arc.player.map(c=>'<span class="arcadeCardFace">'+arFace(c)+'</span>').join('');$('bjScores').textContent='Player '+arScore(arc.player)+(open?' • Dealer '+arScore(arc.dealer):' • Dealer ?')}
 function arPickInGame(e){if(screen!=='arcade')return;let el=e.target.closest('[data-ar-color],[data-ar-stake],[data-cup],[data-apple],[data-mine],[data-keno],[data-scratch]');if(!el||!arc.game)return;
+if(interactiveArcadeGames.has(arc.game)){
+ const selector={apples:'apple',mines:'mine',scratch:'scratch'}[arc.game];
+ if(selector&&el.hasAttribute('data-'+selector)&&arc.round?.reward===null&&!el.disabled)
+  void arServerAction('pick',Number(el.getAttribute('data-'+selector)));
+ return;
+}
 if(el.hasAttribute('data-ar-stake')&&arc.game==='plinko'&&!arc.live){arc.stake=Number(el.dataset.arStake);$('arcadeStakeLabel').textContent=arc.stake+' COINS / BALL';document.querySelectorAll('[data-ar-stake]').forEach(b=>b.classList.toggle('selected',b===el));arSetActions(arButton('DROP • '+arc.stake+' COINS','start'));return}
 if(el.hasAttribute('data-ar-color')&&arc.game==='roulette'&&!arc.live){arc.bet=el.dataset.arColor;document.querySelectorAll('[data-ar-color]').forEach(b=>b.classList.toggle('selected',b===el));return}
 if(el.hasAttribute('data-cup')&&arc.game==='cups'&&arc.live&&arc.pickable){
@@ -2703,10 +2767,8 @@ if(el.hasAttribute('data-cup')&&arc.game==='cups'&&arc.live&&arc.pickable){
   arSetActions(arButton('PLAY AGAIN • FREE','reset'));
   return;
 }
-if(el.hasAttribute('data-apple')&&arc.game==='apples'&&arc.live){const idx=Number(el.dataset.apple);if(Math.floor(idx/3)!==arc.row)return;const bad=idx%3===arc.rotten[arc.row];el.textContent=bad?'💥':'🍎';el.disabled=true;el.classList.add('revealed');if(bad){document.querySelectorAll('[data-apple]').forEach(b=>b.disabled=true);arEnd(0,'Rotten apple, round over');return}arc.row++;document.querySelectorAll('[data-apple]').forEach(b=>{b.disabled=Math.floor(Number(b.dataset.apple)/3)!==arc.row});if(arc.row===5){arEnd(60,'All five rows completed!')}else{arSetActions(arButton('CASH OUT • '+[0,12,18,25,35,60][arc.row]+' COINS','cash',true));arHelp('Safe apple! Next row '+(arc.row+1)+' or Cash Out.')};return}
-if(el.hasAttribute('data-mine')&&arc.game==='mines'&&arc.live&&!el.disabled){const idx=Number(el.dataset.mine),bad=arc.mines.has(idx);el.textContent=bad?'💥':'💎';el.disabled=true;el.classList.add('revealed');if(bad){document.querySelectorAll('[data-mine]').forEach(b=>b.disabled=true);arEnd(0,'Mine hit — try again');return}arc.safe++;if(arc.safe===7){arEnd(120,'All 7 gems revealed!');return}arSetActions(arButton('COLLECT • '+([0,12,18,30,45,65,90,120][arc.safe])+' COINS','cash',true));arHelp(arc.safe+' safe gems found. Reveal more or Collect.');return}
 if(el.hasAttribute('data-keno')&&arc.game==='keno'&&!arc.live){const n=Number(el.dataset.keno);if(arc.selected.includes(n))arc.selected=arc.selected.filter(x=>x!==n);else if(arc.selected.length<4)arc.selected.push(n);else{toast('Only 4 numbers');return}el.classList.toggle('selected',arc.selected.includes(n));$('kenoResult').textContent=arc.selected.length+'/4 selected';arSetActions(arButton('DRAW • 10 COINS','draw',false,arc.selected.length!==4));return}
-if(el.hasAttribute('data-scratch')&&arc.game==='scratch'&&arc.live&&!el.disabled){const idx=Number(el.dataset.scratch);if(arc.revealed.has(idx))return;arc.revealed.add(idx);el.textContent=arc.symbols[idx];el.classList.add('revealed');el.disabled=true;if(arc.revealed.size===9){const counts={};arc.symbols.forEach(x=>counts[x]=(counts[x]||0)+1);const most=Math.max(...Object.values(counts));const amount=most>=5?80:most===4?40:most===3?15:0;arEnd(amount,most+' matching fruit symbols')}else arHelp(arc.revealed.size+'/9 cards revealed.');return}}
+}
 document.addEventListener('play80:screen-changed',e=>{if(e.detail!=='arcade'&&arc.game==='cups'&&arc.live){arc.id=++arcCounter;arc.live=false;arc.pickable=false;arHelp('অনুশীলন বন্ধ হয়েছে। আবার শুরু করুন।');arSetActions(arButton('PLAY AGAIN • FREE','reset'));}});
 arActions.addEventListener('click',e=>{const button=e.target.closest('[data-arc-action]');if(button)arAction(button.dataset.arcAction)});
 arPlay.addEventListener('click',arPickInGame);

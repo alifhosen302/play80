@@ -26,6 +26,7 @@ create function private.play80_bot_memory_tick(uuid,uuid) returns void language 
 create function private.play80_require_staff_read() returns void language plpgsql as $$ begin if not exists(select 1 from auth.users where id=auth.uid() and raw_app_meta_data->>'role'='owner') then raise exception 'staff only'; end if; end $$;
 \i /work/supabase/migrations/20261127210000_memory_tournament_round_policy.sql
 \i /work/supabase/migrations/20261127223000_tournament_late_registration.sql
+\i /work/supabase/migrations/20261201233500_memory_resume_lookup.sql
 do $$
 declare u uuid:=gen_random_uuid();declare own uuid:=gen_random_uuid();declare late uuid:=gen_random_uuid();declare after_end uuid:=gen_random_uuid();declare event uuid;declare run uuid;declare out jsonb;declare denied boolean:=false;
 begin
@@ -59,9 +60,14 @@ begin
  perform set_config('test.uid',u::text,true);
  denied:=false;begin perform public.play80_memory_start(event); exception when others then denied:=true; end;assert denied,'Legacy client cannot trigger new fee';
  assert (select balance from public.demo_wallets where user_id=u)=1500;
+ assert public.play80_memory_resume(event) is null;
  out:=public.play80_memory_start_v2(event);run:=(out->>'run_id')::uuid;assert (out->>'charged')::bigint=500;
  out:=public.play80_memory_start_v2(event);assert (out->>'resumed')::boolean AND (out->>'run_id')::uuid=run;
  assert (select balance from public.demo_wallets where user_id=u)=1000;
+ assert public.play80_memory_resume(event)=run;
+ perform set_config('test.uid',late::text,true);
+ assert public.play80_memory_resume(event) is null;
+ perform set_config('test.uid',u::text,true);
  update public.memory_runs set finished_at=now() where id=run;
  out:=public.play80_memory_start_v2(event);assert (out->>'run_id')::uuid<>run;
  assert (select balance from public.demo_wallets where user_id=u)=500;
@@ -79,6 +85,9 @@ begin
  perform private.play80_finalize_tournament(event);
  assert (select status from public.tournaments where id=event)='finished';
  assert (select count(*) from public.tournament_rewards where tournament_id=event)=2;
+ assert not exists(select 1 from public.tournament_entries where tournament_id=(public.play80_tournament_public()->>'id')::uuid);
+ assert not exists(select 1 from public.tournament_scores where tournament_id=(public.play80_tournament_public()->>'id')::uuid);
+ assert (select count(*) from public.tournament_entries where tournament_id=event)=2;
  assert (select count(*) from public.company_virtual_ledger where tournament_id=event and entry_type='ai_prize_return')=1;
  assert jsonb_array_length(public.play80_tournament_winners('memory')->'winners')=2;
  assert (public.play80_tournament_winners('memory')->'winners'->0->>'type')='ai';
