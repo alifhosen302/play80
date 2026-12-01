@@ -440,7 +440,7 @@ try:
    player_wallet['balance']=100
    route.fulfill(json={'ok':True,'request_id':'mock-credit','instant_credited':True,'available_balance':100})
   page.route('**/rest/v1/rpc/play80_submit_demo_credit',capture_deposit)
-  page.get_by_label('ট্রান্সেকশন নম্বর',exact=True).fill('DEMO-1001')
+  page.get_by_label('রিকোয়েস্ট রেফারেন্স',exact=True).fill('DEMO-1001')
   page.get_by_role('button',name='অনুরোধ পাঠাও').click()
   page.get_by_text('কয়েন যোগ হয়েছে। যাচাইয়ে বাতিল হলে কয়েন ফেরত কাটা হবে।',exact=True).wait_for()
   assert page.locator('#headerCoins').inner_text()=='১০০'
