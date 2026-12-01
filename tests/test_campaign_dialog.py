@@ -38,7 +38,7 @@ with sync_playwright() as playwright:
     assert dialog.is_hidden()
     page.evaluate("fixture.account.app_metadata.role = 'owner'; fixture.editor.manage()")
     dialog.get_by_role('heading', name='প্রচার পরিচালনা').wait_for()
-    dialog.get_by_label('ক্যাম্পেইন', exact=True).select_option('fixture')
+    dialog.locator('select[name=campaign]').select_option('fixture')
     assert dialog.get_by_label('নাম', exact=True).input_value() == 'Scarlett Rose'
     dialog.get_by_role('button', name='পপআপ সেটিংস সেভ').click()
     page.wait_for_function("fixture.requests.some(request => request.method === 'PATCH')")
