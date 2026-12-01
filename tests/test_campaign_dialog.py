@@ -14,6 +14,8 @@ with sync_playwright() as playwright:
         const settings = {enabled: true, max_count: 1};
         const row = {id: 'fixture', name: 'Scarlett Rose', image_key: 'poster',
                      active: true, priority: 0, starts_at: null, ends_at: null};
+        const other = {...row,id:'second',name:'PLAY80 Rewards',image_key:'second'};
+        Math.random = () => 0;
         window.fixture = {
           account, settings, requests: [],
           screen(name) {
@@ -25,7 +27,7 @@ with sync_playwright() as playwright:
             fixture.requests.push({path, method, payload});
             if (path.startsWith('play80_popup_settings')) return [settings];
             if (path.includes('select=artwork')) return [{artwork: poster}];
-            return [row];
+            return [row,other];
         }, () => account);
         fixture.screen('home');
     }""")
@@ -34,8 +36,20 @@ with sync_playwright() as playwright:
     assert dialog.get_by_alt_text('Scarlett Rose').count() == 1
     assert page.evaluate("!document.dispatchEvent(new Event('play80:before-back',{cancelable:true}))")
     assert dialog.is_hidden()
-    page.evaluate("fixture.screen('wheel'); fixture.screen('home')")
+    page.evaluate("fixture.screen('home')")
     assert dialog.is_hidden()
+    page.evaluate("fixture.screen('wheel'); fixture.screen('home')")
+    dialog.get_by_alt_text('PLAY80 Rewards').wait_for()
+    dialog.get_by_role('button', name='বন্ধ করুন').click()
+    page.evaluate("""() => {
+        Object.defineProperty(document, 'hidden', {configurable:true,value:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+        Object.defineProperty(document, 'hidden', {configurable:true,value:false});
+        document.dispatchEvent(new Event('visibilitychange'));
+        delete document.hidden;
+    }""")
+    dialog.get_by_alt_text('Scarlett Rose').wait_for()
+    dialog.get_by_role('button', name='বন্ধ করুন').click()
     page.evaluate("fixture.account.app_metadata.role = 'owner'; fixture.editor.manage()")
     dialog.get_by_role('heading', name='প্রচার পরিচালনা').wait_for()
     dialog.locator('select[name=campaign]').select_option('fixture')

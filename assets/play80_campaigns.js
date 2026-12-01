@@ -7,7 +7,9 @@ function installPlay80Campaigns(db, user) {
   document.body.append(dialog);
   const panel = dialog.lastElementChild;
   let revision = 0;
-  let shown = false;
+  let shownForVisit = false;
+  let lastImageKey;
+  let currentScreen = document.body.dataset.play80Screen;
   const close = () => { revision++; dialog.close(); };
   dialog.firstElementChild.onclick = close;
   function show(title) {
@@ -28,34 +30,51 @@ function installPlay80Campaigns(db, user) {
   }
   async function dashboard() {
     const account = playerAtHome();
-    if (!account || shown) return;
+    if (!account || shownForVisit || dialog.open) return;
     const current = ++revision;
     try {
       const [settings] = await db('play80_popup_settings?select=enabled,max_count');
       if (!settings?.enabled) return;
       const rows = await db('play80_campaigns?select=id,name,image_key,active,priority,starts_at,ends_at&active=eq.true');
       const images = Object.fromEntries(rows.map(row => [row.image_key, row.image_key]));
-      const campaigns = selectDashboardCampaigns(settings, rows, images);
+      const historyKey = 'play80.lastCampaign.' + account.id;
+      let previous = lastImageKey;
+      try { previous = localStorage.getItem(historyKey) || previous; } catch {}
+      const different = rows.filter(row => row.image_key !== previous);
+      const onePoster = {...settings, max_count: 1};
+      const campaigns = selectDashboardCampaigns(onePoster, different, images);
+      if (!campaigns.length) campaigns.push(...selectDashboardCampaigns(onePoster, rows, images));
       const artwork = await Promise.all(campaigns.map(async ({id}) => {
         try { return (await db('play80_campaigns?select=artwork&id=eq.' + encodeURIComponent(id)))[0]?.artwork; }
         catch { return null; }
       }));
       if (!campaigns.length || current !== revision || playerAtHome()?.id !== account.id || document.querySelector('dialog[open]')) return;
-      shown = true;
-      function display(index) {
-        const campaign = campaigns[index];
-        panel.replaceChildren(image(artwork[index], campaign.name));
-        if (index + 1 < campaigns.length) {
-          const next = document.createElement('button');
-          next.type = 'button'; next.textContent = 'পরবর্তী ছবি';
-          next.onclick = () => display(index + 1);
-          panel.append(next);
-        }
-      }
-      display(0); show('PLAY80 প্রচার');
+      shownForVisit = true;
+      const campaign = campaigns[0];
+      lastImageKey = campaign.image_key;
+      try { localStorage.setItem(historyKey, lastImageKey); } catch {}
+      panel.replaceChildren(image(artwork[0], campaign.name));
+      show('PLAY80 প্রচার');
     } catch { /* The catalog remains available when campaigns cannot load. */ }
   }
-  document.addEventListener('play80:screen-changed', () => { close(); void dashboard(); });
+  document.addEventListener('play80:screen-changed', () => {
+    const next = document.body.dataset.play80Screen;
+    if (next !== currentScreen) {
+      currentScreen = next;
+      shownForVisit = false;
+      close();
+    }
+    void dashboard();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      revision++;
+      if (currentScreen === 'home' && dialog.open) close();
+      shownForVisit = false;
+      return;
+    }
+    void dashboard();
+  });
   window.addEventListener('online', dashboard);
   document.addEventListener('play80:before-back', event => {
     if (dialog.open) { event.preventDefault(); close(); }
@@ -70,7 +89,6 @@ function installPlay80Campaigns(db, user) {
     if (current !== revision || user()?.app_metadata?.role !== 'owner') return;
     panel.innerHTML = `<h2>প্রচার পরিচালনা</h2>
       <form><label><input type="checkbox" name="enabled"> পপআপ চালু</label>
-      <label>সর্বোচ্চ ছবি <input type="number" name="count" min="1" max="2" required></label>
       <button>পপআপ সেটিংস সেভ</button></form>
       <form><label>ক্যাম্পেইন <select name="campaign"><option value="">নতুন ক্যাম্পেইন</option></select></label>
       <label>নাম <input name="title" maxlength="90" required></label>
@@ -84,7 +102,6 @@ function installPlay80Campaigns(db, user) {
     const config = settingsForm.elements, fields = campaignForm.elements;
     const status = panel.querySelector('[role=status]');
     config.enabled.checked = settings.enabled;
-    config.count.value = settings.max_count;
     for (const row of rows) fields.campaign.add(new Option(row.name, row.id));
     function handle(form, action) {
       form.onsubmit = async event => {
@@ -98,7 +115,7 @@ function installPlay80Campaigns(db, user) {
       };
     }
     handle(settingsForm, () => db('play80_popup_settings?singleton=eq.true', 'PATCH',
-      {enabled: config.enabled.checked, max_count: Number(config.count.value)}));
+      {enabled: config.enabled.checked, max_count: 1}));
     const preview = panel.querySelector('[data-preview]');
     let artwork, key, previewRevision = 0;
     const localTime = value => {
