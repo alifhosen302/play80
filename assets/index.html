@@ -1343,8 +1343,16 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 .p8-support-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .p8-support-topics .action[aria-pressed="true"]{background:#343060;outline:1px solid #a18df0}
 .p8-support-body{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:0}
-button.p8-thread-preview{text-align:left;position:relative;display:grid;gap:5px;width:100%;padding-right:25px;overflow-wrap:anywhere}
-.p8-thread-preview span{font-weight:400}
+button.p8-thread-preview{text-align:left;position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;min-height:64px;box-sizing:border-box;margin:0;padding:8px 20px 8px 8px;overflow:hidden;border-radius:12px}
+.p8-thread-preview .p8-thread-avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#49336b;color:#f4d890;font-weight:700;font-size:14px}
+.p8-thread-summary{display:flex;min-width:0;flex-direction:column;gap:3px}
+.p8-thread-summary strong,.p8-thread-summary .p8-thread-last{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p8-thread-preview .p8-thread-last{font-weight:400;font-size:12px;opacity:.85}
+.p8-thread-time{font-size:10px;max-width:78px;text-align:right;overflow-wrap:anywhere;opacity:.8}
+#p8OwnerInboxList>.p8-thread-preview,#p8SupportSessionList>.p8-thread-preview{flex:none}
+body.p8-support-view #p8SupportSessionList{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+body.p8-support-view .p8-chat-log{justify-content:flex-start;align-content:start}
+body.p8-support-view .p8-chat-bubble{height:auto;min-height:0;justify-content:flex-start;align-content:start}
 #p8SupportSessions[hidden],#p8SupportThread[hidden]{display:none!important}
 #p8SupportSessions:not([hidden]),#p8SupportThread:not([hidden]){display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
 #p8SupportSessions h3{margin:5px 0;font-size:18px}
@@ -1353,7 +1361,7 @@ button.p8-thread-preview{text-align:left;position:relative;display:grid;gap:5px;
 .p8-support-thread-head button{flex:0 0 40px;width:40px!important;min-height:36px;margin:0!important;padding:3px!important;font-size:22px!important}
 #p8SupportThread>.smallAction,#p8SupportSessions>.smallAction{flex:none;min-height:32px;margin:0;padding:5px 8px;font-size:12px}
 #p8SupportThread .p8-chat-log{flex:1;min-height:0;overflow-y:auto}
-#p8SupportSessionList .p8-thread-preview span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#p8SupportSessionList .p8-thread-last{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p8-daily-reward{margin-bottom:12px}
 .p8-countdown{display:block;font-size:2rem;font-variant-numeric:tabular-nums;color:#ffe29c;margin:8px 0}
 .p8-claim{font-weight:700;margin-bottom:0}
