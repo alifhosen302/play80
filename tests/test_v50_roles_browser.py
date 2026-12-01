@@ -266,7 +266,8 @@ try:
   home=page.locator('#screen-home')
   catalog=home.locator('.homeGameGrid')
   games=catalog.locator('.gameTile')
-  assert games.count()==14
+  assert games.count()==15
+  assert games.locator('[data-open="ludo"]').is_visible()
   assert page.locator('#screen-bet #p8OpenBotLudo').count()==1
   assert home.locator('.hero, #p8RealAccountCTA').count()==0
   for width,height in [(360,720),(390,844)]:
@@ -286,7 +287,7 @@ try:
   assert games.filter(visible=True).count()==1
   catalog.locator('[data-favorite="dice"]').click()
   home.locator('#favoritesOnly').click()
-  assert games.filter(visible=True).count()==14
+  assert games.filter(visible=True).count()==15
   # Distinct premium game art and the free dice-sum practice flow.
   crazy_icon=catalog.locator('[data-game-id="crazyshow"] .p8PremiumIcon')
   carnival_icon=catalog.locator('[data-game-id="carnival"] .p8PremiumIcon')
