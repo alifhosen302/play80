@@ -1,5 +1,11 @@
 # PLAY80 প্রকাশের কাজের হিসাব
 
+## PLAY80 বিল্ড 59
+
+গেম তালিকায় পুনরায় ঢুকলে এবং অ্যাপ সামনে ফিরে গেম তালিকা দেখালে একটি সক্রিয় পোস্টার প্রদর্শিত হয়। বিকল্প থাকলে শেষ দেখানো ছবি বাদ দিয়ে বাছাই হয়। মোবাইল ব্রাউজারে এই প্রবাহ এবং Android 14-এ নতুন ইনস্টল ও ইন-প্লেস আপডেট যাচাই হয়েছে। একই স্থায়ী সই দিয়ে প্রকাশিত ফাইলের SHA-256 `de80097ede591895c9c8ca5677a9a3ed8092b615a812115d0b9630ea3262c2be`। [APK](https://github.com/alifhosen302/play80/releases/download/qa-v5.2-unified-login-20261125/PLAY80.apk) · [পরীক্ষা](https://github.com/alifhosen302/play80/actions/runs/46683242155) · [প্রকাশ](https://github.com/alifhosen302/play80/actions/runs/46684831761)
+
+মালিক-অনুমোদিত পপআপ ডিজাইন সংস্করণ ১, ১ ডিসেম্বর ২০২৬। PLAY80 First Credit Bonus ক্যাম্পেইন, Supabase `public.play80_campaigns` ID `fddb144e-42b7-481f-b9b6-c9033b766e85`, ছবি `13f52e141ff5bc5417fbbcd5e740d3216ccb46973d682c2e90ee82d3487735aa`। একই অনুমোদিত ছবির WebP সংস্করণ সক্রিয় আছে।
+
 ## PLAY80 বিল্ড 58
 
 Crazy Wheel-এর স্বয়ংক্রিয় ছয় সেকেন্ডের রাউন্ড, Cup Shuffle-এর দ্রুত গতি, Avatar Dice-এর রোল ও ফল এবং গেম তালিকায় Color Ludo ও অ্যারিনায় ফ্রি Chess প্রকাশিত। সোর্স, ডাটাবেজ ফিক্সচার, মোবাইল ব্রাউজার, স্থায়ী সই, Android 14 নতুন ইনস্টল ও বিদ্যমান APK-এর ওপর আপডেট পাস করেছে। বর্তমান লাইভ প্রতিযোগিতা Memory-তে। কয়েন-ভিত্তিক Ludo/Chess ও অন্য টুর্নামেন্টের লাইভ স্কোর যাচাই বাকি। SHA-256 `a7471a340b72f3e553ac3a2913217c7879e923eb1889d49af17fbb58925dba66`। [APK](https://github.com/alifhosen302/play80/releases/download/qa-v5.2-unified-login-20261125/PLAY80.apk) · [পরীক্ষা](https://github.com/alifhosen302/play80/actions/runs/46678332706) · [প্রকাশ](https://github.com/alifhosen302/play80/actions/runs/46680165718)
