@@ -68,6 +68,8 @@ function installPlay80Campaigns(db, user) {
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      // Android document picker backgrounds the WebView. Keep the Owner form alive.
+      if (dialog.open && dialog.getAttribute('aria-label') !== 'PLAY80 প্রচার') return;
       revision++;
       if (currentScreen === 'home' && dialog.open && dialog.getAttribute('aria-label') === 'PLAY80 প্রচার') close();
       shownForVisit = false;
@@ -85,15 +87,48 @@ function installPlay80Campaigns(db, user) {
     const [record] = await db(rowPath(id) + '&select=artwork');
     return record?.artwork;
   }
+  function readPosterFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      let timer;
+      const finish = (error, value) => {
+        clearTimeout(timer);
+        reader.onload = reader.onerror = reader.onabort = null;
+        if (error) reject(error); else resolve(value);
+      };
+      reader.onload = () => finish(null, reader.result);
+      reader.onerror = () => finish(Error('ছবিটি পড়া যায়নি।'));
+      reader.onabort = () => finish(Error('ছবি পড়া বন্ধ হয়েছে।'));
+      timer = setTimeout(() => {
+        finish(Error('ছবি পড়তে বেশি সময় লাগছে। আবার বাছাই করুন।'));
+        try { reader.abort(); } catch (_) {}
+      }, 15000);
+      try { reader.readAsDataURL(file); } catch (error) { finish(error); }
+    });
+  }
+  function decodePoster(source) {
+    return new Promise((resolve, reject) => {
+      const photo = new Image();
+      let timer;
+      const finish = (error) => {
+        clearTimeout(timer);
+        photo.onload = photo.onerror = null;
+        if (error) reject(error); else resolve(photo);
+      };
+      photo.onload = () => finish();
+      photo.onerror = () => finish(Error('ছবিটি খোলা যায়নি।'));
+      timer = setTimeout(() => finish(Error('ছবি প্রস্তুত করতে বেশি সময় লাগছে।')), 15000);
+      photo.src = source;
+    });
+  }
   async function encodePoster(file) {
     if (file.size > 10000000) throw Error('১০ এমবির ছোট ছবি দিন।');
     if (file.type && !['image/png','image/jpeg','image/webp'].includes(file.type)) throw Error('PNG, JPG অথবা WebP ছবি দিন।');
-    const source = URL.createObjectURL(file);
+    const source = await readPosterFile(file);
     let artwork;
-    try {
-      const photo = new Image();
-      photo.src = source;
-      await photo.decode();
+    {
+      const photo = await decodePoster(source);
+      if (!photo.naturalWidth || !photo.naturalHeight) throw Error('ছবির আকার সঠিক নয়।');
       const ratio = Math.min(1, 960 / Math.max(photo.naturalWidth, photo.naturalHeight));
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round(photo.naturalWidth * ratio));
@@ -103,7 +138,7 @@ function installPlay80Campaigns(db, user) {
         artwork = canvas.toDataURL('image/webp', quality);
         if (artwork.length <= 600000) break;
       }
-    } finally { URL.revokeObjectURL(source); }
+    }
     if (!artwork.startsWith('data:image/webp;base64,') || artwork.length > 600000) throw Error('আরও ছোট ছবি দিন।');
     const bytes = crypto.subtle ? new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(artwork))) :
       crypto.getRandomValues(new Uint8Array(32));
@@ -179,6 +214,7 @@ function installPlay80Campaigns(db, user) {
       const accepted = [], errors = [], registered = new Set(rows.map(row => row.image_key)), seen = new Set();
       for (const [index,file] of files.entries()) {
         if (!valid() || request !== upload) return;
+        status.textContent = 'ছবি প্রস্তুত হচ্ছে… ' + (index + 1) + '/' + files.length;
         const name = Array.from(file.name.replace(/\.[^.]+$/, '').trim()).slice(0,90).join('') || 'PLAY80 ছবি ' + (index+1);
         try {
           const poster = await encodePoster(file);
