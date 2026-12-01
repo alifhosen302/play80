@@ -5,6 +5,8 @@ $$;
 grant usage on schema auth to authenticated;
 \i /work/supabase/migrations/20261201203000_dashboard_campaigns.sql
 
+\i /work/supabase/migrations/20261201222500_owner_campaign_delete.sql
+
 set role authenticated;
 select set_config('test.jwt', '{"app_metadata":{"role":"owner"}}', false);
 insert into public.play80_campaigns(name,image_key,artwork,active,ends_at) values
@@ -23,8 +25,15 @@ begin
   update public.play80_popup_settings set enabled=false;
   get diagnostics changed = row_count;
   assert changed=0;
-end $$;
+  delete from public.play80_campaigns where name='Active';
+  get diagnostics changed = row_count;
+  assert changed=0;
+end $;
 select set_config('test.jwt', '{"app_metadata":{"role":"owner"}}', false);
 update public.play80_popup_settings set enabled=false;
 select set_config('test.jwt', '{"app_metadata":{"role":"player"}}', false);
 do $$ begin assert not exists(select 1 from public.play80_campaigns); end $$;
+
+select set_config('test.jwt', '{"app_metadata":{"role":"owner"}}', false);
+delete from public.play80_campaigns where name='Paused';
+do $$ begin assert not exists(select 1 from public.play80_campaigns where name='Paused'); assert exists(select 1 from public.play80_campaigns where name='Active'); end $$;
