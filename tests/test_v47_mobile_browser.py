@@ -125,6 +125,7 @@ try:
   page.route('**/rest/v1/rpc/play80_memory_state',lambda route:route.fulfill(json={'matched_cards':[{'index':0,'value':2},{'index':1,'value':2}],'first_index':4,'first_value':3,'done':False}))
   page.locator('#tourRefresh').click()
   page.locator('#tourPlay').click()
+  page.locator('#p8RulesAccept').click()
   page.locator('#screen-memory').wait_for(state='visible')
   assert page.locator('#memGrid .done').count()==2
   assert page.locator('#memGrid button[data-index="4"].show').is_visible()

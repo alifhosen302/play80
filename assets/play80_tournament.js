@@ -231,7 +231,7 @@
    finally{if(board){board.busy=false;renderBoard();}}
  }
  $('tourPlay').addEventListener('click',async()=>{
-   if(await beginRound(true))$('tourOpenMemory').click();
+   if(await beginRound(true))document.dispatchEvent(new CustomEvent('play80:menu-navigate',{detail:'memory'}));
  });
  $('memNewRound').addEventListener('click',()=>beginRound(false));
  renderBoard();
