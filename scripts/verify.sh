@@ -47,6 +47,7 @@ database_checks() (
   docker exec -i "$db" psql -h 127.0.0.1 -U postgres -d play80_wallet_audit_test -v ON_ERROR_STOP=1 -f /work/tests/play80_wallet_audit.sql
 )
 browser_checks() {
+  python tests/test_campaign_dialog.py
   local file
   for file in tests/test_v47_mobile_browser.py tests/test_v50_roles_browser.py tests/test_v51_signup_feedback.py tests/test_account_recovery.py; do python "$file"; done
   if [[ -f tests/test_cup_table.py ]]; then python tests/test_cup_table.py; fi
