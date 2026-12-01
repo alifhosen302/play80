@@ -29,7 +29,7 @@ with sync_playwright() as playwright:
         fixture.editor = installPlay80Campaigns(async (path, method, payload) => {
             fixture.requests.push({path, method, payload});
             if (method === 'POST' && path === 'play80_campaigns') {
-              rows.push({id:'third', ...payload});
+              rows.push({id:'upload-' + rows.length, ...payload});
               return null;
             }
             if (method === 'DELETE') {
@@ -41,7 +41,10 @@ with sync_playwright() as playwright:
             if (path.includes('id=eq.') && path.endsWith('select=id')) {
               return rows.filter(r => path.includes('id=eq.' + r.id + '&'));
             }
-            if (path.startsWith('play80_popup_settings')) return [settings];
+            if (path.startsWith('play80_popup_settings')) {
+              if (method === 'PATCH') Object.assign(settings,payload);
+              return [settings];
+            }
             if (path.includes('select=artwork')) return [{artwork: poster}];
             return rows;
         }, () => account);
@@ -84,17 +87,28 @@ with sync_playwright() as playwright:
     page.once('dialog', lambda prompt: prompt.accept())
     dialog.get_by_role('button', name='ছবি মুছুন').click()
     dialog.get_by_role('button', name='Scarlett Rose · সক্রিয়').wait_for(state='detached')
-    dialog.get_by_label('ছবির নাম').fill('New Gallery Poster')
-    dialog.locator('input[type=file]').set_input_files({
-        'name': 'poster.png',
-        'mimeType': 'image/png',
-        'buffer': base64.b64decode(page.evaluate("document.createElement('canvas').toDataURL('image/png').split(',')[1]")),
-    })
-    try:
-        dialog.get_by_alt_text('নতুন ছবির প্রিভিউ').wait_for(timeout=5000)
-    except Exception as error:
-        raise AssertionError(dialog.get_by_role('status').inner_text()) from error
-    dialog.get_by_role('button', name='ছবি যোগ করুন').click()
-    dialog.get_by_role('button', name='New Gallery Poster').wait_for()
-    assert page.evaluate("fixture.requests.some(r => r.method === 'POST' && r.payload.active === false)")
+    assert dialog.locator('input[name=title]').count() == 0
+    def photo(color):
+        data = page.evaluate("""color => {
+            const canvas = document.createElement('canvas');
+            const cx = canvas.getContext('2d');
+            cx.fillStyle=color;cx.fillRect(0,0,canvas.width,canvas.height);
+            return canvas.toDataURL().split(',')[1];
+        }""", color)
+        return base64.b64decode(data)
+    dialog.locator('input[type=file]').set_input_files([
+        {'name': 'Royal Welcome.png', 'mimeType': 'image/png', 'buffer': photo('red')},
+        {'name': 'Coin Rewards.png', 'mimeType': 'image/png', 'buffer': photo('green')},
+    ])
+    dialog.get_by_alt_text('Royal Welcome').wait_for()
+    dialog.get_by_alt_text('Coin Rewards').wait_for()
+    dialog.get_by_role('button', name='ছবি আপলোড করুন').click()
+    dialog.get_by_role('button', name='Royal Welcome · সক্রিয়').wait_for()
+    dialog.get_by_role('button', name='Coin Rewards · সক্রিয়').wait_for()
+    assert page.evaluate("fixture.requests.filter(r=>r.method==='POST'&&r.payload.active).length") == 2
+    assert page.evaluate("fixture.requests.some(r=>r.method==='PATCH'&&r.payload?.enabled===true)")
+    dialog.get_by_role('button', name='বন্ধ করুন').click()
+    page.evaluate("fixture.screen('wheel'); fixture.screen('home')")
+    dialog.wait_for()
+    assert dialog.get_by_role('img').count() == 1, 'Owner sees the promotion when returning to Games'
     browser.close()

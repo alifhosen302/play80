@@ -25,7 +25,7 @@ function installPlay80Campaigns(db, user) {
   }
   function playerAtHome() {
     const account = user();
-    return account && (account.app_metadata?.role || 'player') === 'player'
+    return account && ['player','owner'].includes(account.app_metadata?.role || 'player')
       && document.body.dataset.play80Screen === 'home' && !document.hidden ? account : null;
   }
   async function dashboard() {
@@ -69,7 +69,7 @@ function installPlay80Campaigns(db, user) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       revision++;
-      if (currentScreen === 'home' && dialog.open) close();
+      if (currentScreen === 'home' && dialog.open && dialog.getAttribute('aria-label') === 'PLAY80 প্রচার') close();
       shownForVisit = false;
       return;
     }
@@ -86,19 +86,28 @@ function installPlay80Campaigns(db, user) {
     return record?.artwork;
   }
   async function encodePoster(file) {
-    if (!file) throw Error('একটি ছবি বেছে নিন।');
     if (file.size > 10000000) throw Error('১০ এমবির ছোট ছবি দিন।');
-    const bitmap = await createImageBitmap(file);
-    const ratio = Math.min(1, 960 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
-    canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
-    try { canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height); }
-    finally { bitmap.close(); }
-    const artwork = canvas.toDataURL('image/webp', 0.78);
+    if (file.type && !['image/png','image/jpeg','image/webp'].includes(file.type)) throw Error('PNG, JPG অথবা WebP ছবি দিন।');
+    const source = URL.createObjectURL(file);
+    let artwork;
+    try {
+      const photo = new Image();
+      photo.src = source;
+      await photo.decode();
+      const ratio = Math.min(1, 960 / Math.max(photo.naturalWidth, photo.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(photo.naturalWidth * ratio));
+      canvas.height = Math.max(1, Math.round(photo.naturalHeight * ratio));
+      canvas.getContext('2d').drawImage(photo, 0, 0, canvas.width, canvas.height);
+      for (const quality of [0.78,0.66,0.54]) {
+        artwork = canvas.toDataURL('image/webp', quality);
+        if (artwork.length <= 600000) break;
+      }
+    } finally { URL.revokeObjectURL(source); }
     if (!artwork.startsWith('data:image/webp;base64,') || artwork.length > 600000) throw Error('আরও ছোট ছবি দিন।');
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(artwork));
-    const image_key = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
+    const bytes = crypto.subtle ? new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(artwork))) :
+      crypto.getRandomValues(new Uint8Array(32));
+    const image_key = Array.from(bytes, n => n.toString(16).padStart(2, '0')).join('');
     return {artwork, image_key};
   }
 
@@ -114,10 +123,10 @@ function installPlay80Campaigns(db, user) {
       <section data-gallery-preview hidden><h3 data-gallery-name></h3><div data-gallery-art></div>
       <button type="button" data-poster-remove>ছবি মুছুন</button></section>
       <form><h3>নতুন ছবি যোগ করুন</h3>
-      <label>ছবির নাম <input name="title" maxlength="90" required></label>
-      <label>ছবি বাছাই <input type="file" name="poster" accept="image/png,image/jpeg,image/webp" required></label>
+      <label>ছবি বাছাই <input type="file" name="poster" accept="image/png,image/jpeg,image/webp" multiple required></label>
+      <label><input name="activate" type="checkbox" checked> আপলোড শেষে গেমের পপআপে চালু করুন</label>
       <div data-upload-preview></div>
-      <button>ছবি যোগ করুন</button></form><p role="status"></p>`;
+      <button>ছবি আপলোড করুন</button></form><p role="status"></p>`;
     const list = panel.querySelector('.play80-poster-list');
     const preview = panel.querySelector('[data-gallery-preview]');
     const art = panel.querySelector('[data-gallery-art]');
@@ -125,7 +134,7 @@ function installPlay80Campaigns(db, user) {
     const form = panel.querySelector('form');
     const submit = form.querySelector('button');
     const status = panel.querySelector('[role=status]');
-    let selected, selection = 0, staged, upload = 0;
+    let selected, selection = 0, staged = [], upload = 0;
     if (!rows.length) list.textContent = 'এখনো কোনো ছবি নেই।';
     for (const row of rows) {
       const item = document.createElement('button');
@@ -161,38 +170,70 @@ function installPlay80Campaigns(db, user) {
     submit.disabled = true;
     form.elements.poster.onchange = async () => {
       const request = ++upload;
-      staged = null; submit.disabled = true; status.textContent = '';
+      const files = Array.from(form.elements.poster.files);
+      staged = []; submit.disabled = true; status.textContent = '';
       const uploadPreview = form.querySelector('[data-upload-preview]');
       uploadPreview.replaceChildren();
-      try {
-        const poster = await encodePoster(form.elements.poster.files[0]);
+      if (files.length > 12) { status.textContent = 'একবারে সর্বোচ্চ ১২টি ছবি বাছাই করুন।'; return; }
+      if(files.length) status.textContent = 'ছবি প্রস্তুত হচ্ছে…';
+      const accepted = [], errors = [], registered = new Set(rows.map(row => row.image_key)), seen = new Set();
+      for (const [index,file] of files.entries()) {
         if (!valid() || request !== upload) return;
-        staged = poster;
-        uploadPreview.append(image(poster.artwork, 'নতুন ছবির প্রিভিউ'));
-        submit.disabled = false;
-      } catch (error) {
-        if (valid() && request === upload) status.textContent = error.message;
+        const name = Array.from(file.name.replace(/\.[^.]+$/, '').trim()).slice(0,90).join('') || 'PLAY80 ছবি ' + (index+1);
+        try {
+          const poster = await encodePoster(file);
+          if (!valid() || request !== upload) return;
+          if (registered.has(poster.image_key) || seen.has(poster.artwork)) throw Error('ছবিটি আগে যোগ হয়েছে বা বাছাই করা আছে।');
+          seen.add(poster.artwork); accepted.push({name,...poster});
+          uploadPreview.append(image(poster.artwork, name));
+        } catch (error) {
+          errors.push(name + ' — ' + error.message);
+        }
       }
+      if (!valid() || request !== upload) return;
+      staged = accepted;
+      submit.disabled = !staged.length;
+      status.textContent = [staged.length + 'টি ছবি প্রস্তুত।', ...errors].join(' ');
     };
     form.onsubmit = async event => {
       event.preventDefault();
-      if (!staged || !valid() || submit.disabled) return;
-      const name = form.elements.title.value.trim();
-      if (!name) { status.textContent = 'ছবির নাম লিখুন।'; return; }
-      if (rows.some(row => row.image_key === staged.image_key)) {
-        status.textContent = 'এই ছবিটি আগে যোগ করা হয়েছে।'; return;
-      }
+      if (!staged.length || !valid() || submit.disabled) return;
+      const activate = form.elements.activate.checked;
       submit.disabled = true;
       form.elements.poster.disabled = true;
-      try {
-        await db('play80_campaigns', 'POST', {name, ...staged, active: false, priority: 0});
-        if (valid()) {
-          await gallery();
-          const message = panel.querySelector('[role=status]');
-          if (message) message.textContent = 'ছবি যোগ হয়েছে। চালু করতে ক্যাম্পেইন সেটিংস খুলুন।';
+      form.elements.activate.disabled = true;
+      let added = 0;
+      const remaining = [], errors = [];
+      let settingError = '';
+      for (const record of staged) {
+        if (!valid()) return;
+        try {
+          await db('play80_campaigns', 'POST', {...record, active: activate, priority: 0});
+          added++;
+          status.textContent = added + 'টি ছবি আপলোড হয়েছে।';
+        } catch (error) {
+          // If the network lost a committed response, treat the existing row as uploaded.
+          const found = await db('play80_campaigns?select=id&image_key=eq.' + encodeURIComponent(record.image_key)).catch(()=>[]);
+          if (found.length) added++;
+          else { remaining.push(record); errors.push(record.name + ' — ' + error.message); }
         }
-      } catch (error) { status.textContent = error.message; }
-      finally { submit.disabled = false; form.elements.poster.disabled = false; }
+      }
+      if (added && activate && valid()) {
+        try { await db('play80_popup_settings?singleton=eq.true', 'PATCH', {enabled:true}); }
+        catch (_) { settingError = 'পপআপ সুইচ সেভ হয়নি। ক্যাম্পেইন সেটিংস থেকে চালু করুন।'; }
+      }
+      if (!valid()) return;
+      if (!remaining.length && added) {
+        await gallery();
+        const message = panel.querySelector('[role=status]');
+        if (message) message.textContent = added + 'টি ছবি আপলোড হয়েছে। ' + settingError;
+        return;
+      }
+      staged = remaining;
+      status.textContent = [added + 'টি আপলোড হয়েছে।', settingError, ...errors].filter(Boolean).join(' ');
+      submit.disabled = !remaining.length;
+      form.elements.poster.disabled = false;
+      form.elements.activate.disabled = false;
     };
     show('পপআপ ছবি');
   }

@@ -78,6 +78,32 @@ try:
     page.locator('#p8SkillStart').click()
     assert page.locator('#p8SkillScore').inner_text()=='Score: 0'
     assert 'বাকি চাল: 24' in page.locator('#p8SkillStatus').inner_text()
+    scored=[]
+    def skill_api(route):
+     command=route.request.post_data_json
+     scored.append(command)
+     if command['action']=='start':
+      route.fulfill(json={'id':'skill-round-qa','game':'candy','level':0,'seed':661,'score':None})
+     else:
+      route.fulfill(json={'id':'skill-round-qa','score':1234,'best':1234})
+    page.route('**/functions/v1/play80-skill-score',skill_api)
+    page.emulate_media(reduced_motion='reduce')
+    page.locator('#p8SkillOnline').click()
+    page.locator('#p8SkillMode').get_by_text('সার্ভার স্কোর',exact=True).wait_for()
+    moves=page.evaluate('''() => {
+     const engine=window.PLAY80Candy,moves=[];let state=engine.start(0,661);
+     while(state.status==='playing'){
+      const pair=engine.findLegalSwap(state.board);
+      moves.push(pair);state=engine.swap(state,...pair).state;
+     }
+     return moves;
+    }''')
+    for first,second in moves:
+     tiles.nth(first).click()
+     tiles.nth(second).click()
+    page.locator('#p8SkillSaved').get_by_text('সার্ভারে সেভ: 1234 · সেরা: 1234').wait_for()
+    assert scored[1]['moves']==moves and 'score' not in scored[1]
+    page.emulate_media(reduced_motion='no-preference')
    else:
     assert page.locator('#p8SkillCanvas').is_visible()
     page.wait_for_function("document.getElementById('p8SkillScore').textContent !== 'Score: 0'")

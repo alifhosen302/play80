@@ -48,14 +48,17 @@ const context=vm.createContext({
  $:name=>nodes[name]??=( {dataset:{},textContent:''} ),
  setInterval:fn=>{intervals.set(++id,fn);return id;},clearInterval:n=>intervals.delete(n),
  setTimeout:fn=>{delayed.push(fn);return ++id;},cwSpeak:()=>{},cwSetRoundMessage:()=>{},cwRefresh:()=>{},
- cwSpinRound:()=>{spins++;},cwGetSpot:()=>null
+ cwSpinRound:()=>{spins++;},cwGetSpot:()=>null,cwTitle:key=>key,
+ cwRules:require('../assets/play80_show_rules.js'),cwPick:list=>list[0]
 });
 vm.runInContext(phaseSource,context);
 const run=src=>vm.runInContext(src,context);
 run('cwAutoRunning=true;cwStartSelection()');
 assert.equal(nodes.cwRoundClock.textContent,'6');
+assert.equal(nodes.cwSlotTarget.textContent,'1');
+assert.equal(nodes.cwSlotMultiplier.textContent,'×?');
 assert.equal(intervals.size,1);
-now+=5999;run('cwTick()');assert.equal(spins,0);
+now+=5999;run('cwTick()');assert.equal(spins,0);assert.equal(nodes.cwSlotMultiplier.textContent,'×2');
 now+=1;run('cwTick()');assert.equal(spins,1);assert.equal(intervals.size,0);
 run('cwStartSelection();cwPauseShow()');assert.equal(intervals.size,0);assert.equal(run('cwCanSelect()'),false);
 now+=15000;run('cwTick()');assert.equal(spins,1,'Paused show cannot create another round');
@@ -94,5 +97,6 @@ console.log('PASS: game-only settings, flight lifecycle and bonus one-shot guard
 
 const skill=fs.readFileSync('assets/play80_skill_preview.js','utf8');
 for(const key of ['temple','candy','subway','coinrun'])assert(html.includes('data-tour-choice="'+key+'"'),key);
-assert(!/\.rpc\(|state\.points|localStorage|fetch\(/.test(skill),'Free preview must not mutate account or standings');
+assert(!/\.rpc\(|state\.points|reloadAccount|fetch\(/.test(skill),'Skill score code never touches the wallet');
+assert(skill.includes('p8SkillOnline')&&skill.includes('skillScore(payload)'),'Server scores use explicit opt-in and the server receipt');
 assert(html.includes("'p8-practice','skill-preview'"),'Preview route enabled');

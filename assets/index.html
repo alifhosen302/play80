@@ -31,7 +31,7 @@ html,body{margin:0;min-height:100%;font-family:system-ui,'Noto Sans Bengali','No
 .flightSvg{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);filter:drop-shadow(0 0 8px #e82bff)}
 .flightMountains{position:absolute;bottom:-1px;left:0;right:0;height:66px;background:linear-gradient(0deg,#120b29,#52316e);clip-path:polygon(0 80%,12% 60%,22% 72%,42% 10%,61% 86%,74% 35%,100% 89%,100% 100%,0 100%);opacity:.8}
 .planeIcon{position:absolute;z-index:3;bottom:22%;left:10%;font-size:55px;color:white;filter:drop-shadow(0 0 12px #ee7cff);transform:rotate(-17deg);transition:left .11s linear,bottom .11s linear;line-height:1}
-.flightMeter{position:absolute;z-index:4;top:18px;left:0;right:0;text-align:center;font-size:43px;font-weight:900;text-shadow:0 0 15px #b95afb;color:#fff;letter-spacing:1px}
+.flightMeter{position:absolute;z-index:4;top:44%;transform:translateY(-50%);left:0;right:0;text-align:center;font-size:clamp(42px,12vw,76px);pointer-events:none;font-weight:900;text-shadow:0 0 15px #b95afb;color:#fff;letter-spacing:1px}
 .ludoModes{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:5px;margin-bottom:12px}.ludoMode{border:1px solid #725998;border-radius:10px;background:#291e49;color:white;padding:11px 3px;font-size:11px;cursor:pointer}.ludoMode.selected{background:#7133ce;border-color:#f1c8ff;box-shadow:0 0 12px #b336e063}
 .ludoNotice{background:#282041;border:1px solid #513f79;color:#cfc5ec;font-size:10px;line-height:1.6;padding:10px;border-radius:10px;margin-bottom:14px}
 .ludoBoard{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);border:4px solid #b17bff;background:#f4eeff;border-radius:10px;overflow:hidden;box-shadow:0 0 22px #6a1cb859}
@@ -945,7 +945,7 @@ body.p8-local-practice .screen:not(.hidden)>.p8-practice-marker{display:block}
 .cwHeader{margin:2px 0 6px}.cwHeader h1{font-size:19px}.cwHeader p{font-size:10px}
 .cwScene{padding:7px;background:radial-gradient(ellipse at 50% 80%,#987047 0%,transparent 48%),linear-gradient(110deg,#123e35 0%,#173e36 42%,#531c34 65%,#39192d);border-radius:12px}
 .cwRoundClock{position:absolute;right:8px;top:8px;z-index:9;display:grid;place-items:center;width:43px;height:43px;border:3px solid #e4d791;border-radius:50%;background:#1f232cdd;color:#fff;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
-.cwShowFloor{min-height:210px;height:clamp(205px,35vw,300px);overflow:hidden}
+.cwShowFloor{min-height:235px;height:clamp(235px,69vw,390px);overflow:hidden}.cwShowFloor .cwWheelZone{width:78%;max-width:400px}.cwShowFloor .cwHostZone{width:21%}.cwWheelResult{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);max-width:86%;padding:.25em .5em;border:2px solid #ffe08a;border-radius:14px;background:#220b36;color:#fff2bc;text-align:center;font-size:clamp(22px,7vw,50px);font-weight:900;box-shadow:0 0 18px #1b0929;animation:p8WheelReveal .32s ease both}.cwWheelResult[hidden]{display:none}@keyframes p8WheelReveal{from{transform:translate(-50%,-50%) scale(.65)}to{transform:translate(-50%,-50%) scale(1)}}@media(prefers-reduced-motion:reduce){.cwWheelResult{animation:none}}
 .cwWheelZone{width:72%;transition:transform .65s ease;transform-origin:50% 5%}
 .cwHostZone{width:27%;height:100%;transition:opacity .5s}.cwHostZone img{max-height:95%}.cwHostName{font-size:8px}
 .cwScene[data-phase="spin"] .cwWheelZone,.cwScene[data-phase="result"] .cwWheelZone{transform:translateX(15%) scale(1.32)}
@@ -1019,6 +1019,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 .p8BreakDialog::backdrop{background:#1119}.p8BreakDialog button{width:100%;margin-top:8px;min-height:38px;border-radius:7px;border:1px solid #b9996f;background:#38334a;color:#fff}
 </style>
 <link rel="stylesheet" href="play80_royal.css">
+<script src="play80_show_rules.js"></script>
 </head>
 <body class="p8-auth-locked">
 <div class="app">
@@ -1068,8 +1069,8 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
  <div class="cwHeader"><div><span class="cwKicker">PLAY80 • AI GAME SHOW • OFFLINE</span><h1>✦ Crazy Wheel Show</h1><p>Original wheel game show</p></div><button type="button" id="cwAudioBtn" class="cwAudioBtn" aria-pressed="true">🔊 Sound On</button></div>
  <div class="cwScene" id="cwScene" data-phase="paused"><span id="cwRoundCounter" class="p8RoundCounter">ROUND 0</span><div class="cwRoundClock" id="cwRoundClock" aria-label="Round countdown">—</div>
    <div class="cwCurtains" aria-hidden="true"></div>
-   <div class="cwTopSlot" id="cwTopSlot"><small>★ TOP SLOT ★</small><strong id="cwSlotTarget">BONUS ?</strong><b id="cwSlotMultiplier">×?</b></div>
-   <div class="cwShowFloor"><div class="cwWheelZone"><div class="cwPointer">▼</div><div class="cwWheelShell"><canvas id="cwWheelCanvas" width="620" height="620" aria-label="54-segment spinning show wheel"></canvas><div class="cwWheelCenter"><b>PLAY80</b><small>WHEEL SHOW</small></div></div></div>
+   <div class="cwTopSlot" id="cwTopSlot"><small>PRE-ROUND DRAW</small><strong id="cwSlotTarget">BONUS ?</strong><b id="cwSlotMultiplier">×?</b></div>
+   <div class="cwShowFloor"><div class="cwWheelZone"><div class="cwPointer">▼</div><div class="cwWheelShell"><canvas id="cwWheelCanvas" width="620" height="620" aria-label="100-segment spinning show wheel"></canvas><div class="cwWheelCenter"><b>PLAY80</b><small>WHEEL SHOW</small></div><output id="cwWheelResult" class="cwWheelResult" hidden></output></div></div>
    <div class="cwHostZone"><img id="cwHostAvatar" src="crazy_host_mira.webp" alt="Fictional animated AI host"/><div class="cwHostShadow"></div><div class="cwHostName" id="cwHostName">Mira • AI Host</div></div></div>
    <div class="cwHostSpeech" id="cwHostSpeech" role="status">Welcome to our virtual game show! Choose your spots.</div>
    <div class="cwAudience" hidden><div class="cwAudienceTitle"><span>◉ VIRTUAL AUDIENCE</span><small>Scripted AI simulation • not real players</small></div><div class="cwAudienceFaces"><span>👩🏽</span><span>👨🏽</span><span>👩🏻</span><span>🧑🏾</span><span>👨🏻</span><span>👩🏾</span></div><div id="cwAudienceChat" class="cwAudienceChat">AI Guest 01: Let’s spin! ✨</div></div>
@@ -1097,7 +1098,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 <div class="p8DiceStats"><div><small>সঠিক অনুমান</small><b id="diceCorrect">0</b></div><div><small>মোট রাউন্ড</small><b id="diceCount">0</b></div><div><small>শেষ যোগফল</small><b id="diceLast">—</b></div></div>
 <div class="p8DiceHistory"><div><b>সাম্প্রতিক ফল</b><small>এই সেশনের ফলাফল</small></div><div id="diceHistory"></div></div>
 <p class="p8PracticeNotice">বিনামূল্যের অনুশীলন। কোনো কয়েন বাজি, জমা, উত্তোলন বা Wallet পরিবর্তন নেই।</p></section>
-  <section id="screen-flight" class="screen hidden"><button class="back" data-open="home">❮ All Games</button><div class="center"><h1 class="bigTitle">✈ Sky Flight</h1><p class="sub">Join the countdown, watch the multiplier and cash out before the crash.</p></div><div class="flightAudioRow"><span>✦ SKY FLIGHT • LIVE ROUND</span><button id="flightMusicToggle" type="button" class="flightMusicToggle" aria-pressed="true">🔊 Music On</button></div><div class="panel"><div class="flightStage" id="flightStage"><div class="flightStars"></div><div class="flightAtmosphere" aria-hidden="true"><i></i><i></i><i></i></div><svg class="flightSvg" viewBox="0 0 350 270" preserveAspectRatio="none" aria-hidden="true"><path id="flightCurve" d="M12 248 L12 248" fill="none" stroke="#eb80ff" stroke-width="4" stroke-linecap="round" /></svg><div id="planeIcon" class="planeIcon" aria-hidden="true"><span class="jetTrail"></span><svg class="jetSvg" viewBox="0 0 210 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="jetBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9d0"/><stop offset=".36" stop-color="#ffcf62"/><stop offset=".72" stop-color="#ab65e9"/><stop offset="1" stop-color="#4c2d97"/></linearGradient><linearGradient id="jetWing" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1dbff"/><stop offset=".45" stop-color="#be8fff"/><stop offset="1" stop-color="#603a9b"/></linearGradient><linearGradient id="jetWindow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8f9ff"/><stop offset="1" stop-color="#3279f1"/></linearGradient></defs><ellipse cx="106" cy="84" rx="74" ry="4" fill="#c778ff" opacity=".22"/><path d="M18 49 L7 28 L22 21 L46 45 L123 44 Q155 42 180 48 L202 55 L180 64 Q128 70 64 65 L27 68 Z" fill="url(#jetBody)" stroke="#fff0c6" stroke-width="2"/><path d="M88 48 L113 7 L137 8 L131 51 L125 58 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M79 58 L119 95 L146 91 L129 60 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M23 51 L11 34 L11 20 L34 42" fill="#ce80ff" stroke="#fff4cc" stroke-width="2"/><path d="M131 44 Q153 41 176 49 L159 53 L133 52 Z" fill="url(#jetWindow)" stroke="#fffbe7" stroke-width="2"/><path d="M42 65 L57 65 L52 75 L30 73 Z" fill="#5e397c"/><path d="M8 49 L25 48 L28 61 L8 63 Z" fill="#2e2558"/><path d="M8 51 L21 53 L19 59 L7 59 Z" fill="#57eeff" opacity=".95"/><path d="M140 58 L180 60" stroke="#ffe5a2" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="flightMeter" id="flightMeter">1.00×</div><div class="flightPhase" id="flightPhase">READY TO TAKE OFF</div><div class="flightMountains"></div></div><div class="statGrid"><div class="stat"><small>Best Flight</small><strong id="flightBest">1.00×</strong></div><div class="stat"><small>Last Flight</small><strong id="flightLast">—</strong></div></div><div class="flightCountdown" id="flightCountdown">6 seconds to take off</div><div class="flightLiveBalance">AVAILABLE FREE COINS <strong id="flightBalance">0</strong></div><div class="flightControls"><div><label for="flightStake">PLAY COINS</label><input type="number" inputmode="numeric" id="flightStake" min="10" step="1" value="10" aria-label="Coins to play"></div><div><label for="flightAuto">AUTO CASH OUT (×)</label><input type="number" inputmode="decimal" id="flightAuto" min="1.15" max="50" step="0.01" value="1.50" aria-label="Auto cash out multiplier"></div></div><div class="flightPresets" id="flightPresets"><button class="flightPreset selected" data-flight-stake="10">10</button><button class="flightPreset" data-flight-stake="20">20</button><button class="flightPreset" data-flight-stake="50">50</button><button class="flightPreset" data-flight-stake="100">100</button><button class="flightPreset" data-flight-stake="1000">1,000</button><button class="flightPreset" data-flight-stake="5000">5,000</button></div><label class="flightAutoRow"><input type="checkbox" id="flightAutoToggle" checked><span><strong>Auto Cash Out</strong> — claim your play coins automatically at the chosen multiplier, if the plane has not crashed.</span></label><div id="flightStatus" class="result">No coins committed. Start a round to play.</div><button id="flightStart" class="action">▶ START 6s ROUND</button><div class="adminBtns" style="margin-top:10px"><button id="flightPlace" class="action secondary" disabled>PLACE COINS</button><button id="flightRecord" class="action secondary" disabled>✓ CASH OUT</button></div><p class="flightPlayNote">Offline free-play simulation. Crash result is chosen randomly per round, independently of the coins played. Coins have no monetary value.</p></div></section>
+  <section id="screen-flight" class="screen hidden"><button class="back" data-open="home">❮ All Games</button><div class="center"><h1 class="bigTitle">✈ Sky Flight</h1><p class="sub">Join the countdown, watch the multiplier and cash out before the crash.</p></div><div class="flightAudioRow"><span>✦ SKY FLIGHT • LIVE ROUND</span><button id="flightMusicToggle" type="button" class="flightMusicToggle" aria-pressed="true">🔊 Music On</button></div><div class="panel"><div class="flightStage" id="flightStage"><div class="flightStars"></div><div class="flightAtmosphere" aria-hidden="true"><i></i><i></i><i></i></div><svg class="flightSvg" viewBox="0 0 350 270" preserveAspectRatio="none" aria-hidden="true"><path id="flightCurve" d="M12 248 L12 248" fill="none" stroke="#eb80ff" stroke-width="4" stroke-linecap="round" /></svg><div id="planeIcon" class="planeIcon" aria-hidden="true"><span class="jetTrail"></span><svg class="jetSvg" viewBox="0 0 210 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="jetBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9d0"/><stop offset=".36" stop-color="#ffcf62"/><stop offset=".72" stop-color="#ab65e9"/><stop offset="1" stop-color="#4c2d97"/></linearGradient><linearGradient id="jetWing" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1dbff"/><stop offset=".45" stop-color="#be8fff"/><stop offset="1" stop-color="#603a9b"/></linearGradient><linearGradient id="jetWindow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8f9ff"/><stop offset="1" stop-color="#3279f1"/></linearGradient></defs><ellipse cx="106" cy="84" rx="74" ry="4" fill="#c778ff" opacity=".22"/><path d="M18 49 L7 28 L22 21 L46 45 L123 44 Q155 42 180 48 L202 55 L180 64 Q128 70 64 65 L27 68 Z" fill="url(#jetBody)" stroke="#fff0c6" stroke-width="2"/><path d="M88 48 L113 7 L137 8 L131 51 L125 58 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M79 58 L119 95 L146 91 L129 60 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M23 51 L11 34 L11 20 L34 42" fill="#ce80ff" stroke="#fff4cc" stroke-width="2"/><path d="M131 44 Q153 41 176 49 L159 53 L133 52 Z" fill="url(#jetWindow)" stroke="#fffbe7" stroke-width="2"/><path d="M42 65 L57 65 L52 75 L30 73 Z" fill="#5e397c"/><path d="M8 49 L25 48 L28 61 L8 63 Z" fill="#2e2558"/><path d="M8 51 L21 53 L19 59 L7 59 Z" fill="#57eeff" opacity=".95"/><path d="M140 58 L180 60" stroke="#ffe5a2" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="flightMeter" id="flightMeter">1.00×</div><div class="flightPhase" id="flightPhase">READY TO TAKE OFF</div><div class="flightMountains"></div></div><div class="statGrid"><div class="stat"><small>Best Flight</small><strong id="flightBest">1.00×</strong></div><div class="stat"><small>Last Flight</small><strong id="flightLast">—</strong></div></div><div class="flightCountdown" id="flightCountdown">6 seconds to take off</div><div class="flightLiveBalance">AVAILABLE FREE COINS <strong id="flightBalance">0</strong></div><div class="flightControls"><div><label for="flightStake">PLAY COINS</label><input type="number" inputmode="numeric" id="flightStake" min="10" step="1" value="10" aria-label="Coins to play"></div><div><label for="flightAuto">AUTO CASH OUT (×)</label><input type="number" inputmode="decimal" id="flightAuto" min="1.15" max="29.99" step="0.01" value="1.50" aria-label="Auto cash out multiplier"></div></div><div class="flightPresets" id="flightPresets"><button class="flightPreset selected" data-flight-stake="10">10</button><button class="flightPreset" data-flight-stake="20">20</button><button class="flightPreset" data-flight-stake="50">50</button><button class="flightPreset" data-flight-stake="100">100</button><button class="flightPreset" data-flight-stake="1000">1,000</button><button class="flightPreset" data-flight-stake="5000">5,000</button></div><label class="flightAutoRow"><input type="checkbox" id="flightAutoToggle" checked><span><strong>Auto Cash Out</strong> — claim your play coins automatically at the chosen multiplier, if the plane has not crashed.</span></label><div id="flightStatus" class="result">No coins committed. Start a round to play.</div><button id="flightStart" class="action">▶ START 6s ROUND</button><div class="adminBtns" style="margin-top:10px"><button id="flightPlace" class="action secondary" disabled>PLACE COINS</button><button id="flightRecord" class="action secondary" disabled>✓ CASH OUT</button></div><p class="flightPlayNote">Offline free-play simulation. Crash result is chosen randomly per round, independently of the coins played. Coins have no monetary value.</p></div></section>
 <section id="screen-ludo" class="screen hidden">
  <button class="back" data-open="home">❮ All Games</button>
  
@@ -1515,7 +1516,7 @@ body[data-play80-screen="owner-wallet"] .top{display:none}
 </section>
 </main>
  <nav class="footerNav" aria-label="প্রধান মেনু">
-   <button type="button" class="navBtn active" data-open="home"><b aria-hidden="true">🎮</b>গেম</button>
+   <button type="button" id="p8FooterGames" class="navBtn active" data-open="home"><b aria-hidden="true">🎮</b>গেম</button>
    <button type="button" class="navBtn p8-menu-item" data-p8-footer="wallet"><b aria-hidden="true">◉</b>কয়েন</button>
    <button type="button" class="navBtn" data-p8-footer="bonus"><b aria-hidden="true">🎁</b>বোনাস</button>
    <button type="button" class="navBtn p8-menu-item" data-p8-footer="support"><b aria-hidden="true">💬</b>সাপোর্ট</button>
@@ -1764,21 +1765,21 @@ function flightDisplay(){$('flightBest').textContent=state.bestFlight.toFixed(2)
 function flightDraw(p){const plane=$('planeIcon');plane.style.left=(10+65*p)+'%';plane.style.bottom=(22+54*p*p)+'%';const x=12+315*p,y=248-205*p*p;const path='M12 248 Q'+(35+80*p)+' '+(245-30*p)+' '+x.toFixed(1)+' '+y.toFixed(1);$('flightCurve').setAttribute('d',path);$('flightMeter').textContent=flightScore.toFixed(2)+'×'}
 function flightSetStatus(msg,win=false){$('flightStatus').className=win?'result win':'result';$('flightStatus').textContent=msg}
 function flightUpdateButtons(){let phase=flightRound.phase; $('flightStart').disabled=true;$('flightPlace').disabled=phase!=='betting'||flightRound.wager>0;$('flightRecord').disabled=phase!=='flying'||flightRound.wager<=0||flightRound.cashed;$('flightStake').disabled=phase!=='idle'&&phase!=='betting';$('flightAuto').disabled=phase==='flying';$('flightAutoToggle').disabled=phase==='flying';document.querySelectorAll('[data-flight-stake]').forEach(b=>b.disabled=phase==='flying')}
-function flightRandomCrash(){const u=randomUnit();return Math.max(1.01,Math.min(50,Math.round((1/Math.max(.00001,1-u))*100)/100))}
+function flightRandomCrash(){return Play80ShowRules.crashPoint(Math.floor(randomUnit()*100),randomUnit())}
 let flightRestartTimeout=null,flightDeadline=0,flightPauseAt=null;
 function flightStopClock(){clearInterval(flightTimer);flightTimer=null;cancelAnimationFrame(flightFrame);flightFrame=0;if(flightRestartTimeout!==null)clearTimeout(flightRestartTimeout);flightRestartTimeout=null;}
 function flightPause(){if(flightPauseAt===null)flightPauseAt=performance.now();flightStopClock();}
 function flightCountdownTick(){if(screen!=='flight'||document.hidden){flightPause();return;}flightRound.seconds=Math.max(0,Math.ceil((flightDeadline-performance.now())/1000));$('flightCountdown').textContent=flightRound.seconds+' seconds to take off';if(!flightRound.seconds){clearInterval(flightTimer);flightTimer=null;flightLiftOff();}}
 function flightResume(){if(screen!=='flight'||document.hidden)return;if(flightPauseAt!==null){const offset=performance.now()-flightPauseAt;flightDeadline+=offset;flightStartTime+=offset;flightPauseAt=null;}if(flightRound.phase==='idle'||flightRound.phase==='crashed'){flightStart();return;}if(flightRound.phase==='betting'&&flightTimer===null){flightCountdownTick();if(flightRound.phase==='betting')flightTimer=setInterval(flightCountdownTick,200);}else if(flightRound.phase==='flying'&&!flightFrame)flightFrame=requestAnimationFrame(flightTick);}
 function flightStart(){if(screen!=='flight'||document.hidden||flightRound.phase!=='idle'&&flightRound.phase!=='crashed')return;flightPauseAt=null;if(flightRestartTimeout){clearTimeout(flightRestartTimeout);flightRestartTimeout=null;}clearInterval(flightTimer);cancelAnimationFrame(flightFrame);flightRound={phase:'betting',wager:0,crashAt:flightRandomCrash(),cashed:false,auto:1.5,autoEnabled:true,seconds:6};$('flightStage').classList.remove('crashed');flightScore=1;flightDraw(0);$('flightPhase').textContent='JOIN THE ROUND';$('flightCountdown').textContent='6 seconds to take off';flightSetStatus('Select coins and place your stake before the countdown ends.');flightUpdateButtons();flightDeadline=performance.now()+6000;flightTimer=setInterval(flightCountdownTick,200)}
-function flightPlaceCoins(){if(flightRound.phase!=='betting'||flightRound.wager)return;const stake=Number($('flightStake').value);if(!Number.isSafeInteger(stake)||stake<10){toast('Enter at least 10 whole coins');return}const auto=Number($('flightAuto').value),enabled=$('flightAutoToggle').checked;if(enabled&&(!Number.isFinite(auto)||auto<1.15||auto>50)){toast('Auto cash out must be 1.15×–50.00×');return}if(!debitCoins(stake,'Sky Flight — '+stake+' coins committed')){toast('Insufficient coins');return}flightRound.wager=stake;flightRound.auto=enabled?auto:1.5;flightRound.autoEnabled=enabled;state.games++;save();$('flightBalance').textContent=available().toLocaleString('en-US');flightSetStatus(stake.toLocaleString('en-US')+' coins locked for this round'+(enabled?' • Auto cash out '+auto.toFixed(2)+'×':' • Manual cash out')+'.');flightUpdateButtons()}
-function flightLiftOff(){if(flightRound.phase!=='betting')return;flightRound.phase='flying';flightStartTime=performance.now();flightScore=1;$('flightPhase').textContent='FLIGHT IN PROGRESS';$('flightCountdown').textContent='Plane in the air — cash out before the crash';if(!flightRound.wager)flightSetStatus('Spectator round — no coins at risk.');else flightSetStatus('Flying • '+flightRound.wager.toLocaleString('en-US')+' coins at risk.');flightUpdateButtons();flightFrame=requestAnimationFrame(flightTick)}
+function flightPlaceCoins(){if(flightRound.phase!=='betting'||flightRound.wager)return;const stake=Number($('flightStake').value);if(!Number.isSafeInteger(stake)||stake<10){toast('Enter at least 10 whole coins');return}const auto=Number($('flightAuto').value),enabled=$('flightAutoToggle').checked;if(enabled&&(!Number.isFinite(auto)||auto<1.15||auto>29.99)){toast('Auto cash out must be 1.15×–29.99×');return}if(!debitCoins(stake,'Sky Flight — '+stake+' coins committed')){toast('Insufficient coins');return}flightRound.wager=stake;flightRound.auto=enabled?auto:1.5;flightRound.autoEnabled=enabled;state.games++;save();$('flightBalance').textContent=available().toLocaleString('en-US');flightSetStatus(stake.toLocaleString('en-US')+' coins locked for this round'+(enabled?' • Auto cash out '+auto.toFixed(2)+'×':' • Manual cash out')+'.');flightUpdateButtons()}
+function flightLiftOff(){if(flightRound.phase!=='betting')return;flightRound.phase='flying';flightStartTime=performance.now();flightScore=1;if(flightRound.crashAt===1){flightCrash();return;}$('flightPhase').textContent='FLIGHT IN PROGRESS';$('flightCountdown').textContent='Plane in the air — cash out before the crash';if(!flightRound.wager)flightSetStatus('Spectator round — no coins at risk.');else flightSetStatus('Flying • '+flightRound.wager.toLocaleString('en-US')+' coins at risk.');flightUpdateButtons();flightFrame=requestAnimationFrame(flightTick)}
 function flightCashOut(mode){if(flightRound.phase!=='flying'||flightRound.cashed||!flightRound.wager)return false;if(flightScore>=flightRound.crashAt)return false;flightRound.cashed=true;const gross=Math.floor(flightRound.wager*flightScore);state.points+=gross;state.earned+=gross;addGameEntry(gross,'Sky Flight — '+(mode==='auto'?'Auto':'Manual')+' cash out at '+flightScore.toFixed(2)+'×');$('flightBalance').textContent=available().toLocaleString('en-US');flightSetStatus('✓ '+(mode==='auto'?'Auto':'Manual')+' cash out • +'+gross.toLocaleString('en-US')+' coins at '+flightScore.toFixed(2)+'× • flight continues.',true);flightUpdateButtons();return true}
-function flightCrash(){flightRound.phase='crashed';cancelAnimationFrame(flightFrame);flightFrame=0;flightScore=flightRound.crashAt;state.lastFlight=flightScore;state.bestFlight=Math.max(state.bestFlight,flightScore);save();flightDisplay();$('flightStage').classList.add('crashed');$('flightPhase').textContent='💥 CRASH';$('flightCountdown').textContent='Round ended at '+flightScore.toFixed(2)+'×';flightSetStatus(flightRound.wager?(flightRound.cashed?'You cashed out before the crash!':'💥 CRASHED — lost '+flightRound.wager.toLocaleString('en-US')+' coins.'):'Plane crashed at '+flightScore.toFixed(2)+'× • No coins played.',flightRound.cashed);flightUpdateButtons();flightRestartTimeout=setTimeout(()=>{flightRestartTimeout=null;if(screen==='flight'&&!document.hidden&&flightRound.phase==='crashed')flightStart()},1200)}
-function flightTick(){flightFrame=0;if(screen!=='flight'||document.hidden){flightPause();return;}if(flightRound.phase!=='flying')return;const elapsed=performance.now()-flightStartTime;const next=Math.min(50,Math.exp(elapsed/2450));const threshold=flightRound.auto; // an auto claim succeeds only if its threshold precedes the crash
+function flightCrash(){flightRound.phase='crashed';cancelAnimationFrame(flightFrame);flightFrame=0;flightScore=flightRound.crashAt;$('flightMeter').textContent=flightScore.toFixed(2)+'×';state.lastFlight=flightScore;state.bestFlight=Math.max(state.bestFlight,flightScore);save();flightDisplay();$('flightStage').classList.add('crashed');$('flightPhase').textContent='💥 CRASH';$('flightCountdown').textContent='Round ended at '+flightScore.toFixed(2)+'×';flightSetStatus(flightRound.wager?(flightRound.cashed?'You cashed out before the crash!':'💥 CRASHED — lost '+flightRound.wager.toLocaleString('en-US')+' coins.'):'Plane crashed at '+flightScore.toFixed(2)+'× • No coins played.',flightRound.cashed);flightUpdateButtons();flightRestartTimeout=setTimeout(()=>{flightRestartTimeout=null;if(screen==='flight'&&!document.hidden&&flightRound.phase==='crashed')flightStart()},1200)}
+function flightTick(){flightFrame=0;if(screen!=='flight'||document.hidden){flightPause();return;}if(flightRound.phase!=='flying')return;const elapsed=performance.now()-flightStartTime;const next=Play80ShowRules.flightMultiplier(elapsed);const threshold=flightRound.auto; // an auto claim succeeds only if its threshold precedes the crash
 if(flightRound.wager&&!flightRound.cashed&&flightRound.autoEnabled&&threshold<=next&&threshold<flightRound.crashAt){flightScore=threshold;flightCashOut('auto')}
 if(next>=flightRound.crashAt){flightCrash();return}
-flightScore=next;const p=Math.min(1,Math.log(Math.max(1,flightScore))/Math.log(50));flightDraw(p);flightFrame=requestAnimationFrame(flightTick)}
+flightScore=next;const p=Math.min(1,Math.log(Math.max(1,flightScore))/Math.log(30));flightDraw(p);flightFrame=requestAnimationFrame(flightTick)}
 $('flightStart').addEventListener('click',flightStart);
 $('flightPlace').addEventListener('click',flightPlaceCoins);
 $('flightRecord').addEventListener('click',()=>flightCashOut('manual'));
@@ -2479,6 +2480,7 @@ renderLudoDice();
 // Single-step in-app and Android hardware Back navigation, with match → setup.
 const play80NavStack=[];
 const play80GoBase=go;
+$('p8FooterGames').addEventListener('click',()=>{play80NavStack.length=0;});
 go=function(next){if(next!==screen){play80NavStack.push(screen);if(play80NavStack.length>30)play80NavStack.shift();}play80GoBase(next);document.body.classList.toggle('ludo-screen',next==='ludo');
  $('globalBack').classList.toggle('hidden',next==='home');};
 function play80Back(){
@@ -2786,6 +2788,7 @@ go=function(destination){play80v32Go(destination);document.body.classList.toggle
 $('demoWithdrawUnderstand').addEventListener('click',()=>{$('demoWithdrawNotice').classList.add('hidden');$('withdrawAmount').focus();});
 // play80 original Crazy Wheel Show v3.5: OFFLINE DEMO ONLY.
 // Fictional hosts and simulated reactions; no stream, no real players, no cash wagering.
+const cwRules=window.Play80ShowRules;
 const cwSpots=[
  {key:'1',name:'1',short:'1',label:'NUM 1',face:'1'},
  {key:'2',name:'2',short:'2',label:'NUM 2',face:'2'},
@@ -2793,18 +2796,19 @@ const cwSpots=[
  {key:'10',name:'10',short:'10',label:'NUM 10',face:'10'},
  {key:'coin',name:'COIN FLIP',short:'CF',label:'COIN FLIP',face:'🪙'},
  {key:'pachinko',name:'PACHINKO',short:'PK',label:'PACHINKO',face:'🔵'},
- {key:'hunt',name:'CASH HUNT',short:'CH',label:'CASH HUNT',face:'🎯'},
- {key:'mega',name:'MEGA WHEEL',short:'ME',label:'MEGA WHEEL',face:'✨'}
+ {key:'hunt',name:'TARGET HUNT',short:'TH',label:'TARGET HUNT',face:'🎯'},
+ {key:'gem',name:'GEM DRAW',short:'GD',label:'GEM DRAW',face:'💎'},
+ {key:'mega',name:'CREDIT TIME',short:'CT',label:'CREDIT TIME',face:'✨'}
 ];
-const cwCounts={'1':21,'2':13,'5':7,'10':4,coin:4,hunt:2,pachinko:2,mega:1};
-const cwColors={'1':'#346b94','2':'#b58743','5':'#b3578b','10':'#7b54b6',coin:'#2ca6af',hunt:'#398d65',pachinko:'#ae67d4',mega:'#e08a42'};
+const cwCounts=cwRules.counts;
+const cwColors={'1':'#346b94','2':'#b58743','5':'#b3578b','10':'#7b54b6',coin:'#2ca6af',hunt:'#398d65',gem:'#285a6f',pachinko:'#ae67d4',mega:'#e08a42'};
 const cwRoundChoices=[];
 Object.keys(cwCounts).forEach(k=>{for(let j=0;j<cwCounts[k];j++)cwRoundChoices.push(k)});
 // Deterministic layout shuffle, independent of user bets. Selection uses crypto-backed randomUnit().
 let cwSeed=71037;for(let i=cwRoundChoices.length-1;i>0;i--){cwSeed=(Math.imul(cwSeed,1664525)+1013904223)>>>0;const j=cwSeed%(i+1);[cwRoundChoices[i],cwRoundChoices[j]]=[cwRoundChoices[j],cwRoundChoices[i]]}
 let cwChip=10,cwBets={},cwRotation=0,cwBusy=false,cwPending=null,cwRoundNum=0,cwAutoFinish=null,cwMusicOn=true;
 let cwHostIndex=0,cwMusic;
-let cwAutoRunning=false,cwPhase='paused',cwDeadline=0,cwTickTimer=null,cwHistory=[];
+let cwAutoRunning=false,cwPhase='paused',cwDeadline=0,cwTickTimer=null,cwHistory=[],cwBoost=null;
 function cwSetPhase(phase){
  cwPhase=phase;$('cwScene').dataset.phase=phase;
  $('cwRoundClock').textContent=phase==='spin'?'…':phase==='result'?'✓':'—';
@@ -2817,6 +2821,7 @@ function cwTick(){
  if(cwPhase!=='select'&&cwPhase!=='result')return;
  const remaining=Math.max(0,Math.ceil((cwDeadline-Date.now())/1000));
  $('cwRoundClock').textContent=String(remaining);
+ if(cwPhase==='select'&&remaining<=5&&cwBoost)$('cwSlotMultiplier').textContent='×'+cwBoost.value;
  if(remaining===0){
   cwStopClock();
   if(cwPhase==='result'){cwStartSelection();return;}
@@ -2826,6 +2831,8 @@ function cwTick(){
 function cwStartSelection(){
  if(!cwAutoRunning||screen!=='crazyshow'||document.hidden||cwBusy)return;
  cwStopClock();cwSetPhase('select');cwDeadline=Date.now()+6000;
+ cwBoost={key:cwPick(cwRules.numbers),value:cwPick(cwRules.boostOptions)};
+ $('cwSlotTarget').textContent=cwTitle(cwBoost.key);$('cwSlotMultiplier').textContent='×?';$('cwWheelResult').hidden=true;
  cwSpeak('রাউন্ডের প্রস্তুতি চলছে।');cwSetRoundMessage('চয়েস দেওয়ার সময়।');
  cwRefresh();cwTick();cwTickTimer=setInterval(cwTick,200);
 }
@@ -2897,7 +2904,7 @@ function cwBuildSpots(){
  cwSpots.forEach(opt=>{
   const btn=document.createElement('button');btn.type='button';btn.className='cwBetChoice';btn.dataset.cwBet=opt.key;
   const title=document.createElement('span');title.textContent=opt.name;
-  const sub=document.createElement('small');sub.textContent=opt.key.length<3?opt.key+'×':'BONUS SHOW';
+  const sub=document.createElement('small');sub.textContent=opt.key.length<3?opt.key+'× · '+cwCounts[opt.key]+'%':Math.min(...cwRules.bonuses[opt.key])+'–'+Math.max(...cwRules.bonuses[opt.key])+'× · 1%';
   const amt=document.createElement('b');amt.textContent='';btn.append(title,sub,amt);
   btn.addEventListener('click',()=>{
    if(!cwCanSelect())return;
@@ -2925,8 +2932,8 @@ function cwFinish(multiplier,description){
  cwPending.finished=true;
  const w=cwPending,picked=w.outcome,chosen=Number(w.bets[picked]||0);
  const extra=w.boostKey===picked?w.boostValue:1;
- const m=Math.min(500,Math.max(0,Math.floor(multiplier)));
- const payout=chosen?chosen*(m*extra+1):0;
+ const m=Math.min(500,Math.max(1,Math.floor(multiplier)));
+ const payout=cwRules.payout(chosen,m,extra);
  if(!Number.isSafeInteger(payout)||payout>50000000){
    // Defensive rollback for impossible future multiplier arithmetic.
    state.points+=w.total;delete state.cwOpen;addGameEntry(w.total,'Crazy Wheel • invalid reward refunded');
@@ -2937,7 +2944,7 @@ function cwFinish(multiplier,description){
    state.points+=payout;state.earned+=payout;state.games+=1;delete state.cwOpen;
    state.entries.unshift({points:payout,title:'Crazy Wheel Show • '+description+(chosen?' • '+(m*extra)+'×':' • spectator'),date:new Date().toISOString()});
    state.entries=state.entries.slice(0,100);save();
-   cwSetRoundMessage(chosen?(payout?'🎉 '+description+'! +'+payout+' coins (includes stake)':'No prize this round.'):'Show finished: '+description+' — no matching spot selected.',payout>0);
+   cwSetRoundMessage(chosen?(payout?'🎉 '+description+'! +'+payout+' কয়েন':'No prize this round.'):'Show finished: '+description+' — no matching spot selected.',payout>0);
  }
  cwAutoFinish&&clearTimeout(cwAutoFinish);cwAutoFinish=null;cwStopBonusClock();$('cwBonusTimer').textContent='—';
  $('cwLast').textContent=cwTitle(picked);$('cwBonus').classList.add('hidden');
@@ -2949,7 +2956,7 @@ let cwBonusClock=null,cwBonusDeadline=0;
 function cwStopBonusClock(){if(cwBonusClock!==null)clearInterval(cwBonusClock);cwBonusClock=null;}
 function cwClaimBonusAction(){if(!cwPending||cwPending.finished||cwPending.bonusAction)return false;cwPending.bonusAction=true;if(cwAutoFinish!==null)clearTimeout(cwAutoFinish);cwAutoFinish=null;cwStopBonusClock();$('cwBonusTimer').textContent='ফলাফল…';return true;}
 function cwFinishBonus(mult,what){if(!cwPending||cwPending.finished)return;cwFinish(mult,what)}
-function cwAutoBonus(){if(!cwClaimBonusAction())return;const out=cwPending.outcome;cwFinishBonus(out==='mega'?cwPick([5,10,15,20]):cwPick([2,3,5,8,10]),cwTitle(out)+' auto-finished')}
+function cwAutoBonus(){if(!cwClaimBonusAction())return;const out=cwPending.outcome;cwFinishBonus(cwPick(cwRules.bonuses[out]),cwTitle(out)+' auto-finished')}
 function cwBonusReady(){cwAutoFinish&&clearTimeout(cwAutoFinish);cwStopBonusClock();cwBonusDeadline=Date.now()+18000;const round=cwPending;const update=()=>{if(!round||cwPending!==round||round.finished||round.bonusAction){cwStopBonusClock();return;}$('cwBonusTimer').textContent=Math.max(0,Math.ceil((cwBonusDeadline-Date.now())/1000))+'s';};update();cwBonusClock=setInterval(update,200);cwAutoFinish=cwGuardedDelay(cwAutoBonus,18000)}
 function cwShowCoin(){
  $('cwBonusTitle').textContent='🪙 COIN FLIP BONUS';const stage=$('cwBonusGame');stage.replaceChildren();
@@ -2957,28 +2964,28 @@ function cwShowCoin(){
  const desc=document.createElement('p');desc.textContent='A fictional host flips a golden virtual coin. The two faces have randomly assigned multipliers.';
  const goBtn=document.createElement('button');goBtn.textContent='🪙 FLIP THE COIN';goBtn.onclick=()=>{
   if(!cwClaimBonusAction())return;goBtn.disabled=true;
-  const a=cwPick([2,3,5,8,10]),b=cwPick([2,4,6,10,15]);const side=cwRand(2),value=side?b:a;
+  const a=cwPick(cwRules.bonuses.coin),b=cwPick(cwRules.bonuses.coin);const side=cwRand(2),value=side?b:a;
   coin.classList.add('flipping');cwSpeak('Let’s flip the coin! Gold '+a+' times, purple '+b+' times!');
   cwGuardedDelay(()=>{coin.classList.remove('flipping');coin.textContent=value+'×';desc.textContent='Gold '+a+'× • Purple '+b+'× • Winning side: '+(side?'Purple':'Gold');cwFinishBonus(value,'Coin Flip '+value+'×')},1550);
  };stage.append(desc,coin,goBtn);cwBonusReady();
 }
 function cwShowHunt(){
- $('cwBonusTitle').textContent='🎯 CASH HUNT BONUS';const stage=$('cwBonusGame');stage.replaceChildren();
+ $('cwBonusTitle').textContent='🎯 TARGET HUNT BONUS';const stage=$('cwBonusGame');stage.replaceChildren();
  const info=document.createElement('p');info.textContent='Choose one mystery badge from 20. Each badge hides a preassigned multiplier.';
  const grid=document.createElement('div');grid.className='cwBonusGrid';
- const arr=Array.from({length:20},()=>cwPick([2,3,4,5,8,10,15,20]));
+ const arr=Array.from({length:20},()=>cwPick(cwRules.bonuses.hunt));
  arr.forEach((value,i)=>{const btn=document.createElement('button');btn.type='button';btn.textContent=['⭐','💎','🍀','🎈','🌟'][i%5];btn.setAttribute('aria-label','Mystery badge '+(i+1));btn.onclick=()=>{
   if(!cwClaimBonusAction())return;
   Array.from(grid.children).forEach((b,j)=>{b.disabled=true;b.textContent=arr[j]+'×'});
   btn.style.background='#ffdd86';btn.style.color='#351854';info.textContent='Badge '+(i+1)+' revealed '+value+'×.';
-  cwSpeak('Your target reveals '+value+' times!');cwGuardedDelay(()=>cwFinishBonus(value,'Cash Hunt '+value+'×'),750);
+  cwSpeak('Your target reveals '+value+' times!');cwGuardedDelay(()=>cwFinishBonus(value,'Target Hunt '+value+'×'),750);
  };grid.append(btn)});stage.append(info,grid);cwBonusReady();
 }
 function cwShowPachinko(){
  $('cwBonusTitle').textContent='🔵 PACHINKO BONUS';const stage=$('cwBonusGame');stage.replaceChildren();
  const info=document.createElement('p');info.textContent='Drop the glowing puck. It bounces through pegs into a virtual multiplier.';
  const board=document.createElement('div');board.className='cwPachinkoBoard';const peg=document.createElement('div');peg.className='cwPegBoard';for(let i=0;i<65;i++){const dot=document.createElement('i');peg.append(dot)}
- const values=[2,3,5,8,10,5,15,3];const stops=document.createElement('div');stops.className='cwPachinkoStops';values.forEach(v=>{const x=document.createElement('span');x.textContent=v+'×';stops.append(x)});
+ const values=cwRules.bonuses.pachinko;const stops=document.createElement('div');stops.className='cwPachinkoStops';values.forEach(v=>{const x=document.createElement('span');x.textContent=v+'×';stops.append(x)});
  const ball=document.createElement('div');ball.className='cwPachinkoBall';board.append(peg,stops,ball);
  const button=document.createElement('button');button.textContent='🔵 DROP THE PUCK';button.onclick=()=>{
   if(!cwClaimBonusAction())return;button.disabled=true;
@@ -2987,9 +2994,9 @@ function cwShowPachinko(){
  };stage.append(info,board,button);cwBonusReady();
 }
 function cwShowMega(){
- $('cwBonusTitle').textContent='✨ MEGA WHEEL BONUS';const stage=$('cwBonusGame');stage.replaceChildren();
+ $('cwBonusTitle').textContent='✨ CREDIT TIME';const stage=$('cwBonusGame');stage.replaceChildren();
  const info=document.createElement('p');info.textContent='Choose one of three virtual color pointers, then let the bonus wheel roll!';
- const wheel=document.createElement('div');wheel.className='cwMegaWheel';const wtxt=document.createElement('span');wtxt.textContent='MEGA';wheel.append(wtxt);
+ const wheel=document.createElement('div');wheel.className='cwMegaWheel';const wtxt=document.createElement('span');wtxt.textContent='CREDIT';wheel.append(wtxt);
  const colors=document.createElement('div');colors.className='cwColorFlappers';
  ['green','blue','gold'].forEach(color=>{
   const b=document.createElement('button');b.type='button';b.dataset.cwFlapper=color;b.textContent=color.toUpperCase();
@@ -2997,14 +3004,29 @@ function cwShowMega(){
    if(!cwClaimBonusAction())return;
    Array.from(colors.children).forEach(x=>x.disabled=true);wheel.classList.add('spinning');
    cwSpeak('You selected '+color+'! Watch the mega wheel spin!');
-   const value=cwPick([3,5,8,10,12,15,20,30]);
-   cwGuardedDelay(()=>{wheel.classList.remove('spinning');wtxt.textContent=value+'×';info.textContent='The '+color+' pointer landed on '+value+'×!';cwFinishBonus(value,'Mega Wheel '+value+'×')},2200);
+   const value=cwPick(cwRules.bonuses.mega);
+   cwGuardedDelay(()=>{wheel.classList.remove('spinning');wtxt.textContent=value+'×';info.textContent='The '+color+' pointer landed on '+value+'×!';cwFinishBonus(value,'Credit Time '+value+'×')},2200);
   };colors.append(b)
  });stage.append(info,wheel,colors);cwBonusReady();
 }
+function cwShowGem(){
+ $('cwBonusTitle').textContent='💎 GEM DRAW';const stage=$('cwBonusGame');stage.replaceChildren();
+ const gems=document.createElement('div');gems.className='cwBonusGrid';
+ cwRules.bonuses.gem.forEach((_,i)=>{
+  const gem=document.createElement('button');gem.type='button';gem.textContent='💎';gem.setAttribute('aria-label','Gem '+(i+1));
+  gem.onclick=()=>{
+   if(!cwClaimBonusAction())return;
+   for(const button of gems.children)button.disabled=true;
+   const value=cwPick(cwRules.bonuses.gem);gem.textContent=value+'×';
+   cwGuardedDelay(()=>cwFinishBonus(value,'Gem Draw '+value+'×'),750);
+  };
+  gems.append(gem);
+ });
+ stage.append(gems);cwBonusReady();
+}
 function cwShowBonus(outcome){
  cwSetPhase('bonus');$('cwBonus').classList.remove('hidden');
- if(outcome==='coin')cwShowCoin();else if(outcome==='hunt')cwShowHunt();else if(outcome==='pachinko')cwShowPachinko();else cwShowMega();
+ if(outcome==='coin')cwShowCoin();else if(outcome==='hunt')cwShowHunt();else if(outcome==='pachinko')cwShowPachinko();else if(outcome==='gem')cwShowGem();else cwShowMega();
  cwSetRoundMessage('🎉 Bonus round unlocked: '+cwTitle(outcome)+'! Pick an action below.');
  cwSpeak('Welcome to the '+cwTitle(outcome)+' bonus round!');
  // Visual remains in view; preserve controls for replay only after settling.
@@ -3014,6 +3036,7 @@ function cwAfterSpin(){
  if(!cwPending||cwPending.finished)return;
  cwSpinSound.pause();$('cwTopSlot').classList.remove('highlight');
  const out=cwPending.outcome;
+ const result=$('cwWheelResult');result.textContent=cwRules.numbers.includes(out)?out+'×':cwTitle(out);result.hidden=false;
  if(out==='1'||out==='2'||out==='5'||out==='10')cwFinish(Number(out),cwTitle(out)+' number');
  else cwShowBonus(out);
 }
@@ -3021,7 +3044,7 @@ function cwSpinRound(){
  if(!cwCanSelect())return;const total=cwSum();
  if(total>available()){cwBets={};cwStartSelection();return}
  const pickedIndex=cwRand(cwRoundChoices.length),outcome=cwRoundChoices[pickedIndex];
- const boostKey=cwPick(cwSpots).key,boostValue=cwPick([1,1,1,2,3,5]);
+ const {key:boostKey,value:boostValue}=cwBoost;
  cwBusy=true;cwSetPhase('spin');cwRoundNum++;$('cwRoundCounter').textContent='ROUND '+cwRoundNum;
  cwPending={bets:{...cwBets},total,outcome,boostKey,boostValue,finished:false};
  // All wager state, pending state, and debit persist in one atomic localStorage value.
@@ -3035,8 +3058,9 @@ function cwSpinRound(){
  const target=(360-((pickedIndex+.5)*sector)%360)%360;
  const now=((cwRotation%360)+360)%360;const extra=(target-now+360)%360;
  cwRotation+=5*360+extra;
- const w=$('cwWheelCanvas');w.style.transition='transform 3.8s cubic-bezier(.13,.78,.10,1)';w.style.transform='rotate('+cwRotation+'deg)';
- cwGuardedDelay(cwAfterSpin,3910);
+ const w=$('cwWheelCanvas');const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ w.style.transition=reduced?'none':'transform 3.8s cubic-bezier(.13,.78,.10,1)';w.style.transform='rotate('+cwRotation+'deg)';
+ cwGuardedDelay(cwAfterSpin,reduced?0:3910);
 }
 $('cwSpin').addEventListener('click',()=>{if(cwAutoRunning){cwPauseShow();return;}cwAutoRunning=true;if(cwBusy){cwRefresh();return;}cwStartSelection();});
 function cwOnOpen(){

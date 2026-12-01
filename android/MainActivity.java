@@ -1,6 +1,7 @@
 package com.play80.arcade.master.tournamentv41qa;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.ActivityNotFoundException;
 import android.net.Uri;
@@ -10,6 +11,9 @@ import android.os.Bundle;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 public final class MainActivity extends Activity {
     private static final String APP_PAGE = "file:///android_asset/index.html";
@@ -23,7 +27,8 @@ public final class MainActivity extends Activity {
         webView = new WebView(this);
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
-        webView.getSettings().setAllowContentAccess(false);
+        // The document picker returns temporary read grants for content URIs.
+        webView.getSettings().setAllowContentAccess(true);
         webView.getSettings().setAllowFileAccess(false);
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -51,7 +56,12 @@ public final class MainActivity extends Activity {
                 if (posterSelection != null) posterSelection.onReceiveValue(null);
                 posterSelection = selection;
                 Intent choose = new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                        .addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+                        .addCategory(Intent.CATEGORY_OPENABLE).setType("image/*")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE,
+                                params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)
+                        .putExtra(Intent.EXTRA_MIME_TYPES,
+                                new String[]{"image/png", "image/jpeg", "image/webp"});
                 try {
                     startActivityForResult(choose, PICK_POSTER);
                 } catch (ActivityNotFoundException error) {
@@ -71,9 +81,21 @@ public final class MainActivity extends Activity {
         if (request != PICK_POSTER || posterSelection == null) return;
         ValueCallback<Uri[]> selection = posterSelection;
         posterSelection = null;
-        Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
-        selection.onReceiveValue(uri != null && "content".equals(uri.getScheme())
-                ? new Uri[]{uri} : null);
+        if (result != RESULT_OK || data == null) {
+            selection.onReceiveValue(null);
+            return;
+        }
+        Set<Uri> images = new LinkedHashSet<>();
+        ClipData clip = data.getClipData();
+        if (clip != null) {
+            for (int i = 0; i < clip.getItemCount(); i++) {
+                Uri uri = clip.getItemAt(i).getUri();
+                if (uri != null && "content".equals(uri.getScheme())) images.add(uri);
+            }
+        }
+        Uri single = data.getData();
+        if (single != null && "content".equals(single.getScheme())) images.add(single);
+        selection.onReceiveValue(images.isEmpty() ? null : images.toArray(new Uri[0]));
     }
 
     @Override

@@ -11,6 +11,8 @@ source_checks() {
   node tests/test_campaign_selection.js
   node tests/test_runner_rules.js
   node tests/test_candy_match.js
+  node tests/test_show_rules.js
+  node tests/test_skill_score.mjs
   python -m compileall -q build_qa.py release_check.py
   node --experimental-strip-types tests/test_dsr_creation.mjs
   for file in tests/test_2048.js tests/test_chess.js tests/test_v44_ui.js tests/test_rules_gate.js tests/test_v46_ui.js tests/test_block_rules.js; do node "$file"; done
@@ -47,6 +49,8 @@ database_checks() (
   docker exec -i "$db" psql -h 127.0.0.1 -U postgres -d play80_campaign_test -v ON_ERROR_STOP=1 -f /work/tests/play80_campaign_policies.sql
   docker exec "$db" createdb -h 127.0.0.1 -U postgres play80_arcade_round_test
   docker exec -i "$db" psql -h 127.0.0.1 -U postgres -d play80_arcade_round_test -v ON_ERROR_STOP=1 -f /work/tests/play80_arcade_rounds.sql
+  docker exec "$db" createdb -h 127.0.0.1 -U postgres play80_skill_score_test
+  docker exec -i "$db" psql -h 127.0.0.1 -U postgres -d play80_skill_score_test -v ON_ERROR_STOP=1 -f /work/tests/play80_skill_scores.sql
   docker exec "$db" createdb -h 127.0.0.1 -U postgres play80_wallet_audit_test
   docker exec -i "$db" psql -h 127.0.0.1 -U postgres -d play80_wallet_audit_test -v ON_ERROR_STOP=1 -f /work/tests/play80_wallet_audit.sql
 )

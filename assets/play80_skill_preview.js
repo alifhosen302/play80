@@ -1,17 +1,46 @@
-/* Original free skill previews. No account, wallet, wagering, payout or leaderboard mutation. */
+/* Free skill games with optional server-verified personal scores. */
 (function(){
 'use strict';
 const meta={"temple":{"name":"Temple Trail","color":"#217e62","desc":"পথের বাধা এড়িয়ে দৌড়ান।"},"candy":{"name":"Candy Match","color":"#9d4fb5","desc":"তিনটি একই রঙের মিষ্টি মেলান।"},"subway":{"name":"Metro Dash","color":"#2866b4","desc":"লেন বদলে ট্রেন ও বাধা এড়ান।"},"coinrun":{"name":"Coin Quest","color":"#a26424","desc":"বাধা টপকে সংগ্রহযোগ্য গেম টোকেন নিন।"}};
 const has=k=>Object.prototype.hasOwnProperty.call(meta,k);
 const screen=document.createElement('section');screen.id='screen-skill-preview';screen.className='screen hidden';
-screen.innerHTML='<div class="play80Surface p8SkillSurface"><button type="button" id="p8SkillBack" class="play80SecondaryBtn">‹ টুর্নামেন্ট</button><h2 id="p8SkillTitle"></h2><p id="p8SkillRules"></p><div class="p8SkillStats"><b id="p8SkillScore">Score: 0</b><span>ফ্রি প্রিভিউ</span></div><canvas id="p8SkillCanvas" width="360" height="480" aria-label="Original running game"></canvas><p id="p8CandyGoal" hidden></p><div id="p8SkillCandy" class="p8SkillCandy" hidden></div><div id="p8SkillControls" class="p8SkillControls"><button data-skill="left">◀</button><button data-skill="jump">JUMP</button><button data-skill="slide">SLIDE</button><button data-skill="right">▶</button></div><div id="p8RunnerActions"><button type="button" id="p8RunnerPause" class="play80SecondaryBtn" disabled>বিরতি</button><button type="button" id="p8RunnerSound" class="play80SecondaryBtn" aria-pressed="false">শব্দ চালু</button></div><p id="p8SkillStatus" role="status">প্রস্তুত</p><button type="button" id="p8SkillStart" class="play80PrimaryBtn">START</button><p>স্থানীয় অনুশীলন স্কোর। মূল Wallet, টার্নওভার বা টুর্নামেন্টে যোগ হয় না।</p></div>';
+screen.innerHTML='<div class="play80Surface p8SkillSurface"><button type="button" id="p8SkillBack" class="play80SecondaryBtn">‹ টুর্নামেন্ট</button><h2 id="p8SkillTitle"></h2><p id="p8SkillRules"></p><div class="p8SkillStats"><b id="p8SkillScore">Score: 0</b><span id="p8SkillMode">ফ্রি প্রিভিউ</span></div><canvas id="p8SkillCanvas" width="360" height="480" aria-label="Original running game"></canvas><p id="p8CandyGoal" hidden></p><div id="p8SkillCandy" class="p8SkillCandy" hidden></div><div id="p8SkillControls" class="p8SkillControls"><button data-skill="left">◀</button><button data-skill="jump">JUMP</button><button data-skill="slide">SLIDE</button><button data-skill="right">▶</button></div><div id="p8RunnerActions"><button type="button" id="p8RunnerPause" class="play80SecondaryBtn" disabled>বিরতি</button><button type="button" id="p8RunnerSound" class="play80SecondaryBtn" aria-pressed="false">শব্দ চালু</button></div><p id="p8SkillStatus" role="status">প্রস্তুত</p><button type="button" id="p8SkillStart" class="play80PrimaryBtn">START</button><button type="button" id="p8SkillOnline" class="play80SecondaryBtn">সার্ভার স্কোরে খেলুন</button><p id="p8SkillSaved" role="status"></p><p>ফ্রি খেলা। স্কোর Wallet, টার্নওভার বা টুর্নামেন্টে যোগ হয় না।</p></div>';
 document.querySelector('main').append(screen);
 const style=document.createElement('style');style.textContent='.p8SkillSurface{max-width:420px;margin:auto;padding:12px}.p8SkillSurface h2{margin:8px 0;color:#ffe5a3}.p8SkillSurface p{font-size:12px;color:#d4cce1}.p8SkillStats{display:flex;justify-content:space-between;margin:8px 0;font-size:13px}#p8SkillCanvas{display:block;width:100%;max-height:54vh;object-fit:contain;border:1px solid #c5a26a;border-radius:14px;touch-action:none}.p8SkillControls{display:flex;gap:8px;margin:8px 0}.p8SkillControls button{flex:1;min-height:42px;border-radius:9px;background:#35284c;color:white;border:1px solid #ad8cc7}.p8SkillCandy{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:8px;background:#211b35;border-radius:10px}.p8SkillCandy[hidden],#p8SkillCanvas[hidden],.p8SkillControls[hidden]{display:none}.p8SkillCandy button{aspect-ratio:1;min-width:0;padding:0;border:1px solid #fff5;border-radius:9px;color:white;font-size:20px;box-shadow:inset 0 3px 3px #fff4,0 2px 2px #0006}.p8SkillCandy button.selected{outline:3px solid #fff;outline-offset:-2px}.p8SkillCandy button.frosted{border:2px solid #b3e8ff;box-shadow:inset 0 0 0 2px #abdaff80}.p8SkillCandy button.clearing{opacity:.4;transform:scale(.72);transition:transform .11s,opacity .11s}.p8SkillCandy button:focus-visible{outline:3px solid #fff;outline-offset:-2px}@media(prefers-reduced-motion:reduce){.p8SkillCandy button.clearing{transition:none}}';document.head.append(style);
 const $=id=>document.getElementById(id),canvas=$('p8SkillCanvas'),ctx=canvas.getContext('2d'),board=$('p8SkillCandy');
 let game='temple',running=false,frame=0,last=0,score=0,runState=null,accumulator=0,paused=false,touch=null;
 let candyState=null,candyLevel=0,selection=-1,candyTimer=0;
 const runner=window.Play80Runner,candyRules=window.PLAY80Candy;
-let audio;
+let audio,serverRound=null,ticks=0,moves=[],opening=null,saving=null;
+const cloud=()=>window.Play80Cloud;
+const player=()=>{const account=cloud()?.user?.();return (account?.app_metadata?.role??'player')==='player'?account?.id:null;};
+const pendingKey=(id,mode)=>'p8.skill.pending:'+id+':'+mode;
+function saved(text){$('p8SkillSaved').textContent=text;}
+function loadPending(){
+ try{return JSON.parse(localStorage.getItem(pendingKey(player(),game)));}catch(_){return null;}
+}
+async function sendResult(payload,owner=player()){
+ if(!owner||!payload||saving||owner!==player())return false;
+ const key=pendingKey(owner,payload.game);
+ saving=payload;
+ try{localStorage.setItem(key,JSON.stringify(payload));}catch(_){}
+ try{
+  const result=await cloud().skillScore(payload);
+  if(result?.id!==payload.id||!Number.isSafeInteger(result.score)||!Number.isSafeInteger(result.best))throw Error('Invalid score receipt');
+  try{localStorage.removeItem(key);}catch(_){}
+  if(visible()&&game===payload.game&&owner===player())saved('সার্ভারে সেভ: '+result.score+' · সেরা: '+result.best);
+  return true;
+ }catch(_){
+  if(visible()&&game===payload.game&&owner===player())saved('স্কোর পাঠানো যায়নি। সংযোগ ফিরলে সার্ভার বাটন চাপুন।');
+  return false;
+ }finally{saving=null;}
+}
+function finishScore(){
+ if(!serverRound)return;
+ const round=serverRound;serverRound=null;
+ if(round.owner!==player())return;
+ void sendResult({action:'finish',id:round.id,game,level:candyLevel,ticks,moves},round.owner);
+}
 function tone(frequency, duration=.12) {
  if ($('p8RunnerSound').getAttribute('aria-pressed')!=='true'||!audio||audio.state!=='running')return;
  const note=audio.createOscillator(),volume=audio.createGain(),end=audio.currentTime+duration;
@@ -34,6 +63,11 @@ function status(s){$('p8SkillStatus').textContent=s;}
 function points(){ $('p8SkillScore').textContent='Score: '+Math.floor(score); }
 function action(name){
  if(!running||!visible()||!runState||paused)return;
+ if(serverRound){
+  if(moves.length>=512)return;
+  if(moves.length>=8&&moves[moves.length-8][0]===ticks)return;
+  moves.push([ticks,name]);
+ }
  runner.input(runState,name);
  if(name==='jump'||name==='slide')tone(name==='jump'?400:180);
 }
@@ -96,13 +130,13 @@ function tick(now){
  last=now;
  while(accumulator>=runner.STEP){
   accumulator-=runner.STEP;
-  const event=runner.step(runState);
+  const event=runner.step(runState);ticks++;
   if(event==='coin')tone(630);else if(event==='power')tone(840);else if(event==='stumble'||event==='shield')tone(185);
   if(event==='stumble')status('হোঁচট · গতি সাময়িক কমেছে।');
-  if(event==='crash'){
+  if(event==='crash'||(serverRound&&ticks===36000)){
    tone(110,.25);
    status('রাউন্ড শেষ · '+Math.floor(runState.distance)+' মিটার · '+runState.coins+' টোকেন।');
-   stop();break;
+   finishScore();stop();break;
   }
  }
  score=runner.score(runState);points();draw();
@@ -141,9 +175,8 @@ function candyEndTurn(reshuffled=false){
  status(result==='won'?(hasNext?'লেভেল সম্পন্ন।':'সব লেভেল সম্পন্ন!'):'চাল শেষ। আবার খেলুন।');
  $('p8SkillStart').textContent=hasNext?'পরের লেভেল':'আবার খেলুন';
 }
-function candyStart(){
- if(candyState?.status==='won')candyLevel=(candyLevel+1)%candyRules.LEVELS.length;
- candyState=candyRules.start(candyLevel,seed());selection=-1;running=true;
+function candyStart(roundSeed){
+ candyState=candyRules.start(candyLevel,roundSeed);selection=-1;running=true;
  board.replaceChildren(...candyState.board.map((_,i)=>{
   const button=document.createElement('button');
   button.type='button';button.dataset.tile=i;return button;
@@ -169,14 +202,45 @@ board.addEventListener('click',event=>{
  const result=candyRules.swap(candyState,j,i);
  if(!result.ok){candyEndTurn();status('মিল হয়নি · বাকি চাল: '+candyState.moves);return;}
  candyState=result.state;
+ if(serverRound){moves.push([j,i]);if(candyState.status!=='playing')finishScore();}
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)candyEndTurn(result.reshuffled);
  else showCascade(result);
 });
-function start(){stop();score=0;points();if(game==='candy'){candyStart();return;}runState=runner.start(game,seed());if($('p8RunnerSound').getAttribute('aria-pressed')==='true')audio?.resume().catch(()=>{});running=true;$('p8RunnerPause').disabled=false;status('বাধা এড়িয়ে চলুন।');frame=requestAnimationFrame(tick);}
-$('p8SkillStart').onclick=start;$('p8SkillBack').onclick=()=>{stop();navigate('tournament');};$('p8SkillControls').onclick=e=>{const b=e.target.closest('[data-skill]');if(b)action(b.dataset.skill);};
+async function start(online=false){
+ if(saving||opening)return;
+ const owner=player(),currentGame=game;
+ if(online&&!owner){saved('সার্ভার স্কোরের জন্য লগইন করুন।');return;}
+ const pending=online&&loadPending();
+ if(pending){void sendResult(pending,owner);return;}
+ const level=currentGame==='candy'&&candyState?.status==='won'?(candyLevel+1)%candyRules.LEVELS.length:
+  currentGame==='candy'?candyLevel:0;
+ stop();serverRound=null;
+ let roundSeed=seed();
+ if(online){
+  const request={};opening=request;
+  saved('সার্ভারে রাউন্ড খোলা হচ্ছে…');
+  try{
+   const round=await cloud().skillScore({action:'start',game:currentGame,level});
+   if(opening!==request||!visible()||game!==currentGame||player()!==owner)return;
+   if(round.game!==currentGame||round.level!==level||typeof round.id!=='string'||!Number.isSafeInteger(round.seed))throw Error('Invalid round receipt');
+   serverRound={id:round.id,owner};roundSeed=round.seed;
+  }catch(_){if(opening===request&&visible())saved('সার্ভার রাউন্ড খোলা যায়নি। আবার চেষ্টা করুন।');return;}
+  finally{if(opening===request)opening=null;}
+ }
+ candyLevel=level;moves=[];ticks=0;score=0;points();saved('');
+ $('p8SkillMode').textContent=online?'সার্ভার স্কোর':'ফ্রি প্রিভিউ';
+ if(currentGame==='candy'){candyStart(roundSeed);return;}
+ runState=runner.start(currentGame,roundSeed);
+ if($('p8RunnerSound').getAttribute('aria-pressed')==='true')audio?.resume().catch(()=>{});
+ running=true;$('p8RunnerPause').disabled=false;status('বাধা এড়িয়ে চলুন।');frame=requestAnimationFrame(tick);
+}
+$('p8SkillStart').onclick=()=>start(false);
+$('p8SkillOnline').onclick=()=>start(true);
+window.addEventListener('online',()=>{if(visible()&&player())void sendResult(loadPending());});
+$('p8SkillBack').onclick=()=>{stop();navigate('tournament');};$('p8SkillControls').onclick=e=>{const b=e.target.closest('[data-skill]');if(b)action(b.dataset.skill);};
 canvas.addEventListener('pointerdown',e=>{if(!running||!visible()||touch||e.isPrimary===false)return;touch={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture?.(e.pointerId);});canvas.addEventListener('pointerup',e=>{if(!touch||touch.id!==e.pointerId)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>18)action(dx>0?'right':'left');else action(dy>18?'slide':'jump');});const clearPointer=e=>{if(touch?.id===e.pointerId)touch=null;};canvas.addEventListener('pointercancel',clearPointer);canvas.addEventListener('lostpointercapture',clearPointer);
-document.addEventListener('play80:screen-changed',e=>{if(e.detail!=='skill-preview'){stop();if(audio?.state==='running')audio.suspend().catch(()=>{});}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&game!=='candy')pauseRun();});
-function open(k){if(!has(k))return;stop();game=k;score=0;points();$('p8SkillTitle').textContent=meta[k].name;$('p8SkillRules').textContent=meta[k].desc;const candy=k==='candy';candyState=null;candyLevel=0;$('p8CandyGoal').hidden=!candy;$('p8CandyGoal').textContent='';$('p8SkillStart').textContent='START';canvas.hidden=candy;board.hidden=!candy;$('p8SkillControls').hidden=candy;board.replaceChildren();runState=null;$('p8RunnerActions').hidden=candy;if(!candy)draw();status('START চাপুন।');navigate('skill-preview');}
+document.addEventListener('play80:screen-changed',e=>{if(e.detail!=='skill-preview'){opening=null;serverRound=null;stop();if(audio?.state==='running')audio.suspend().catch(()=>{});}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&game!=='candy')pauseRun();});
+function open(k){if(!has(k))return;stop();game=k;score=0;points();saved('');$('p8SkillMode').textContent='ফ্রি প্রিভিউ';$('p8SkillOnline').hidden=!player();$('p8SkillTitle').textContent=meta[k].name;$('p8SkillRules').textContent=meta[k].desc;const candy=k==='candy';candyState=null;candyLevel=0;$('p8CandyGoal').hidden=!candy;$('p8CandyGoal').textContent='';$('p8SkillStart').textContent='START';canvas.hidden=candy;board.hidden=!candy;$('p8SkillControls').hidden=candy;board.replaceChildren();runState=null;$('p8RunnerActions').hidden=candy;if(!candy)draw();status('START চাপুন।');navigate('skill-preview');}
 window.Play80SkillPreview=Object.freeze({has,open});
 const info=$('p8ArenaGameInfo');document.querySelectorAll('[data-arena-info]').forEach(b=>b.addEventListener('click',()=>{const l=b.dataset.arenaInfo==='ludo';$('p8ArenaInfoTitle').textContent=l?'Color Ludo':'Chess';$('p8ArenaInfoText').textContent=l?'চার গুটি ঘরে পৌঁছানো লক্ষ্য। বৈধ পাশা ও গুটির চাল অনুসরণ করুন। বর্তমান কম্পিউটার মোডের বিশেষ নিয়ম মূল গেমে দেখানো হয়।':'সাদা প্রথম চাল দেয়। বৈধ চাল, চেক, চেকমেট ও ড্র প্রযোজ্য।';info.hidden=false;}));$('p8ArenaInfoClose').onclick=()=>{info.hidden=true};
 })();

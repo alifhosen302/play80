@@ -155,3 +155,15 @@ dialog#play80ActionPin::backdrop {
 
 .play80-poster-list { display: grid; gap: .5rem; margin-block: .75rem; }
 .play80-poster-list button { min-height: 44px; text-align: start; }
+
+.play80-campaign-dialog [data-upload-preview] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: .4rem;
+}
+.play80-campaign-dialog [data-upload-preview] img {
+  width: 100%;
+  height: 92px;
+  border-radius: 8px;
+  background: #100518;
+}
