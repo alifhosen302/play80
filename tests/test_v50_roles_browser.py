@@ -392,11 +392,11 @@ try:
   page.locator('#p8SupportText').fill('হ্যালো')
   page.locator('#p8SendMessage').click()
   page.get_by_role('button',name='ডিপোজিট সমস্যা',exact=True).click()
-  page.get_by_text('ডেমো ডিপোজিট কখন করেছেন?',exact=True).wait_for()
+  page.locator('#p8MyMessages').get_by_text('ডেমো ডিপোজিট কখন করেছেন?',exact=True).wait_for()
   assert page.get_by_role('button',name='ডিপোজিট সমস্যা',exact=True).count()==0
   page.locator('#p8SupportText').fill('Demo reference 101')
   page.locator('#p8SendMessage').click()
-  page.get_by_text('আপনার তথ্য সংরক্ষণ হয়েছে।',exact=True).wait_for()
+  page.locator('#p8MyMessages').get_by_text('আপনার তথ্য সংরক্ষণ হয়েছে।',exact=True).wait_for()
   assert [r['p_body'] for r in sent]==['হ্যালো','ডিপোজিট সমস্যা','Demo reference 101']
   page.evaluate('window.play80NativeBack()')
   assert page.locator('#p8SupportThread').is_hidden()
