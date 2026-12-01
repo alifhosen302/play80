@@ -240,9 +240,8 @@
     const remote=await raw('/auth/v1/user','GET',null,data.access_token);
     if(!remote?.id||remote.id!==data.user?.id||!remote.email_confirmed_at)throw Error('প্রথমে ইমেইল Verify করতে হবে।');
     saveSession({...data,user:remote});$('cloudLoginPassword').value='';
-    if(!isStaff()||isOwner())$('p8FooterGames').click();
+    $('p8FooterGames').click();
     await loadAccount();
-    if(isStaff()&&!isOwner())$('cloudOwnerEntry')?.click();
     status('স্বাগতম! '+(isOwner()?'Owner':isStaff()?'Staff / Admin':isDsr()?'DSR':'Player')+' অ্যাকাউন্টে লগইন সফল।');
   }));
   const recovery=document.createElement('details');
@@ -1738,9 +1737,8 @@
       const u=await raw('/auth/v1/user','GET',null,await token());
       if(!id||!u?.id||u.id!==id||!u.email_confirmed_at)throw Object.assign(Error('Email verification or login expired'),{status:401});
       session.user=u;verifiedAuth=true;persist();renderAuth();
-      if(!isStaff()||isOwner())$('p8FooterGames').click();
+      $('p8FooterGames').click();
       await loadAccount();await loadMyMessages().catch(()=>{});
-      if(isStaff()&&!isOwner())$('cloudOwnerEntry')?.click();
     }catch(e){
       if(session && e.status!==401 && e.status!==403){
         verifiedAuth=false;renderAuth();status('সংযোগ যাচাই করা যায়নি। ইন্টারনেট ফিরলে আবার চেষ্টা করো।',true);return;
