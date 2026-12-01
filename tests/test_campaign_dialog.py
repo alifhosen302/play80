@@ -96,16 +96,30 @@ with sync_playwright() as playwright:
             return canvas.toDataURL().split(',')[1];
         }""", color)
         return base64.b64decode(data)
+    # Android's external document picker hides and resumes the WebView.
+    page.evaluate("""() => {
+        Object.defineProperty(document, 'hidden', {configurable:true,value:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+        Object.defineProperty(document, 'hidden', {configurable:true,value:false});
+        document.dispatchEvent(new Event('visibilitychange'));
+        delete document.hidden;
+    }""")
+    extra = [
+        {'name': f'Poster {i}.png', 'mimeType': 'image/png', 'buffer': photo(color)}
+        for i, color in enumerate(['blue','orange','purple','black','white','cyan','yellow','magenta'], 1)
+    ]
     dialog.locator('input[type=file]').set_input_files([
         {'name': 'Royal Welcome.png', 'mimeType': 'image/png', 'buffer': photo('red')},
         {'name': 'Coin Rewards.png', 'mimeType': 'image/png', 'buffer': photo('green')},
+        *extra,
     ])
     dialog.get_by_alt_text('Royal Welcome').wait_for()
     dialog.get_by_alt_text('Coin Rewards').wait_for()
     dialog.get_by_role('button', name='ছবি আপলোড করুন').click()
     dialog.get_by_role('button', name='Royal Welcome · সক্রিয়').wait_for()
     dialog.get_by_role('button', name='Coin Rewards · সক্রিয়').wait_for()
-    assert page.evaluate("fixture.requests.filter(r=>r.method==='POST'&&r.payload.active).length") == 2
+    assert page.evaluate("fixture.requests.filter(r=>r.method==='POST'&&r.payload.active).length") == 10
+    assert dialog.get_by_role('button', name='Poster 8 · সক্রিয়').is_visible()
     assert page.evaluate("fixture.requests.some(r=>r.method==='PATCH'&&r.payload?.enabled===true)")
     dialog.get_by_role('button', name='বন্ধ করুন').click()
     page.evaluate("fixture.screen('wheel'); fixture.screen('home')")
