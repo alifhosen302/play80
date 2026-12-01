@@ -1019,10 +1019,16 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 .p8BreakDialog::backdrop{background:#1119}.p8BreakDialog button{width:100%;margin-top:8px;min-height:38px;border-radius:7px;border:1px solid #b9996f;background:#38334a;color:#fff}
 </style>
 <link rel="stylesheet" href="play80_royal.css">
+<style id="p8RoseHeader">
+.top .p8-rose-avatar{display:none;flex:0 0 30px;width:30px;height:30px;box-sizing:border-box;border:1px solid #c5a766;border-radius:50%;object-fit:cover}
+body[data-play80-screen="home"] .top .p8-rose-avatar{display:block}
+body[data-play80-screen="home"] .top .logo{min-width:0;gap:6px}
+@media(max-width:380px){body[data-play80-screen="home"] .top .logo .small{display:none}}
+</style>
 </head>
 <body class="p8-auth-locked">
 <div class="app">
- <header class="top"><button id="globalBack" class="globalBack hidden" type="button" aria-label="Go back one step">❮</button><div class="logo"><span class="mark logoImageMark"><img src="play80_brand_premium.webp" alt="PLAY80 official premium logo" width="45" height="45"></span><div><div class="brand">play<span style="color:#c9a1ff">80</span></div><div class="small">Dice • Flight • Ludo • Spin</div></div></div><div class="walletBadge"><span id="headerCoins">—</span> কয়েন</div></header>
+ <header class="top"><button id="globalBack" class="globalBack hidden" type="button" aria-label="Go back one step">❮</button><div class="logo"><span class="mark logoImageMark"><img src="play80_brand_premium.webp" alt="PLAY80 official premium logo" width="45" height="45"></span><div><div class="brand">play<span style="color:#c9a1ff">80</span></div><div class="small">Dice • Flight • Ludo • Spin</div></div><img class="p8-rose-avatar" src="data:image/webp;base64,UklGRgoDAABXRUJQVlA4IP4CAACwDwCdASpAAEAAPo06lkglI6IhNfRsyKARiWUAwCBayDhjvlrKIEmOEPLl3aS9pJjKjOTB0Y8voJQZ+ahcmv+pG4wS4yGwDWxrTXSSmA5uwPzPGXvlccCiJm/We9vrDGO21TbwBCqCFCykJ+J9AQthuAHlth7t72b2iEEnyyWWdzX9c/h0AAD+q1Cq3lyO9jabKlyeZHQO8JpOVdjjWAjkPGU7tDMbL9vPi+JTtoVt+iXicdMGxFau5uSCcjqqDoNOzOOY148Drk8jbB7HXSqDIJHLy9q7ftxdx3tIsP7mpzOvOIShGl81+iuKIgbTGnP0zcTwB4Ja2awBUEHWd25pii3sEvkAoqAC7dxct+tGeQSvbSlBsIQD7nsSLuuHS97sLCmLarPSOgAXTway8OZN/G31AUvKei0VQZ4M//dy3H0Mxci9pIj2gn4eO0jKCeZ1RzRgufn6pMJ54fV1pLTnG0etnZxrK/xrnmmo1s7xf0LlTywk6bSXO9u9EGc0YRzBJ47X4ZH3HioDz/h3OMDuCk2HFwcskRgEiCB7H1lETA4B0Ux9Lf2bSGA5Ehin22d3rn4+uOp9jfwoQueJPs5KWtutWTu2GqUj/Z+UQ2GCPMRlwInfWA6YBqTmUvjSqe+rnpe06uuVoHdFao5SPOqgL2LR1KFKlX6njSyKEVHVdkEwENU6+PYWHjagk92ssnhu5J0xP+vjngsCE5UmQ9hGRwfEVQQcmjyWSccWdKHM4EWB6CGqwCWuqN8+c1tGNikqENImwdMEgMSvGghJKQuyWageRUhr+dqvTLDnu+nOx/yb5um1gAp9WV9s0FmR8hzy6PeAs1jD0drumiVO8Nf0LEZtgTemMsAIrFtbj7xISj878W9ufdUSkeYnIjSitIywllvBX84QDrsc9CLl/HNWtbBrIEf7C+V/TWLNz1B6D9Zdv7j/iFXl+zOd91iOPz1tWlZTcZVgJ19XB20DjkzUIhLYM92c8oYpXN1QMPtznJCBa6tDYfGNRJEQAAAA" width="30" height="30" alt="Scarlett Rose"></div><div class="walletBadge"><span id="headerCoins">—</span> কয়েন</div></header>
  <nav class="play80TopTabs" aria-label="PLAY80 primary tabs">
  <button type="button" data-open="home" data-main-tab="home" class="active">🎰 Casino</button>
  <button type="button" data-open="bet" data-main-tab="bet">♟️ Bet</button>
