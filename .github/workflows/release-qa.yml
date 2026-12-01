@@ -4,7 +4,7 @@ name: Update the single PLAY80 APK (permanent signing required)
 # Abort without publishing when the permanent signing key is unavailable.
 on:
   push:
-    branches: [main, 'gameplay/skill-scores-and-posters']
+    branches: [main]
     paths: ['.github/workflows/release-qa.yml', 'assets/**', 'android/**', 'scripts/**', 'tests/**', 'supabase/migrations/**', 'build_qa.py']
   workflow_dispatch:
     inputs:
@@ -30,7 +30,7 @@ env:
 
 jobs:
   qa-release:
-    if: (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-play80]'))) || (github.ref == 'refs/heads/gameplay/skill-scores-and-posters' && github.event_name == 'push' && contains(github.event.head_commit.message, '[build-play80]'))
+    if: (github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-play80]')))
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -62,15 +62,18 @@ jobs:
           else
             gh release download qa-v5.2-unified-login-20261125 --pattern PLAY80_V5_2_GitHub_QA.apk --dir "$RUNNER_TEMP/baseline"
           fi
-          if [[ "$GITHUB_REF" == 'refs/heads/gameplay/skill-scores-and-posters' ]]; then
-            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15515877907/zip" > "$RUNNER_TEMP/PLAY80-build62.zip"
-            unzip -p "$RUNNER_TEMP/PLAY80-build62.zip" PLAY80.apk > "$old"
-            printf '%s  %s\n' 'd6cd553eab91c9aec373b09ec9c7c2f5bafcfb27272f2cbc5c9e22c09be373e6' "$old" | sha256sum -c -
-          fi
           tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           info="$("$tools/aapt" dump badging "$old")"
           code="$(sed -n "s/^package: .*versionCode='\([0-9]*\)'.*/\1/p" <<< "$info")"
           [[ "$code" =~ ^[0-9]+$ ]]
+          # Build 63 was delivered as a signed test APK before main was consolidated.
+          # Never distribute a lower or equal version to an already delivered build.
+          if (( code < 63 )); then
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15522650648/zip" > "$RUNNER_TEMP/PLAY80-build63.zip"
+            unzip -p "$RUNNER_TEMP/PLAY80-build63.zip" PLAY80.apk > "$old"
+            printf '%s  %s\n' 'fb49cb1c1dc0875b8860e9986b6ab0be6d19706e39a1eb54aca2358c3062ecc3' "$old" | sha256sum -c -
+            code=63
+          fi
           echo "PLAY80_VERSION_CODE=$((code + 1))" >> "$GITHUB_ENV"
       - name: Verify permanent key against the release, then build and sign
         shell: bash
