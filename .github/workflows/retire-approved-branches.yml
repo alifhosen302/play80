@@ -1,0 +1,95 @@
+name: Owner-approved PLAY80 branch retirement
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/retire-approved-branches.yml']
+permissions:
+  contents: write
+concurrency:
+  group: play80-owner-branch-retirement
+  cancel-in-progress: false
+jobs:
+  retire:
+    if: github.repository == 'alifhosen302/play80' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify main contains each approved branch before retiring it
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --prune origin
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          main=$(git rev-parse refs/remotes/origin/main)
+          tree=$(git rev-parse "$main^{tree}")
+          echo '## Owner-approved branch cleanup' >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r branch; do
+            [[ -n "$branch" && "$branch" != main ]] || continue
+            ref="refs/remotes/origin/$branch"
+            if ! tip=$(git rev-parse --verify "$ref" 2>/dev/null); then
+              echo "- Already absent: $branch" >> "$GITHUB_STEP_SUMMARY"
+              continue
+            fi
+            if ! git merge-base --is-ancestor "$tip" "$main"; then
+              # Only retire a divergent branch when the actual three-way merge adds no changes.
+              # Preserve its entire history with a merge parent, without changing the current tree.
+              if merged=$(git merge-tree --write-tree "$main" "$tip" 2>/dev/null) && [[ "$merged" == "$tree" ]]; then
+                next=$(printf 'Preserve verified equivalent history of %s before retiring branch\n' "$branch" | git commit-tree "$tree" -p "$main" -p "$tip")
+                if ! git push origin "$next:refs/heads/main"; then
+                  echo "- Retained (main changed or protected): $branch" >> "$GITHUB_STEP_SUMMARY"
+                  exit 1
+                fi
+                main="$next"
+              else
+                echo "- RETAINED: $branch — distinct changes or conflicts require review" >> "$GITHUB_STEP_SUMMARY"
+                continue
+              fi
+            fi
+            remote_main=$(git ls-remote --heads origin refs/heads/main | cut -f1)
+            if [[ "$remote_main" != "$main" ]]; then
+              echo 'Main changed during cleanup; stopping without further deletes.' >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            if git push --force-with-lease="refs/heads/$branch:$tip" origin ":refs/heads/$branch"; then
+              echo "- Removed after verifying history in main: $branch" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- Retained (delete failed or branch changed): $branch" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done <<'APPROVED_BRANCHES'
+          account-and-update-continuity
+          daily-bonus-claim-queue
+          design/ludo-final-reference-20261127
+          feature/campaigns-support-sessions
+          feature/game-playability-review
+          feature/owner-popup-gallery
+          feature/royal-cup-table
+          feature/royal-release-development
+          first-deposit-demo-method
+          fix/build63-poster-picker-game-start
+          fix/compact-first-credit-bonus
+          fix/download-and-turnover-navigation
+          fix/staff-wallet-access
+          fix/support-inbox-game-home
+          fix/2048-validation-release-review-20261129
+          gameplay/runner-and-candy-updates
+          gameplay/server-arcade-and-memory
+          gameplay/skill-scores-and-posters
+          member-menu-quick-actions
+          menu-show-username
+          owner-dashboard-profiles
+          owner-player-menu
+          owner-staff-pin-setup
+          owner-wallet-screen
+          play80-demo-turnover
+          play80-menu-navigation
+          play80-rewards-owner-support
+          qa/check-wallet-staff-release
+          single-login-pin
+          verify-player-wallet-menu
+          wallet-support-pin-free-navigation
+          APPROVED_BRANCHES
+          echo '### Remaining branches' >> "$GITHUB_STEP_SUMMARY"
+          git ls-remote --heads origin | awk '{print "- " $2}' >> "$GITHUB_STEP_SUMMARY"
