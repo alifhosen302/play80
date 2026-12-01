@@ -241,8 +241,7 @@
     if(!remote?.id||remote.id!==data.user?.id||!remote.email_confirmed_at)throw Error('প্রথমে ইমেইল Verify করতে হবে।');
     saveSession({...data,user:remote});$('cloudLoginPassword').value='';
     await loadAccount();
-    if(isStaff())document.querySelector('[data-open="remote-owner"]')?.click();
-    else document.querySelector('[data-open="home"]')?.click();
+    document.querySelector('.footerNav [data-open="home"]')?.click();
     status('স্বাগতম! '+(isOwner()?'Owner':isStaff()?'Staff / Admin':isDsr()?'DSR':'Player')+' অ্যাকাউন্টে লগইন সফল।');
   }));
   const recovery=document.createElement('details');
@@ -755,8 +754,11 @@
     const list=$('p8SupportSessionList'),latest=ordered.at(-1);
     const card=makeButton('',async()=>{showCustomerSupportThread(true);await loadMyMessages();},true);
     card.classList.add('p8-thread-preview');
-    card.append(createText('strong',latest?'সাপোর্ট কথোপকথন':'নতুন কথোপকথন'),createText('span',latest?String(latest.body||'').slice(0,140):'সাপোর্টে মেসেজ লিখুন'));
-    if(latest?.at)card.append(createText('small',escDate(latest.at)));
+    const avatar=createText('span','P8','p8-thread-avatar');avatar.setAttribute('aria-hidden','true');
+    const summary=createText('div','','p8-thread-summary');
+    summary.append(createText('strong','PLAY80 Support'),createText('span',latest?String(latest.body||'').slice(0,140):'সাপোর্টে মেসেজ লিখুন','p8-thread-last'));
+    card.append(avatar,summary);
+    if(latest?.at)card.append(createText('small',escDate(latest.at),'p8-thread-time'));
     list.replaceChildren(card);
   }
   $('p8SupportBack').addEventListener('click',()=>showCustomerSupportThread(false));
@@ -853,9 +855,13 @@
       const card=makeButton('',()=>openOwnerThread(r),true);
       card.classList.add('p8-menu-item','p8-thread-preview');
       dot(card,r.needs_attention);
-      card.append(createText('strong',r.username?'@'+r.username:'ইউজার'),
-        createText('span',r.preview));
-      if(r.needs_attention)card.append(createText('small','ওনারের মনোযোগ প্রয়োজন'));
+      const name=r.username?'@'+r.username:'ইউজার';
+      const avatar=createText('span',String(r.username||'U').slice(0,2).toUpperCase(),'p8-thread-avatar');avatar.setAttribute('aria-hidden','true');
+      const summary=createText('div','','p8-thread-summary');
+      summary.append(createText('strong',name),createText('span',r.preview||'','p8-thread-last'));
+      if(r.needs_attention)card.setAttribute('aria-label',name+' · নতুন উত্তর প্রয়োজন');
+      card.append(avatar,summary);
+      if(r.at)card.append(createText('small',escDate(r.at),'p8-thread-time'));
       list.append(card);
     }
   }
@@ -1733,8 +1739,7 @@
       if(!id||!u?.id||u.id!==id||!u.email_confirmed_at)throw Object.assign(Error('Email verification or login expired'),{status:401});
       session.user=u;verifiedAuth=true;persist();renderAuth();
       await loadAccount();await loadMyMessages().catch(()=>{});
-      if(isStaff())$('cloudOwnerEntry')?.click();
-      else document.querySelector('.footerNav [data-open="home"]')?.click();
+      document.querySelector('.footerNav [data-open="home"]')?.click();
     }catch(e){
       if(session && e.status!==401 && e.status!==403){
         verifiedAuth=false;renderAuth();status('সংযোগ যাচাই করা যায়নি। ইন্টারনেট ফিরলে আবার চেষ্টা করো।',true);return;
