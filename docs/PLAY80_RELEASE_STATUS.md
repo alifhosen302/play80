@@ -1,5 +1,9 @@
 # PLAY80 প্রকাশের কাজের হিসাব
 
+## PLAY80 বিল্ড 58
+
+Crazy Wheel-এর স্বয়ংক্রিয় ছয় সেকেন্ডের রাউন্ড, Cup Shuffle-এর দ্রুত গতি, Avatar Dice-এর রোল ও ফল এবং গেম তালিকায় Color Ludo ও অ্যারিনায় ফ্রি Chess প্রকাশিত। সোর্স, ডাটাবেজ ফিক্সচার, মোবাইল ব্রাউজার, স্থায়ী সই, Android 14 নতুন ইনস্টল ও বিদ্যমান APK-এর ওপর আপডেট পাস করেছে। বর্তমান লাইভ প্রতিযোগিতা Memory-তে। কয়েন-ভিত্তিক Ludo/Chess ও অন্য টুর্নামেন্টের লাইভ স্কোর যাচাই বাকি। SHA-256 `a7471a340b72f3e553ac3a2913217c7879e923eb1889d49af17fbb58925dba66`। [APK](https://github.com/alifhosen302/play80/releases/download/qa-v5.2-unified-login-20261125/PLAY80.apk) · [পরীক্ষা](https://github.com/alifhosen302/play80/actions/runs/46678332706) · [প্রকাশ](https://github.com/alifhosen302/play80/actions/runs/46680165718)
+
 ## PLAY80 আপডেট বিল্ড 57
 
 একই অ্যাপ আইডি ও স্থায়ী সই দিয়ে পরীক্ষিত বিল্ড প্রকাশিত। Android 14-এ নতুন ইনস্টল, আগের প্রকাশিত APK চালু ও তার ওপর আপডেট সফল। মালিকের অনুমতিতে একই রিলিজে আগের APK সরিয়ে একমাত্র `PLAY80.apk` রাখা হয়েছে। SHA-256 `44e45c8ec2ae06b007a0447414ff17901c18a1cbc48e20d2163146d0d04cd248`। [APK](https://github.com/alifhosen302/play80/releases/download/qa-v5.2-unified-login-20261125/PLAY80.apk) · [বিল্ড ও Android পরীক্ষা](https://github.com/alifhosen302/play80/actions/runs/46651719654) · [প্রকাশ](https://github.com/alifhosen302/play80/actions/runs/46653069853)
