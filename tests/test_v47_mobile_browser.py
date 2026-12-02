@@ -183,9 +183,17 @@ try:
    page.evaluate("(p)=>{if(p.y>innerHeight-90)window.scrollBy(0,p.y-innerHeight+100)}",point)
    point=canvas.evaluate("(el,p)=>{const r=el.getBoundingClientRect();return {x:r.left+r.width*p[0]/400,y:r.top+r.height*p[1]/590}}",[x,y])
    assert canvas.evaluate("(el,p)=>document.elementFromPoint(p.x,p.y)===el",point),'Canvas target covered or outside viewport'
-   page.mouse.click(point['x'],point['y'])
+   if y<480:
+    page.mouse.move(point['x'],point['y'])
+    page.mouse.down()
+    page.mouse.move(point['x']+12,point['y']+7)
+    page.wait_for_timeout(200)
+    assert canvas.get_attribute('data-shots')=='0'
+    page.mouse.up()
+    assert canvas.get_attribute('data-shots')=='1'
+   else:page.mouse.click(point['x'],point['y'])
   tap_canvas(341,545)
-  assert 'swapped' in page.locator('#p8BubbleMessage').inner_text()
+  assert canvas.get_attribute('data-shots')=='0'
   tap_canvas(200,548)
   assert 'Score: 0' in page.locator('#p8BubbleScore').inner_text(),'Cannon tap must not fire'
   page.locator('#p8BubbleBomb').click()

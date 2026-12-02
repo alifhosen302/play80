@@ -224,7 +224,9 @@ function practice(){
  if(!['bubble','block','memory'].includes(current))return;
  navigate('p8-practice');
  screen.classList.toggle('p8-block-active',current==='block');
- $('p8PracticeDisclosure').hidden=qa;
+ $('p8PracticeDisclosure').hidden=qa||current==='bubble';
+ $('p8PracticeName').hidden=current==='bubble';
+ $('p8PracticeReset').hidden=current==='bubble';
  $('p8PracticeName').textContent=games[current]+(qa?'':' — প্রিভিউ');
  $('p8PracticeReset').textContent=qa?'NEW GAME':'NEW PRACTICE';
  $('p8BlockNotice').hidden=current!=='block';
