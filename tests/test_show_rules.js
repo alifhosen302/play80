@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const rules=require('../assets/play80_show_rules');
-assert.deepEqual(rules.numbers.map(n=>rules.counts[n]),[50,30,10,5]);
+assert.deepEqual(rules.numbers.map(n=>rules.counts[n]),[51,30,10,5]);
 assert.equal(Object.values(rules.counts).reduce((a,b)=>a+b,0),100);
 assert(Object.keys(rules.bonuses).every(n=>rules.counts[n]===1));
 assert(Math.min(...rules.bonuses.mega)>Math.max(...Object.entries(rules.bonuses).filter(([k])=>k!=='mega').flatMap(([,v])=>v)));

@@ -1020,6 +1020,16 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 </style>
 <link rel="stylesheet" href="play80_royal.css">
 <script src="play80_show_rules.js"></script>
+<style>
+#cwScene .cwWheelZone{width:min(100%,390px);max-width:none;margin:18px auto 0}
+#cwScene .cwWheelCenter{display:grid;place-content:center;place-items:center;background:radial-gradient(circle at 30% 22%,#714588,#2c1546 78%);color:#fff1be}
+#cwRoundClock{font:800 clamp(34px,10vw,54px)/1 system-ui}#cwPhase{font:700 clamp(12px,3vw,16px)/1.6 system-ui}
+#cwBetChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#cwBetChoices button{min-height:84px;padding:10px 6px;border:2px solid #e3bb73;border-radius:12px;background:linear-gradient(140deg,#5d3876,#342448);color:#fff;font:800 clamp(17px,4.6vw,24px)/1.2 system-ui;opacity:1}
+#cwBetChoices button.hasBet{border-color:#ffe194;background:linear-gradient(140deg,#865329,#492d42)}
+#cwBetChoices button small{display:block;font-size:14px;color:#ffdf9c;margin-top:5px}
+#cwNotice{color:white;font-size:16px}#screen-crazyshow .cwStats small{font-size:14px}
+</style>
 </head>
 <body class="p8-auth-locked">
 <div class="app">
@@ -1065,25 +1075,11 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
     <p class="homeDemoNote">গেমের কয়েন ভার্চুয়াল। নগদে রূপান্তর করা যায় না।</p>
   </section>
 <section id="screen-crazyshow" class="screen hidden crazyShowScreen">
- <button class="back" data-open="home">❮ All Games</button>
- <div class="cwHeader"><div><span class="cwKicker">PLAY80 • AI GAME SHOW • OFFLINE</span><h1>✦ Crazy Wheel Show</h1><p>Original wheel game show</p></div><button type="button" id="cwAudioBtn" class="cwAudioBtn" aria-pressed="true">🔊 Sound On</button></div>
- <div class="cwScene" id="cwScene" data-phase="paused"><span id="cwRoundCounter" class="p8RoundCounter">ROUND 0</span><div class="cwRoundClock" id="cwRoundClock" aria-label="Round countdown">—</div>
-   <div class="cwCurtains" aria-hidden="true"></div>
-   <div class="cwTopSlot" id="cwTopSlot"><small>PRE-ROUND DRAW</small><strong id="cwSlotTarget">BONUS ?</strong><b id="cwSlotMultiplier">×?</b></div>
-   <div class="cwShowFloor"><div class="cwWheelZone"><div class="cwPointer">▼</div><div class="cwWheelShell"><canvas id="cwWheelCanvas" width="620" height="620" aria-label="100-segment spinning show wheel"></canvas><div class="cwWheelCenter"><b>PLAY80</b><small>WHEEL SHOW</small></div><output id="cwWheelResult" class="cwWheelResult" hidden></output></div></div>
-   <div class="cwHostZone"><img id="cwHostAvatar" src="crazy_host_mira.webp" alt="Fictional animated AI host"/><div class="cwHostShadow"></div><div class="cwHostName" id="cwHostName">Mira • AI Host</div></div></div>
-   <div class="cwHostSpeech" id="cwHostSpeech" role="status">Welcome to our virtual game show! Choose your spots.</div>
-   <div class="cwAudience" hidden><div class="cwAudienceTitle"><span>◉ VIRTUAL AUDIENCE</span><small>Scripted AI simulation • not real players</small></div><div class="cwAudienceFaces"><span>👩🏽</span><span>👨🏽</span><span>👩🏻</span><span>🧑🏾</span><span>👨🏻</span><span>👩🏾</span></div><div id="cwAudienceChat" class="cwAudienceChat">AI Guest 01: Let’s spin! ✨</div></div>
- </div>
- <div id="cwHistory" class="cwHistory" aria-label="Recent results"></div><div class="cwStats"><div><small>PRACTICE POINTS</small><strong id="cwAvailable">0</strong></div><div><small>ON THIS ROUND</small><strong id="cwBetTotal">0</strong></div><div><small>LAST RESULT</small><strong id="cwLast">—</strong></div></div>
- <div class="cwBetPanel"><div class="cwBetHeadline"><strong>SELECT YOUR SPOTS</strong><span>Choose chip, then tap any spot</span></div>
-   <div id="cwChipChoices" class="cwChips"><button type="button" data-cw-chip="10" class="selected">10</button><button type="button" data-cw-chip="25">25</button><button type="button" data-cw-chip="50">50</button><button type="button" data-cw-chip="100">100</button></div>
-   <div id="cwBetChoices" class="cwBetChoices"></div>
-   <div class="cwActions"><button id="cwClear" class="cwClear" type="button">↶ CLEAR</button><button id="cwSpin" class="cwSpin" type="button">▶ START SHOW</button></div>
-   <div id="cwRoundMessage" class="cwRoundMessage" role="status">Spin outcomes are random.</div>
- </div>
- <div id="cwBonus" class="cwBonus hidden" role="region" aria-label="Bonus round"><div class="cwBonusHeading"><strong id="cwBonusTitle">BONUS ROUND</strong><span id="cwBonusTimer" aria-live="polite">—</span></div><div id="cwBonusGame" class="cwBonusGame"></div></div>
- <p class="cwDisclaimer">Fictional AI hosts and audience. Original offline game show.</p>
+ <div class="cwHeader"><h1>Crazy Wheel Show</h1><button type="button" id="cwAudioBtn" class="cwAudioBtn">Sound On</button></div>
+ <div class="cwScene" id="cwScene"><div class="cwTopSlot"><small>বোনাস</small><strong id="cwBoostView">—</strong></div>
+ <div class="cwWheelZone"><div class="cwPointer">▼</div><div class="cwWheelShell"><canvas id="cwWheelCanvas" width="620" height="620" aria-label="আটটি বেটের ঘর"></canvas><div class="cwWheelCenter"><b id="cwRoundClock">—</b><small id="cwPhase">অপেক্ষা করুন</small></div></div></div></div>
+ <div class="cwStats"><div><small>ওয়ালেট</small><strong id="cwAvailable">—</strong></div><div><small>এই রাউন্ডে বেট</small><strong id="cwBetTotal">০</strong></div><div><small>শেষ ফল</small><strong id="cwLast">—</strong></div></div>
+ <div class="cwBetPanel"><div id="cwChipChoices" class="cwChips" aria-label="বেটের কয়েন"></div><div id="cwBetChoices" class="cwBetChoices"></div><p role="status" id="cwNotice" hidden></p></div>
 </section>
   <section id="screen-arcade" class="screen hidden"><button type="button" class="back" data-open="home">❮ All Games</button>
   <div class="center"><div id="arcadeHero" class="arcadeHero">🎮</div><h1 class="bigTitle" id="arcadeTitle">Arcade</h1><p class="sub" id="arcadeDescription">10 playable mini games</p></div>
@@ -1543,7 +1539,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){} r
 function award(points,title){state.points+=points;state.earned+=points;state.games++;state.entries.unshift({points,title,date:new Date().toISOString()});state.entries=state.entries.slice(0,100);save()}
 function gift(points){state.points+=points;state.entries.unshift({points,title:'Free Points',date:new Date().toISOString()});state.entries=state.entries.slice(0,100);save();toast(points+' free points added')}
 function render(){const fmt=n=>Number(n).toLocaleString('en-US');$('walletPoints').textContent=fmt(state.points);$('totalGames').textContent=fmt(state.games);$('earnedPoints').textContent=fmt(state.earned);$('ledger').innerHTML='';if(!state.entries.length){$('ledger').innerHTML='<div class="empty">No game history yet</div>'}else{state.entries.forEach(row=>{const el=document.createElement('div');el.className='entry';const left=document.createElement('div');const strong=document.createElement('strong');strong.textContent=row.title;const when=document.createElement('div');when.className='when';try{when.textContent=new Date(row.date).toLocaleString('en-US')}catch(e){when.textContent=''}left.append(strong,when);const val=document.createElement('div');val.className='plus';val.textContent=(row.points>=0?'+':'')+fmt(row.points);if(row.points<0)val.style.color='#ffb6b6';el.append(left,val);$('ledger').appendChild(el)})}renderRequests()}
-const localPracticeScreens=new Set(['dice','flight','crazyshow','arcade','ludo','2048','p8-practice','skill-preview']);
+const localPracticeScreens=new Set(['dice','flight','arcade','ludo','2048','p8-practice','skill-preview']);
 function go(name){if(['owner','profile','deposit','withdraw','admin'].includes(name))name='account';if(document.body.classList.contains('p8-auth-locked'))name='account';if(name!=='ludo')document.body.classList.remove('ludo-playing');screen=name;document.body.dataset.play80Screen=name;document.body.classList.toggle('p8-local-practice',localPracticeScreens.has(name));document.body.classList.toggle('play80-game-section',['home','crazyshow','arcade','wheel','dice','flight','ludo','chess','bet','tournament','2048','memory','p8-practice','skill-preview'].includes(name));document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('hidden',el.id!=='screen-'+name));document.querySelectorAll('.navBtn').forEach(el=>el.classList.toggle('active',el.dataset.open===name));window.scrollTo(0,0);document.dispatchEvent(new CustomEvent('play80:screen-changed',{detail:name}));}
 document.addEventListener('play80:menu-navigate',e=>{if(['account','remote-owner','owner-wallet','tournament','chess','2048','memory','p8-practice','skill-preview'].includes(e.detail))go(e.detail);});
 for(const name of localPracticeScreens){const view=$('screen-'+name);if(view){const marker=document.createElement('div');marker.className='p8-practice-marker';marker.textContent='অনুশীলন মোড · এখানকার পয়েন্ট মূল ওয়ালেট বা টার্নওভারে যোগ হয় না।';view.prepend(marker);}}
@@ -2786,292 +2782,72 @@ $('ownerReturn').addEventListener('click',()=>{arOwnerSet(false);go('owner')});
 const play80v32Go=go;
 go=function(destination){play80v32Go(destination);document.body.classList.toggle('demo-wallet-screen',destination==='deposit'||destination==='withdraw');const overlay=$('demoWithdrawNotice');overlay.classList.toggle('hidden',destination!=='withdraw');};
 $('demoWithdrawUnderstand').addEventListener('click',()=>{$('demoWithdrawNotice').classList.add('hidden');$('withdrawAmount').focus();});
-// play80 original Crazy Wheel Show v3.5: OFFLINE DEMO ONLY.
-// Fictional hosts and simulated reactions; no stream, no real players, no cash wagering.
-const cwRules=window.Play80ShowRules;
-const cwSpots=[
- {key:'1',name:'1',short:'1',label:'NUM 1',face:'1'},
- {key:'2',name:'2',short:'2',label:'NUM 2',face:'2'},
- {key:'5',name:'5',short:'5',label:'NUM 5',face:'5'},
- {key:'10',name:'10',short:'10',label:'NUM 10',face:'10'},
- {key:'coin',name:'COIN FLIP',short:'CF',label:'COIN FLIP',face:'🪙'},
- {key:'pachinko',name:'PACHINKO',short:'PK',label:'PACHINKO',face:'🔵'},
- {key:'hunt',name:'TARGET HUNT',short:'TH',label:'TARGET HUNT',face:'🎯'},
- {key:'gem',name:'GEM DRAW',short:'GD',label:'GEM DRAW',face:'💎'},
- {key:'mega',name:'CREDIT TIME',short:'CT',label:'CREDIT TIME',face:'✨'}
-];
-const cwCounts=cwRules.counts;
-const cwColors={'1':'#346b94','2':'#b58743','5':'#b3578b','10':'#7b54b6',coin:'#2ca6af',hunt:'#398d65',gem:'#285a6f',pachinko:'#ae67d4',mega:'#e08a42'};
-const cwRoundChoices=[];
-Object.keys(cwCounts).forEach(k=>{for(let j=0;j<cwCounts[k];j++)cwRoundChoices.push(k)});
-// Deterministic layout shuffle, independent of user bets. Selection uses crypto-backed randomUnit().
-let cwSeed=71037;for(let i=cwRoundChoices.length-1;i>0;i--){cwSeed=(Math.imul(cwSeed,1664525)+1013904223)>>>0;const j=cwSeed%(i+1);[cwRoundChoices[i],cwRoundChoices[j]]=[cwRoundChoices[j],cwRoundChoices[i]]}
-let cwChip=10,cwBets={},cwRotation=0,cwBusy=false,cwPending=null,cwRoundNum=0,cwAutoFinish=null,cwMusicOn=true;
-let cwHostIndex=0,cwMusic;
-let cwAutoRunning=false,cwPhase='paused',cwDeadline=0,cwTickTimer=null,cwHistory=[],cwBoost=null;
-function cwSetPhase(phase){
- cwPhase=phase;$('cwScene').dataset.phase=phase;
- $('cwRoundClock').textContent=phase==='spin'?'…':phase==='result'?'✓':'—';
-}
-function cwCanSelect(){return cwAutoRunning&&cwPhase==='select'&&!cwBusy;}
-function cwStopClock(){if(cwTickTimer!==null)clearInterval(cwTickTimer);cwTickTimer=null;}
-function cwRemember(outcome){cwHistory.unshift(outcome);cwHistory=cwHistory.slice(0,8);$('cwHistory').replaceChildren(...cwHistory.map(k=>{const e=document.createElement('span');e.textContent=cwGetSpot(k)?.short||k;return e;}));}
-function cwTick(){
- if(!cwAutoRunning||screen!=='crazyshow'||document.hidden){cwStopClock();return;}
- if(cwPhase!=='select'&&cwPhase!=='result')return;
- const remaining=Math.max(0,Math.ceil((cwDeadline-Date.now())/1000));
- $('cwRoundClock').textContent=String(remaining);
- if(cwPhase==='select'&&remaining<=5&&cwBoost)$('cwSlotMultiplier').textContent='×'+cwBoost.value;
- if(remaining===0){
-  cwStopClock();
-  if(cwPhase==='result'){cwStartSelection();return;}
-  cwSpinRound();
+// The wheel displays the server round. Only an accepted server bet changes the wallet.
+(function(){
+ const canvas=$('cwWheelCanvas');
+ const spots=[['1','1'],['2','2'],['5','5'],['10','10'],['coin','Coin Flip'],['pachinko','Pachinko'],['gem','Gem Draw'],['mega','Credit Time']];
+ const palette=['#245667','#926026','#813f66','#54477c','#245879','#6c3671','#375a51','#883e50'];
+ const sound=new Audio('crazy_wheel_spin.wav');
+ let enabled=localStorage.getItem('play80.crazy.sound.v35')!=='off',chip=10,round=null,deadline=0,busy=false,next=0,rotation=0,shown='',generation=0;
+ function active(){return !document.hidden&&document.body.dataset.play80Screen==='crazyshow'}
+ function notice(message){$('cwNotice').hidden=!message;$('cwNotice').textContent=message}
+ const ctx=canvas.getContext('2d');
+ if(ctx){spots.forEach(([key,label],i)=>{
+   const mid=i*Math.PI/4-Math.PI/2;
+   ctx.save();ctx.translate(310,310);ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,304,mid-Math.PI/8,mid+Math.PI/8);ctx.closePath();ctx.fillStyle=palette[i];ctx.fill();ctx.strokeStyle='#f4d390';ctx.lineWidth=3;ctx.stroke();
+   ctx.rotate(mid);ctx.translate(218,0);ctx.rotate(Math.PI/2);ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=key.length<3?'bold 54px sans-serif':'bold 27px sans-serif';ctx.fillText(label,0,0,153);ctx.restore();
+ });}
+ function render(){
+   const sec=Math.max(0,Math.ceil((deadline-performance.now())/1000));
+   $('cwRoundClock').textContent=round?.settled?'✓':sec||'—';
+   $('cwPhase').textContent=round?.settled?'ফলাফল':sec?'সেকেন্ড':'অপেক্ষা করুন';
+   $('cwBetTotal').textContent=Object.values(round?.bets||{}).reduce((a,b)=>a+b,0);
+   for(const btn of $('cwBetChoices').children){
+     const amt=round?.bets?.[btn.dataset.spot]||0;
+     const odds=window.Play80ShowRules.counts[btn.dataset.spot];
+     btn.lastChild.textContent=amt?amt+' কয়েন':odds+'%';
+     btn.classList.toggle('hasBet',amt>0);btn.disabled=busy||!round||round.settled||!sec;
+   }
  }
-}
-function cwStartSelection(){
- if(!cwAutoRunning||screen!=='crazyshow'||document.hidden||cwBusy)return;
- cwStopClock();cwSetPhase('select');cwDeadline=Date.now()+6000;
- cwBoost={key:cwPick(cwRules.numbers),value:cwPick(cwRules.boostOptions)};
- $('cwSlotTarget').textContent=cwTitle(cwBoost.key);$('cwSlotMultiplier').textContent='×?';$('cwWheelResult').hidden=true;
- cwSpeak('রাউন্ডের প্রস্তুতি চলছে।');cwSetRoundMessage('চয়েস দেওয়ার সময়।');
- cwRefresh();cwTick();cwTickTimer=setInterval(cwTick,200);
-}
-function cwPauseShow(){
- cwAutoRunning=false;cwStopClock();
- if(!cwBusy){cwBets={};cwSetPhase('paused');}
- cwRefresh();
-}
-function cwGuardedDelay(fn,ms){
- const round=cwPending;
- return setTimeout(()=>{if(round&&cwPending===round&&!round.finished)fn();},ms);
-}
-try{cwMusicOn=localStorage.getItem('play80.crazy.sound.v35')!=='off'}catch(_){ }
-cwMusic=new Audio('crazy_show_loop.wav');cwMusic.preload='auto';cwMusic.loop=true;cwMusic.volume=.28;
-const cwSpinSound=new Audio('crazy_wheel_spin.wav');cwSpinSound.preload='auto';cwSpinSound.volume=.56;
-const cwMsg=[
- 'AI Guest 01: What a colorful wheel! ✨',
- 'AI Guest 02: Bonus round? Fingers crossed! 🌟',
- 'AI Guest 03: Nice spin! 🎡',
- 'AI Guest 04: I like the purple lights! 💜',
- 'AI Guest 05: Let’s see the next result! 🎤',
- 'AI Guest 06: Team Mega Wheel! 🎉'
-];
-function cwGetSpot(k){return cwSpots.find(s=>s.key===k)}
-function cwTitle(k){return cwGetSpot(k)?.name||k}
-function cwRand(n){return Math.floor(randomUnit()*n)}
-function cwPick(list){return list[cwRand(list.length)]}
-function cwSpeak(message){$('cwHostSpeech').textContent=message;const z=$('cwScene').querySelector('.cwHostZone');z.classList.remove('speaking');void z.offsetWidth;z.classList.add('speaking')}
-function cwAudienceUpdate(){ $('cwAudienceChat').textContent=cwMsg[cwRoundNum%cwMsg.length]; }
-function cwSwitchHost(){cwHostIndex=cwRoundNum%2;$('cwHostAvatar').src=cwHostIndex?'crazy_host_rafi.webp':'crazy_host_mira.webp';$('cwHostName').textContent=cwHostIndex?'Rafi • Fictional AI Host':'Mira • Fictional AI Host'}
-function cwSoundStart(){if(!cwMusicOn||screen!=='crazyshow'||document.hidden)return;try{const p=cwMusic.play();p?.catch?.(()=>{})}catch(_){}}
-function cwSoundStop(){cwMusic.pause();cwSpinSound.pause()}
-function cwPlaySpin(){if(!cwMusicOn)return;try{cwSpinSound.currentTime=0;const p=cwSpinSound.play();p?.catch?.(()=>{})}catch(_){}}
-function cwRenderAudio(){$('cwAudioBtn').textContent=cwMusicOn?'🔊 Sound On':'🔇 Sound Off';$('cwAudioBtn').setAttribute('aria-pressed',String(cwMusicOn))}
-$('cwAudioBtn').addEventListener('click',()=>{cwMusicOn=!cwMusicOn;try{localStorage.setItem('play80.crazy.sound.v35',cwMusicOn?'on':'off')}catch(_){}cwRenderAudio();if(cwMusicOn)cwSoundStart();else cwSoundStop()});
-$('screen-crazyshow').addEventListener('pointerdown',()=>{if(cwMusicOn&&cwMusic.paused)cwSoundStart()},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cwSoundStop();cwPauseShow();}else if(screen==='crazyshow'){cwSoundStart();cwRefresh();}});
-function cwDraw(){
- const cv=$('cwWheelCanvas'),ctx=cv.getContext('2d');if(!ctx)return;
- const c=cv.width/2,r=c-10,step=2*Math.PI/cwRoundChoices.length;
- ctx.clearRect(0,0,cv.width,cv.height);ctx.save();ctx.translate(c,c);
- cwRoundChoices.forEach((key,i)=>{
-   const st=-Math.PI/2+i*step, en=st+step;
-   ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,st,en);ctx.closePath();ctx.fillStyle=cwColors[key];ctx.fill();ctx.strokeStyle='#ffeeaa';ctx.lineWidth=1.9;ctx.stroke();
-   ctx.save();ctx.rotate(st+step/2);ctx.translate(r*.76,0);
-   ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowBlur=2.5;ctx.shadowColor='#160d3c';
-   ctx.fillStyle='#fff8e7';ctx.font=(key.length<3?'900 24px':'900 18px')+' sans-serif';ctx.fillText(cwGetSpot(key).short,0,0);
-   ctx.restore();
- });
- ctx.strokeStyle='#ffed9c';ctx.lineWidth=10;ctx.beginPath();ctx.arc(0,0,r-6,0,Math.PI*2);ctx.stroke();
- for(let i=0;i<36;i++){const a=i*Math.PI/18;const x=Math.cos(a)*(r-3),y=Math.sin(a)*(r-3);ctx.fillStyle=i%2?'#fffde2':'#ffdf6a';ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fill()}
- ctx.restore();
-}
-function cwSum(){return Object.values(cwBets).reduce((a,b)=>a+b,0)}
-function cwRefresh(){
- $('cwAvailable').textContent=available().toLocaleString('en-US');$('cwBetTotal').textContent=cwSum().toLocaleString('en-US');
- document.querySelectorAll('[data-cw-bet]').forEach(button=>{
-  const amount=cwBets[button.dataset.cwBet]||0;
-  button.classList.toggle('hasBet',amount>0);
-  button.querySelector('b').textContent=amount||'';
-  button.disabled=!cwCanSelect();
- });
- $('cwClear').disabled=!cwCanSelect()||cwSum()===0;
- $('cwSpin').disabled=false;$('cwSpin').textContent=cwAutoRunning?'Ⅱ PAUSE SHOW':'▶ START SHOW';
- document.querySelectorAll('[data-cw-chip]').forEach(b=>{b.classList.toggle('selected',Number(b.dataset.cwChip)===cwChip);b.disabled=!cwCanSelect()});
-}
-function cwBuildSpots(){
- const grid=$('cwBetChoices');grid.replaceChildren();
- cwSpots.forEach(opt=>{
-  const btn=document.createElement('button');btn.type='button';btn.className='cwBetChoice';btn.dataset.cwBet=opt.key;
-  const title=document.createElement('span');title.textContent=opt.name;
-  const sub=document.createElement('small');sub.textContent=opt.key.length<3?opt.key+'× · '+cwCounts[opt.key]+'%':Math.min(...cwRules.bonuses[opt.key])+'–'+Math.max(...cwRules.bonuses[opt.key])+'× · 1%';
-  const amt=document.createElement('b');amt.textContent='';btn.append(title,sub,amt);
-  btn.addEventListener('click',()=>{
-   if(!cwCanSelect())return;
-   if(cwSum()+cwChip>available()){toast('Not enough free coins');return}
-   cwBets[opt.key]=(cwBets[opt.key]||0)+cwChip;
-   cwRefresh();cwSpeak('Great choice! '+opt.name+' gets '+cwBets[opt.key]+' coins.');
-  });grid.append(btn);
- });
-}
-$('cwChipChoices').addEventListener('click',e=>{const b=e.target.closest('[data-cw-chip]');if(b&&cwCanSelect()){cwChip=Number(b.dataset.cwChip);cwRefresh()}});
-$('cwClear').addEventListener('click',()=>{if(!cwCanSelect())return;cwBets={};cwRefresh();cwSpeak('Board cleared. Choose any new spot!')});
-function cwSetRoundMessage(msg,win=false){$('cwRoundMessage').textContent=msg;$('cwRoundMessage').style.color=win?'#ffe398':'#e8dcff'}
-function cwRecover(){
- // Lost/restarted app in the middle of a round: refund virtual stakes, never keep half-spins.
- if(state.cwOpen&&!cwPending){const v=Number(state.cwOpen.stake)||0;
-  if(v>0 && Number.isSafeInteger(v) && Number.isSafeInteger(state.points+v)){
-   state.points+=v;state.entries.unshift({points:v,title:'Crazy Wheel • Interrupted round refunded',date:new Date().toISOString()});
-   state.entries=state.entries.slice(0,100)
-  }
-  delete state.cwOpen;save();
+ async function sync(payload){
+   if(busy||!active()||!window.play80ShowWallet)return;
+   busy=true;const version=generation;render();
+   try{
+     const data=await window.play80ShowWallet(payload||{});
+     if(version!==generation||!active())return;
+     round=data;deadline=performance.now()+Number(data.ms);
+     $('cwAvailable').textContent=data.balance-data.held_balance;
+     $('cwBoostView').textContent=data.boost+' ×'+data.factor;
+     notice(payload&&!data.accepted?'বেট গ্রহণ হয়নি। সময় ও ওয়ালেটের ব্যালেন্স দেখুন।':'');
+     if(data.settled&&shown!==data.id){
+       shown=data.id;const i=spots.findIndex(([k])=>k===data.outcome);
+       if(i>=0){rotation+=720+((360-i*45-rotation%360+360)%360);canvas.style.transition='transform 1.2s ease-out';canvas.style.transform='rotate('+rotation+'deg)';
+       $('cwLast').textContent=spots[i][1]+' ×'+data.multiplier;
+       if(enabled)sound.play().catch(()=>{});}
+     }
+     next=performance.now()+(data.settled?700:Math.max(100,data.ms));
+   }catch(error){if(version===generation){notice(error.message||'সংযোগ পাওয়া যায়নি');next=performance.now()+1200;round=null;deadline=0;}}
+   finally{busy=false;if(active())render();}
  }
-}
-function cwFinish(multiplier,description){
- if(!cwPending||cwPending.finished)return;
- cwPending.finished=true;
- const w=cwPending,picked=w.outcome,chosen=Number(w.bets[picked]||0);
- const extra=w.boostKey===picked?w.boostValue:1;
- const m=Math.min(500,Math.max(1,Math.floor(multiplier)));
- const payout=cwRules.payout(chosen,m,extra);
- if(!Number.isSafeInteger(payout)||payout>50000000){
-   // Defensive rollback for impossible future multiplier arithmetic.
-   state.points+=w.total;delete state.cwOpen;addGameEntry(w.total,'Crazy Wheel • invalid reward refunded');
-   cwSetRoundMessage('The result was invalid. Your coins were returned.');
- }else if(w.total===0){
-   cwSetRoundMessage('দর্শক রাউন্ডের ফলাফল: '+description);
- }else{
-   state.points+=payout;state.earned+=payout;state.games+=1;delete state.cwOpen;
-   state.entries.unshift({points:payout,title:'Crazy Wheel Show • '+description+(chosen?' • '+(m*extra)+'×':' • spectator'),date:new Date().toISOString()});
-   state.entries=state.entries.slice(0,100);save();
-   cwSetRoundMessage(chosen?(payout?'🎉 '+description+'! +'+payout+' কয়েন':'No prize this round.'):'Show finished: '+description+' — no matching spot selected.',payout>0);
+ for(const [key,label] of spots){
+   const button=document.createElement('button');button.type='button';button.dataset.spot=key;
+   button.append(document.createTextNode(label),document.createElement('small'));button.disabled=true;
+   button.onclick=()=>{if(!round||busy)return;const bytes=crypto.getRandomValues(new Uint8Array(16));bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+   const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+   void sync({p_round:round.id,p_chip:chip,p_spot:key,p_key:[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-')});};
+   $('cwBetChoices').append(button);
  }
- cwAutoFinish&&clearTimeout(cwAutoFinish);cwAutoFinish=null;cwStopBonusClock();$('cwBonusTimer').textContent='—';
- $('cwLast').textContent=cwTitle(picked);$('cwBonus').classList.add('hidden');
- cwBusy=false;cwBets={};cwPending=null;cwRemember(picked);cwSetPhase('result');cwRefresh();
- cwSpeak('ফলাফল: '+cwTitle(picked));
- if(cwAutoRunning&&screen==='crazyshow'&&!document.hidden){cwDeadline=Date.now()+4000;cwStopClock();cwTickTimer=setInterval(cwTick,200);}else{cwSetPhase('paused');}
-}
-let cwBonusClock=null,cwBonusDeadline=0;
-function cwStopBonusClock(){if(cwBonusClock!==null)clearInterval(cwBonusClock);cwBonusClock=null;}
-function cwClaimBonusAction(){if(!cwPending||cwPending.finished||cwPending.bonusAction)return false;cwPending.bonusAction=true;if(cwAutoFinish!==null)clearTimeout(cwAutoFinish);cwAutoFinish=null;cwStopBonusClock();$('cwBonusTimer').textContent='ফলাফল…';return true;}
-function cwFinishBonus(mult,what){if(!cwPending||cwPending.finished)return;cwFinish(mult,what)}
-function cwAutoBonus(){if(!cwClaimBonusAction())return;const out=cwPending.outcome;cwFinishBonus(cwPick(cwRules.bonuses[out]),cwTitle(out)+' auto-finished')}
-function cwBonusReady(){cwAutoFinish&&clearTimeout(cwAutoFinish);cwStopBonusClock();cwBonusDeadline=Date.now()+18000;const round=cwPending;const update=()=>{if(!round||cwPending!==round||round.finished||round.bonusAction){cwStopBonusClock();return;}$('cwBonusTimer').textContent=Math.max(0,Math.ceil((cwBonusDeadline-Date.now())/1000))+'s';};update();cwBonusClock=setInterval(update,200);cwAutoFinish=cwGuardedDelay(cwAutoBonus,18000)}
-function cwShowCoin(){
- $('cwBonusTitle').textContent='🪙 COIN FLIP BONUS';const stage=$('cwBonusGame');stage.replaceChildren();
- const coin=document.createElement('div');coin.className='cwCoin';coin.textContent='?';
- const desc=document.createElement('p');desc.textContent='A fictional host flips a golden virtual coin. The two faces have randomly assigned multipliers.';
- const goBtn=document.createElement('button');goBtn.textContent='🪙 FLIP THE COIN';goBtn.onclick=()=>{
-  if(!cwClaimBonusAction())return;goBtn.disabled=true;
-  const a=cwPick(cwRules.bonuses.coin),b=cwPick(cwRules.bonuses.coin);const side=cwRand(2),value=side?b:a;
-  coin.classList.add('flipping');cwSpeak('Let’s flip the coin! Gold '+a+' times, purple '+b+' times!');
-  cwGuardedDelay(()=>{coin.classList.remove('flipping');coin.textContent=value+'×';desc.textContent='Gold '+a+'× • Purple '+b+'× • Winning side: '+(side?'Purple':'Gold');cwFinishBonus(value,'Coin Flip '+value+'×')},1550);
- };stage.append(desc,coin,goBtn);cwBonusReady();
-}
-function cwShowHunt(){
- $('cwBonusTitle').textContent='🎯 TARGET HUNT BONUS';const stage=$('cwBonusGame');stage.replaceChildren();
- const info=document.createElement('p');info.textContent='Choose one mystery badge from 20. Each badge hides a preassigned multiplier.';
- const grid=document.createElement('div');grid.className='cwBonusGrid';
- const arr=Array.from({length:20},()=>cwPick(cwRules.bonuses.hunt));
- arr.forEach((value,i)=>{const btn=document.createElement('button');btn.type='button';btn.textContent=['⭐','💎','🍀','🎈','🌟'][i%5];btn.setAttribute('aria-label','Mystery badge '+(i+1));btn.onclick=()=>{
-  if(!cwClaimBonusAction())return;
-  Array.from(grid.children).forEach((b,j)=>{b.disabled=true;b.textContent=arr[j]+'×'});
-  btn.style.background='#ffdd86';btn.style.color='#351854';info.textContent='Badge '+(i+1)+' revealed '+value+'×.';
-  cwSpeak('Your target reveals '+value+' times!');cwGuardedDelay(()=>cwFinishBonus(value,'Target Hunt '+value+'×'),750);
- };grid.append(btn)});stage.append(info,grid);cwBonusReady();
-}
-function cwShowPachinko(){
- $('cwBonusTitle').textContent='🔵 PACHINKO BONUS';const stage=$('cwBonusGame');stage.replaceChildren();
- const info=document.createElement('p');info.textContent='Drop the glowing puck. It bounces through pegs into a virtual multiplier.';
- const board=document.createElement('div');board.className='cwPachinkoBoard';const peg=document.createElement('div');peg.className='cwPegBoard';for(let i=0;i<65;i++){const dot=document.createElement('i');peg.append(dot)}
- const values=cwRules.bonuses.pachinko;const stops=document.createElement('div');stops.className='cwPachinkoStops';values.forEach(v=>{const x=document.createElement('span');x.textContent=v+'×';stops.append(x)});
- const ball=document.createElement('div');ball.className='cwPachinkoBall';board.append(peg,stops,ball);
- const button=document.createElement('button');button.textContent='🔵 DROP THE PUCK';button.onclick=()=>{
-  if(!cwClaimBonusAction())return;button.disabled=true;
-  const landing=cwRand(8),value=values[landing];ball.style.left=((landing+.5)/8*100)+'%';ball.style.top='175px';
-  cwSpeak('And the ball drops through our lucky pegs!');cwGuardedDelay(()=>{stops.children[landing].style.background='#edc15b';info.textContent='The puck landed on '+value+'×.';cwFinishBonus(value,'Pachinko '+value+'×')},1850);
- };stage.append(info,board,button);cwBonusReady();
-}
-function cwShowMega(){
- $('cwBonusTitle').textContent='✨ CREDIT TIME';const stage=$('cwBonusGame');stage.replaceChildren();
- const info=document.createElement('p');info.textContent='Choose one of three virtual color pointers, then let the bonus wheel roll!';
- const wheel=document.createElement('div');wheel.className='cwMegaWheel';const wtxt=document.createElement('span');wtxt.textContent='CREDIT';wheel.append(wtxt);
- const colors=document.createElement('div');colors.className='cwColorFlappers';
- ['green','blue','gold'].forEach(color=>{
-  const b=document.createElement('button');b.type='button';b.dataset.cwFlapper=color;b.textContent=color.toUpperCase();
-  b.onclick=()=>{
-   if(!cwClaimBonusAction())return;
-   Array.from(colors.children).forEach(x=>x.disabled=true);wheel.classList.add('spinning');
-   cwSpeak('You selected '+color+'! Watch the mega wheel spin!');
-   const value=cwPick(cwRules.bonuses.mega);
-   cwGuardedDelay(()=>{wheel.classList.remove('spinning');wtxt.textContent=value+'×';info.textContent='The '+color+' pointer landed on '+value+'×!';cwFinishBonus(value,'Credit Time '+value+'×')},2200);
-  };colors.append(b)
- });stage.append(info,wheel,colors);cwBonusReady();
-}
-function cwShowGem(){
- $('cwBonusTitle').textContent='💎 GEM DRAW';const stage=$('cwBonusGame');stage.replaceChildren();
- const gems=document.createElement('div');gems.className='cwBonusGrid';
- cwRules.bonuses.gem.forEach((_,i)=>{
-  const gem=document.createElement('button');gem.type='button';gem.textContent='💎';gem.setAttribute('aria-label','Gem '+(i+1));
-  gem.onclick=()=>{
-   if(!cwClaimBonusAction())return;
-   for(const button of gems.children)button.disabled=true;
-   const value=cwPick(cwRules.bonuses.gem);gem.textContent=value+'×';
-   cwGuardedDelay(()=>cwFinishBonus(value,'Gem Draw '+value+'×'),750);
-  };
-  gems.append(gem);
- });
- stage.append(gems);cwBonusReady();
-}
-function cwShowBonus(outcome){
- cwSetPhase('bonus');$('cwBonus').classList.remove('hidden');
- if(outcome==='coin')cwShowCoin();else if(outcome==='hunt')cwShowHunt();else if(outcome==='pachinko')cwShowPachinko();else if(outcome==='gem')cwShowGem();else cwShowMega();
- cwSetRoundMessage('🎉 Bonus round unlocked: '+cwTitle(outcome)+'! Pick an action below.');
- cwSpeak('Welcome to the '+cwTitle(outcome)+' bonus round!');
- // Visual remains in view; preserve controls for replay only after settling.
- if(screen==='crazyshow'&&!document.hidden)$('cwBonus').scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-function cwAfterSpin(){
- if(!cwPending||cwPending.finished)return;
- cwSpinSound.pause();$('cwTopSlot').classList.remove('highlight');
- const out=cwPending.outcome;
- const result=$('cwWheelResult');result.textContent=cwRules.numbers.includes(out)?out+'×':cwTitle(out);result.hidden=false;
- if(out==='1'||out==='2'||out==='5'||out==='10')cwFinish(Number(out),cwTitle(out)+' number');
- else cwShowBonus(out);
-}
-function cwSpinRound(){
- if(!cwCanSelect())return;const total=cwSum();
- if(total>available()){cwBets={};cwStartSelection();return}
- const pickedIndex=cwRand(cwRoundChoices.length),outcome=cwRoundChoices[pickedIndex];
- const {key:boostKey,value:boostValue}=cwBoost;
- cwBusy=true;cwSetPhase('spin');cwRoundNum++;$('cwRoundCounter').textContent='ROUND '+cwRoundNum;
- cwPending={bets:{...cwBets},total,outcome,boostKey,boostValue,finished:false};
- // All wager state, pending state, and debit persist in one atomic localStorage value.
- if(total>0){state.points-=total;state.cwOpen={stake:total,started:new Date().toISOString()};state.entries.unshift({points:-total,title:'Crazy Wheel Show • '+total+' offline coins',date:new Date().toISOString()});state.entries=state.entries.slice(0,100);save();}cwRefresh();cwSwitchHost();cwAudienceUpdate();
- $('cwBonus').classList.add('hidden');
- $('cwTopSlot').classList.add('highlight');$('cwSlotTarget').textContent=cwTitle(boostKey);$('cwSlotMultiplier').textContent='×'+boostValue;
- cwSpeak('Spinning our original virtual show wheel! Good luck with your picks!');
- cwSetRoundMessage('The giant wheel is spinning… Your Top Slot is '+cwTitle(boostKey)+' ×'+boostValue);
- cwPlaySpin();
- const sector=360/cwRoundChoices.length;
- const target=(360-((pickedIndex+.5)*sector)%360)%360;
- const now=((cwRotation%360)+360)%360;const extra=(target-now+360)%360;
- cwRotation+=5*360+extra;
- const w=$('cwWheelCanvas');const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- w.style.transition=reduced?'none':'transform 3.8s cubic-bezier(.13,.78,.10,1)';w.style.transform='rotate('+cwRotation+'deg)';
- cwGuardedDelay(cwAfterSpin,reduced?0:3910);
-}
-$('cwSpin').addEventListener('click',()=>{if(cwAutoRunning){cwPauseShow();return;}cwAutoRunning=true;if(cwBusy){cwRefresh();return;}cwStartSelection();});
-function cwOnOpen(){
- cwRecover();cwDraw();cwRenderAudio();cwRefresh();cwSoundStart();
- if(!cwPending && screen==='crazyshow' && !document.hidden){
-  cwSwitchHost();cwAutoRunning=true;cwStartSelection();
+ for(const n of [10,25,50,100]){
+   const btn=document.createElement('button');btn.textContent=n;btn.classList.toggle('selected',chip===n);
+   btn.onclick=()=>{chip=n;for(const b of btn.parentNode.children)b.classList.toggle('selected',b===btn)};$('cwChipChoices').append(btn);
  }
-}
-const cwBaseGo=go;
-go=function(destination){if(destination!=='crazyshow'){cwSoundStop();cwPauseShow();}cwBaseGo(destination);document.body.classList.toggle('crazy-demo-screen',destination==='crazyshow');if(destination==='crazyshow')cwOnOpen()};
-cwBuildSpots();cwDraw();cwRenderAudio();cwRefresh();
+ function audioLabel(){$('cwAudioBtn').textContent=enabled?'Sound On':'Sound Off'}
+ $('cwAudioBtn').onclick=()=>{enabled=!enabled;localStorage.setItem('play80.crazy.sound.v35',enabled?'on':'off');audioLabel();};audioLabel();
+ function reset(){generation++;round=null;deadline=0;next=0;shown='';$('cwAvailable').textContent='—';$('cwLast').textContent='—';notice('');render();}
+ document.addEventListener('play80:screen-changed',reset);
+ document.addEventListener('visibilitychange',reset);
+ setInterval(()=>{if(active()){render();if(performance.now()>=next)void sync();}},150);
+})();
 
 // Game-only preferences and break timer; no account data is stored.
 (function(){
