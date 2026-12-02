@@ -34,25 +34,10 @@ assert(!show.includes('state.points')&&!show.includes('Target Hunt'));
 assert(show.includes('window.play80ShowWallet')&&show.includes('if(version!==generation||!active())return'));
 assert(show.includes('deadline-performance.now()')&&show.includes('data.accepted'));
 assert(html.includes('p8GameInteriorDesign'),'Premium game interior styling');
-for(const marker of ['p8DiceHigh','p8DiceSeven','p8DiceLow','diceRenderHistory','diceCancel','diceGroup(sum)','dicePractice.history.slice(0,12)'])assert(html.includes(marker),marker);
-const diceLogic=html.slice(html.indexOf('// Avatar Dice is a free probability practice'),html.indexOf('// Demo-only virtual point requests.'));
-assert(!/award\(|debitCoins\(|state\.points|\.rpc\(/.test(diceLogic),'Free dice practice cannot alter wallet');
-const groupSource=html.match(/function diceGroup\(sum\)\{[^}]+\}/)[0];
-const group=vm.runInNewContext(groupSource+';diceGroup');
-const outcomes=[0,0,0,0];
-for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)outcomes[group(a+b)]++;
-assert.deepEqual(outcomes,[0,15,6,15],'All 36 possible dice sums correctly classified');
-console.log('PASS: Avatar Dice sum grouping, wallet isolation and visual controls');
-
-// Every red pip face must be faithful to the actual die value.
-const pipSource=html.match(/const diceMiniPositions=Object\.freeze\((\[[^\n]+\])\);/)[1];
-const pipMap=JSON.parse(pipSource);
-for(let face=1;face<=6;face++){assert.equal(pipMap[face].length,face);assert.equal(new Set(pipMap[face]).size,face);assert(pipMap[face].every(p=>p>=0&&p<=8));}
-assert.deepEqual(pipMap[1],[4]);assert(html.includes('p8DiceMiniPip')&&html.includes('diceMiniFace(r.a),diceMiniFace(r.b)'));
-console.log('PASS: six accurate 3D-styled red-pip miniature dice faces');
-
+for(const marker of ['p8DiceHigh','p8DiceSeven','p8DiceLow','play80DiceWallet','dicePicker','diceTimer'])assert(html.includes(marker),marker);
+assert(!html.includes('id="rollBtn"'));
 // Game-only quality/break controls, lifecycle and one-shot bonus choice.
-for(const marker of ['p8GraphicsQuality','p8PlayTime','p8BreakMinutes','p8GamePerformance','flightAutoPlace','flightPreparing','play80FlightWallet'])assert(html.includes(marker),marker);
+for(const marker of ['p8GraphicsQuality','p8GamePerformance','flightAutoPlace','flightPreparing','play80FlightWallet'])assert(html.includes(marker),marker);
 assert(html.includes("auto.checked=false;repeat.checked=false;"),'Every flight visit begins with both switches off');
 assert(html.includes("if(screen!=='arcade')return;const g=arc.game;"),'Hidden controls cannot start round');
 console.log('PASS: game-only settings, flight lifecycle and bonus one-shot guards');

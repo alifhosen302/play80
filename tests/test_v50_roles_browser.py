@@ -356,30 +356,24 @@ try:
   page.wait_for_function("document.getElementById('cwBetTotal').textContent==='500'")
   assert wheel.locator('#cwAvailable').inner_text()=='0'
   page.locator('#globalBack').click()
-  wallet_before=page.locator('#headerCoins').inner_text()
+  dice_calls=[]
+  def avatar_round(route):
+   p=route.request.post_data_json or {}
+   if p.get('p_spot'):dice_calls.append((p['p_spot'],p['p_chip']))
+   route.fulfill(json={'id':'11111111-aaaa-4111-8111-111111111112','ms':5800,'bets':dict(dice_calls),'accepted':True,
+    'balance':300-sum(n for _,n in dice_calls),'held_balance':0,'previous':{'id':'older','a':2,'b':5,'won':0}})
+  page.route('**/rest/v1/rpc/play80_avatar_dice',avatar_round)
   catalog.locator('[data-open="dice"]').click()
   page.locator('#p8RulesAccept').click()
-  page.locator('#screen-dice').wait_for(state='visible')
-  assert page.locator('#choices [data-choice]').count()==3
-  page.locator('#choices [data-choice="2"]').click()
-  page.locator('#rollBtn').click()
-  page.wait_for_function("document.getElementById('diceCount').textContent==='1'")
-  assert page.locator('#diceHistory > .p8DiceHistoryRound').count()==1
-  mini=page.locator('#diceHistory .p8DiceMini')
-  assert mini.count()==2,'Two miniature dice for every result'
-  values=[int(mini.nth(i).get_attribute('data-face')) for i in range(2)]
-  assert sum(values)==int(page.locator('#diceHistory > .p8DiceHistoryRound').get_attribute('data-sum'))
-  for i,value in enumerate(values):
-   assert mini.nth(i).locator('.p8DiceMiniPip').count()==value
-   assert mini.nth(i).evaluate('(el)=>getComputedStyle(el).boxShadow')!='none'
-   assert 'radial-gradient' in mini.nth(i).locator('.p8DiceMiniPip').first.evaluate('(el)=>getComputedStyle(el).backgroundImage')
-  assert page.locator('#choices [data-result-match]').count()==1
-  assert page.locator('#headerCoins').inner_text()==wallet_before,'Practice must not change server wallet'
-  page.locator('#choices [data-choice="2"]').click()
-  page.locator('#rollBtn').click()
-  page.locator('#screen-dice > button.back[data-open="home"]').click()
-  page.wait_for_timeout(1200)
-  assert page.locator('#diceCount').inner_text()=='1','Leaving an animation must cancel the pending practice round'
+  page.locator('#diceChip').click()
+  page.locator('#diceAmount').fill('100')
+  page.locator('#diceApply').click()
+  for key in ['1','2','3']:
+   page.locator('#choices [data-choice="'+key+'"]').click()
+  page.wait_for_function("document.querySelector('#choices [data-choice=\\"3\\"] .diceBet').textContent.includes('১০০')")
+  assert dice_calls==[('low',100),('seven',100),('high',100)]
+  assert page.locator('#dieTwo').get_attribute('data-face')=='5'
+  page.locator('#globalBack').click()
   assert page.locator('#screen-home').is_visible()
   assert page.locator('#cloudOwnerEntry').is_hidden(),'Player must not access Owner panel'
   page.locator('#p8MenuButton').click()

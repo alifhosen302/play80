@@ -1046,6 +1046,12 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 @keyframes flightPulse{from{opacity:.65}45%,to{opacity:1}}
 .flightGoldCoin{position:fixed;z-index:9999;pointer-events:none;width:18px;height:18px;border:2px solid #ffe9ab;border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff7be,#eeb442 60%,#98581a);color:#d49a30;text-align:center;line-height:15px}
 @media(prefers-reduced-motion:reduce){#flightStage.flightPreparing #flightMeter{animation:none}}
+</style><style>
+#choices.p8DiceBoard{background:radial-gradient(ellipse,#8a514b,#512c33);border:2px solid #cfa35b;border-radius:20px;overflow:hidden;gap:0}
+#choices .diceBet{color:white;font-size:15px}#diceTimer{font-size:15px;color:white}
+.diceStakeRow,#dicePresets{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px auto}
+#diceChip,#dicePresets button{min-width:48px;min-height:48px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,#e1e3eb 65%,#9194a2);color:#28243b;border:3px double #878493;font-weight:800}
+#dicePicker{text-align:center}#diceAmount{width:8em}
 </style></head>
 <body class="p8-auth-locked">
 <div class="app">
@@ -1087,8 +1093,8 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
     </div>
     <p id="gameSearchCount" class="homeGameCount" role="status"></p>
     <div id="gameSearchEmpty" class="searchEmpty hidden">এই নামে কোনো গেম পাওয়া যায়নি।</div>
-    <details class="p8GamePreferences"><summary>গেম সেটিংস</summary><div class="p8PreferenceRow"><label for="p8GraphicsQuality">গ্রাফিক্স</label><select id="p8GraphicsQuality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div><div class="p8PreferenceRow"><span>এই সেশনে খেলার সময়</span><strong id="p8PlayTime">00:00</strong></div><div class="p8PreferenceRow"><label for="p8BreakMinutes">বিরতির স্মরণিকা</label><select id="p8BreakMinutes"><option value="0">বন্ধ</option><option value="15">১৫ মিনিট</option><option value="30">৩০ মিনিট</option><option value="60">৬০ মিনিট</option></select></div><p class="p8PreferenceNote">গ্রাফিক্স সেটিংস শুধু দৃশ্যমান প্রভাব বদলায়; গেমের ফল বা অ্যাকাউন্টের হিসাব নয়।</p></details>
-    <p class="homeDemoNote">গেমের কয়েন ভার্চুয়াল। নগদে রূপান্তর করা যায় না।</p>
+    <details class="p8GamePreferences"><summary>গেম সেটিংস</summary><div class="p8PreferenceRow"><label for="p8GraphicsQuality">গ্রাফিক্স</label><select id="p8GraphicsQuality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div></details>
+    
   </section>
 <section id="screen-crazyshow" class="screen hidden crazyShowScreen">
  <div class="cwHeader"><h1>Crazy Wheel Show</h1><button type="button" id="cwAudioBtn" class="cwAudioBtn">Sound On</button></div>
@@ -1102,14 +1108,12 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
   <div class="panel arcadePanel"><div class="arcadeBar"><span>🎟 FREE PLAY ONLY</span><b id="arcadeStakeLabel">10 COINS / ROUND</b></div><div class="arcadeHelp" id="arcadeHelp"></div><div id="arcadePlay" class="arcadePlay"></div><div id="arcadeStatus" class="result arcadeStatus" role="status" aria-live="polite">Select an action to play.</div><div id="arcadeActions" class="arcadeActions"></div><p class="gameHint">Random outcomes use the published game rules.</p></div>
   </section>
   <section id="screen-wheel" class="screen hidden"><button class="back" data-open="home">❮ All Games</button><div class="center"><h1 class="bigTitle">🎡 Spin Time</h1><p class="sub">Choose a free-play coin board. Your spin costs the selected virtual coins.</p></div><div class="panel"><div class="eyebrow center">CHOOSE SPIN BOARD · COINS</div><div class="boardPicker" id="boardPicker"><button type="button" class="boardBtn selected" data-stake="1">1</button><button type="button" class="boardBtn" data-stake="5">5</button><button type="button" class="boardBtn" data-stake="50">50</button><button type="button" class="boardBtn" data-stake="1000">1,000</button></div><div class="ruleStats"><span>💣 <strong>40%</strong> Bomb</span><span>⭐ <strong>30%</strong> 5×</span><span>🪙 <strong>30%</strong> 1×</span></div><div class="pointer"></div><div class="wheelWrap"><div class="wheelRot" id="wheelRot"><canvas id="wheelCanvas" width="680" height="680"></canvas></div><div class="wheelCenter">SPIN</div></div><div class="result" id="wheelResult">Choose a board and spin. Bomb pays 0.</div><button class="action" id="spinBtn">SPIN — 1 COIN</button><p class="gameHint">Bomb: lose the spin cost · 5× or 1×: win the amount shown<br>Virtual coins only • No cash value or withdrawal</p></div></section>
-  <section id="screen-dice" class="screen hidden p8-dice-studio"><button class="back" data-open="home">❮ All Games</button>
-<div class="p8DiceHeader"><div><small>PLAY80 · PRACTICE STUDIO</small><h1>Avatar Dice</h1></div><span id="diceRoundLabel">ROUND 01</span></div>
-<div class="p8DiceStage"><div class="p8DiceHost"><img src="crazy_host_mira.webp" alt="Fictional host"><div><b>Mira</b><small>কাল্পনিক হোস্ট</small></div></div><div class="p8DiceTray"><div class="diceArt" id="diceArt"><div class="diceCube" id="dieOne" aria-label="First die"></div><div class="diceCube" id="dieTwo" aria-label="Second die"></div></div></div><div id="dicePhase" role="status">একটি ফল অনুমান করুন</div></div>
-<div class="p8DiceBoard" id="choices"><button class="choice p8DiceHigh" data-choice="3" type="button"><strong>8–12</strong><small>HIGH</small></button><button class="choice p8DiceSeven" data-choice="2" type="button"><strong>7</strong><small>SEVEN</small></button><button class="choice p8DiceLow" data-choice="1" type="button"><strong>2–6</strong><small>LOW</small></button></div>
-<div class="result" id="diceResult" aria-live="polite">দুইটি ডাইসের যোগফল অনুমান করুন।</div><button class="action" id="rollBtn" disabled type="button">ROLL DICE</button>
-<div class="p8DiceStats"><div><small>সঠিক অনুমান</small><b id="diceCorrect">0</b></div><div><small>মোট রাউন্ড</small><b id="diceCount">0</b></div><div><small>শেষ যোগফল</small><b id="diceLast">—</b></div></div>
-<div class="p8DiceHistory"><div><b>সাম্প্রতিক ফল</b><small>এই সেশনের ফলাফল</small></div><div id="diceHistory"></div></div>
-<p class="p8PracticeNotice">বিনামূল্যের অনুশীলন। কোনো কয়েন বাজি, জমা, উত্তোলন বা Wallet পরিবর্তন নেই।</p></section>
+  <section id="screen-dice" class="screen hidden p8-dice-studio">
+<div class="p8DiceHeader"><div><h1>Avatar Dice</h1></div></div>
+<div class="p8DiceStage"><div class="p8DiceHost"><img src="crazy_host_mira.webp" alt="Fictional host"><div><b>Mira</b><small>কাল্পনিক হোস্ট</small></div></div><div class="p8DiceTray"><div class="diceArt" id="diceArt"><div class="diceCube" id="dieOne" aria-label="First die"></div><div class="diceCube" id="dieTwo" aria-label="Second die"></div></div></div><div id="dicePhase" role="status">—</div></div>
+<div class="p8DiceBoard" id="choices"><button class="choice p8DiceHigh" data-choice="3" type="button"><strong>8–12</strong><small>HIGH</small><b class="diceBet"></b></button><button class="choice p8DiceSeven" data-choice="2" type="button"><strong>7</strong><small id="diceTimer" aria-label="বেটের সময়"></small><b class="diceBet"></b></button><button class="choice p8DiceLow" data-choice="1" type="button"><strong>2–6</strong><small>LOW</small><b class="diceBet"></b></button></div>
+<div class="diceStakeRow"><button id="diceChip" aria-controls="dicePicker" aria-expanded="false">১০</button></div>
+<div id="dicePicker" hidden><div id="dicePresets"></div><label>কয়েন <input id="diceAmount" type="number" min="1" max="2147483647" inputmode="numeric" value="10"></label><button id="diceApply">বাছাই করুন</button></div><p role="status" id="diceError" hidden></p></section>
   <section id="screen-flight" class="screen hidden"><button class="back" data-open="home">❮ All Games</button><div class="flightAudioRow"><span>✦ SKY FLIGHT</span></div><div class="panel"><div class="flightStage" id="flightStage"><div class="flightStars"></div><div class="flightAtmosphere" aria-hidden="true"><i></i><i></i><i></i></div><svg class="flightSvg" viewBox="0 0 350 270" preserveAspectRatio="none" aria-hidden="true"><path id="flightCurve" d="M12 248 L12 248" fill="none" stroke="#eb80ff" stroke-width="4" stroke-linecap="round" /></svg><div id="planeIcon" class="planeIcon" aria-hidden="true"><span class="jetTrail"></span><svg class="jetSvg" viewBox="0 0 210 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="jetBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9d0"/><stop offset=".36" stop-color="#ffcf62"/><stop offset=".72" stop-color="#ab65e9"/><stop offset="1" stop-color="#4c2d97"/></linearGradient><linearGradient id="jetWing" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1dbff"/><stop offset=".45" stop-color="#be8fff"/><stop offset="1" stop-color="#603a9b"/></linearGradient><linearGradient id="jetWindow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8f9ff"/><stop offset="1" stop-color="#3279f1"/></linearGradient></defs><ellipse cx="106" cy="84" rx="74" ry="4" fill="#c778ff" opacity=".22"/><path d="M18 49 L7 28 L22 21 L46 45 L123 44 Q155 42 180 48 L202 55 L180 64 Q128 70 64 65 L27 68 Z" fill="url(#jetBody)" stroke="#fff0c6" stroke-width="2"/><path d="M88 48 L113 7 L137 8 L131 51 L125 58 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M79 58 L119 95 L146 91 L129 60 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M23 51 L11 34 L11 20 L34 42" fill="#ce80ff" stroke="#fff4cc" stroke-width="2"/><path d="M131 44 Q153 41 176 49 L159 53 L133 52 Z" fill="url(#jetWindow)" stroke="#fffbe7" stroke-width="2"/><path d="M42 65 L57 65 L52 75 L30 73 Z" fill="#5e397c"/><path d="M8 49 L25 48 L28 61 L8 63 Z" fill="#2e2558"/><path d="M8 51 L21 53 L19 59 L7 59 Z" fill="#57eeff" opacity=".95"/><path d="M140 58 L180 60" stroke="#ffe5a2" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="flightMeter" id="flightMeter">1.00×</div><div class="flightPhase" id="flightPhase">READY TO TAKE OFF</div><div class="flightMountains"></div></div><div class="statGrid"><div class="stat"><small>Best Flight</small><strong id="flightBest">1.00×</strong></div><div class="stat"><small>Last Flight</small><strong id="flightLast">—</strong></div></div><div class="flightControls"><div><label for="flightStake">PLAY COINS</label><input type="number" inputmode="numeric" id="flightStake" min="10" step="1" value="10" aria-label="Coins to play"></div><div><label for="flightAuto">AUTO CASH OUT (×)</label><input type="number" inputmode="decimal" id="flightAuto" min="1.15" max="29.99" step="0.01" value="1.50" aria-label="Auto cash out multiplier"></div></div><div class="flightPresets" id="flightPresets"><button class="flightPreset selected" data-flight-stake="10">10</button><button class="flightPreset" data-flight-stake="20">20</button><button class="flightPreset" data-flight-stake="50">50</button><button class="flightPreset" data-flight-stake="100">100</button><button class="flightPreset" data-flight-stake="1000">1,000</button><button class="flightPreset" data-flight-stake="5000">5,000</button></div><label class="flightAutoRow"><input type="checkbox" id="flightAutoToggle"><span>Auto Cash Out</span></label><label class="flightAutoRow"><input type="checkbox" id="flightAutoPlace"><span>Auto Place Bet</span></label><p id="flightStatus" role="status" hidden></p><div class="adminBtns" style="margin-top:10px"><button id="flightPlace" class="action secondary" disabled>Place Bet</button><button id="flightRecord" class="action secondary" disabled>✓ CASH OUT</button></div></div></section>
 <section id="screen-ludo" class="screen hidden">
  <button class="back" data-open="home">❮ All Games</button>
@@ -1555,7 +1559,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){} r
 function award(points,title){state.points+=points;state.earned+=points;state.games++;state.entries.unshift({points,title,date:new Date().toISOString()});state.entries=state.entries.slice(0,100);save()}
 function gift(points){state.points+=points;state.entries.unshift({points,title:'Free Points',date:new Date().toISOString()});state.entries=state.entries.slice(0,100);save();toast(points+' free points added')}
 function render(){const fmt=n=>Number(n).toLocaleString('en-US');$('walletPoints').textContent=fmt(state.points);$('totalGames').textContent=fmt(state.games);$('earnedPoints').textContent=fmt(state.earned);$('ledger').innerHTML='';if(!state.entries.length){$('ledger').innerHTML='<div class="empty">No game history yet</div>'}else{state.entries.forEach(row=>{const el=document.createElement('div');el.className='entry';const left=document.createElement('div');const strong=document.createElement('strong');strong.textContent=row.title;const when=document.createElement('div');when.className='when';try{when.textContent=new Date(row.date).toLocaleString('en-US')}catch(e){when.textContent=''}left.append(strong,when);const val=document.createElement('div');val.className='plus';val.textContent=(row.points>=0?'+':'')+fmt(row.points);if(row.points<0)val.style.color='#ffb6b6';el.append(left,val);$('ledger').appendChild(el)})}renderRequests()}
-const localPracticeScreens=new Set(['dice','arcade','ludo','2048','p8-practice','skill-preview']);
+const localPracticeScreens=new Set(['arcade','ludo','2048','p8-practice','skill-preview']);
 function go(name){if(['owner','profile','deposit','withdraw','admin'].includes(name))name='account';if(document.body.classList.contains('p8-auth-locked'))name='account';if(name!=='ludo')document.body.classList.remove('ludo-playing');screen=name;document.body.dataset.play80Screen=name;document.body.classList.toggle('p8-local-practice',localPracticeScreens.has(name));document.body.classList.toggle('play80-game-section',['home','crazyshow','arcade','wheel','dice','flight','ludo','chess','bet','tournament','2048','memory','p8-practice','skill-preview'].includes(name));document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('hidden',el.id!=='screen-'+name));document.querySelectorAll('.navBtn').forEach(el=>el.classList.toggle('active',el.dataset.open===name));window.scrollTo(0,0);document.dispatchEvent(new CustomEvent('play80:screen-changed',{detail:name}));}
 document.addEventListener('play80:menu-navigate',e=>{if(['account','remote-owner','owner-wallet','tournament','chess','2048','memory','p8-practice','skill-preview'].includes(e.detail))go(e.detail);});
 for(const name of localPracticeScreens){const view=$('screen-'+name);if(view){const marker=document.createElement('div');marker.className='p8-practice-marker';marker.textContent='অনুশীলন মোড · এখানকার পয়েন্ট মূল ওয়ালেট বা টার্নওভারে যোগ হয় না।';view.prepend(marker);}}
@@ -1610,67 +1614,47 @@ async function spin(){
  }finally{spinning=false;btn.disabled=false;}
 }
 function randomUnit(){try{if(window.crypto?.getRandomValues){const u=new Uint32Array(1);window.crypto.getRandomValues(u);return u[0]/4294967296}}catch(e){}return Math.random()}
-// Avatar Dice is a free probability practice; no wallet transaction.
-const avatarDiceSound=new Audio('dice_roll.wav');
-avatarDiceSound.preload='auto';
-const dicePractice={count:0,correct:0,history:[],timer:null,serial:0};
-function diceGroup(sum){return sum<7?1:sum===7?2:3}
-function diceFace(){return 1+Math.floor(randomUnit()*6)}
-function diceSetControls(){
- document.querySelectorAll('#choices [data-choice]').forEach(b=>{b.disabled=rolling;b.classList.toggle('selected',Number(b.dataset.choice)===choice)});
- $('rollBtn').disabled=rolling||!choice;
-}
-function setChoice(number){
- if(rolling||![1,2,3].includes(number))return;
- choice=number;document.querySelectorAll('#choices [data-choice]').forEach(b=>b.removeAttribute('data-result-match'));
- diceSetControls();$('dicePhase').textContent='অনুমান প্রস্তুত';$('diceResult').textContent='ROLL DICE চাপুন।';
-}
-// Explicit pip positions: each miniature depicts the exact settled die face.
-const diceMiniPositions=Object.freeze([[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]]);
-function diceMiniFace(value){
- if(!Number.isInteger(value)||value<1||value>6)throw new RangeError('Invalid dice face');
- const face=document.createElement('i');face.className='p8DiceMini';face.dataset.face=String(value);
- face.setAttribute('role','img');face.setAttribute('aria-label','Dice '+value);
- for(const p of diceMiniPositions[value]){
-  const pip=document.createElement('b');pip.className='p8DiceMiniPip';pip.style.gridRow=String(Math.floor(p/3)+1);pip.style.gridColumn=String(p%3+1);pip.setAttribute('aria-hidden','true');face.append(pip);
+// Avatar Dice uses only the server's round, dice and wallet receipt.
+(function(){
+ const keys=['low','seven','high'],buttons=Array.from($('choices').querySelectorAll('[data-choice]'));
+ const bn=n=>n.toLocaleString('bn-BD');
+ let chip=10,round=null,deadline=0,busy=false,active=false,epoch=0,next=0,last='',timer=null;
+ function notice(message){$('diceError').hidden=!message;$('diceError').textContent=message;}
+ function picker(open){$('dicePicker').hidden=!open;$('diceChip').setAttribute('aria-expanded',String(open));}
+ function choose(n){if(!Number.isSafeInteger(n)||n<1||n>2147483647){notice('সঠিক পূর্ণসংখ্যা লিখুন।');return;}
+  chip=n;$('diceChip').textContent=bn(n);$('diceAmount').value=n;notice('');picker(false);}
+ $('diceChip').onclick=()=>picker($('dicePicker').hidden);
+ $('diceApply').onclick=()=>choose(Number($('diceAmount').value));
+ for(const n of [10,20,50,100,200,500]){
+  const b=document.createElement('button');b.textContent=bn(n);b.dataset.chip=n;b.onclick=()=>choose(n);$('dicePresets').append(b);
  }
- return face;
-}
-function diceRenderHistory(){
- $('diceCorrect').textContent=String(dicePractice.correct);$('diceCount').textContent=String(dicePractice.count);
- $('diceLast').textContent=dicePractice.history[0]?.sum??'—';
- $('diceRoundLabel').textContent='ROUND '+String(dicePractice.count+1).padStart(2,'0');
- $('diceHistory').replaceChildren(...dicePractice.history.map(r=>{const e=document.createElement('span');e.className='p8DiceHistoryRound';e.dataset.sum=String(r.sum);e.textContent=String(r.sum);const pair=document.createElement('small');pair.className='p8DiceMiniPair';pair.append(diceMiniFace(r.a),diceMiniFace(r.b));e.append(pair);return e;}));
-}
-function diceCancel(){
- dicePractice.serial++;if(dicePractice.timer!==null)clearInterval(dicePractice.timer);dicePractice.timer=null;
- avatarDiceSound.pause();
- rolling=false;choice=0;$('diceArt').classList.remove('diceRolling');diceSetControls();$('dicePhase').textContent='একটি ফল অনুমান করুন';$('diceResult').textContent='দুইটি ডাইসের যোগফল অনুমান করুন।';
-}
-function roll(){
- if(rolling||!choice||screen!=='dice')return;
- const selected=choice,serial=++dicePractice.serial,a=diceFace(),b=diceFace();
- rolling=true;diceSetControls();$('diceArt').classList.add('diceRolling');$('dicePhase').textContent='ROLLING…';$('diceResult').textContent='ডাইস ঘুরছে…';
- try{avatarDiceSound.currentTime=0;avatarDiceSound.play().catch(()=>{});}catch(_){}
- let updates=0;dicePractice.timer=setInterval(()=>{
-  if(serial!==dicePractice.serial||screen!=='dice'||document.hidden){diceCancel();return;}
-  if(updates%3===0){show3dDice(0,diceFace());show3dDice(1,diceFace());}
-  if(++updates<10)return;
-  clearInterval(dicePractice.timer);dicePractice.timer=null;
-  avatarDiceSound.pause();
-  show3dDice(0,a);show3dDice(1,b);$('diceArt').classList.remove('diceRolling');
-  const sum=a+b,group=diceGroup(sum),matched=group===selected;
-  dicePractice.count++;if(matched)dicePractice.correct++;
-  dicePractice.history.unshift({a,b,sum});dicePractice.history=dicePractice.history.slice(0,12);diceRenderHistory();
-  document.querySelectorAll('#choices [data-choice]').forEach(btn=>btn.toggleAttribute('data-result-match',Number(btn.dataset.choice)===group));
-  $('diceResult').className=matched?'result win':'result';
-  $('diceResult').textContent=a+' + '+b+' = '+sum+' · '+(matched?'সঠিক অনুমান':'অনুমান মেলেনি');
-  $('dicePhase').textContent='ফলাফল প্রকাশিত';rolling=false;choice=0;diceSetControls();
- },100);
-}
-document.addEventListener('play80:screen-changed',e=>{if(e.detail!=='dice'&&rolling)diceCancel();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&rolling)diceCancel();});
-
+ function paint(){
+  const ms=Math.max(0,deadline-performance.now());$('diceTimer').textContent=round?bn(Math.ceil(ms/1000))+' সে':'—';
+  for(const b of buttons){const amt=round?.bets?.[keys[Number(b.dataset.choice)-1]]||0;
+   b.querySelector('.diceBet').textContent=amt?'● '+bn(amt):'';b.disabled=busy||!round||!ms;}
+ }
+ async function sync(spot){
+  if(!active||busy||!window.play80DiceWallet)return;
+  const version=epoch;busy=true;paint();
+  try{
+   const payload={};if(spot){const bytes=crypto.getRandomValues(new Uint8Array(16));bytes[6]=bytes[6]&15|64;bytes[8]=bytes[8]&63|128;
+    const hex=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');
+    Object.assign(payload,{p_round:round.id,p_spot:spot,p_chip:chip,p_key:[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-')});}
+   const data=await window.play80DiceWallet(payload);if(version!==epoch||!active)return;
+   round=data;deadline=performance.now()+Number(data.ms);next=Math.max(deadline,performance.now()+100);
+   notice(spot&&!data.accepted?'বেট গ্রহণ হয়নি। সময় ও ব্যালেন্স দেখুন।':'');
+   const result=data.previous;
+   if(result&&last!==result.id){last=result.id;show3dDice(0,result.a);show3dDice(1,result.b);
+    $('dicePhase').textContent=bn(result.a)+' + '+bn(result.b)+' = '+bn(result.a+result.b)+(result.won?' · ফেরত '+bn(result.won)+' কয়েন':'');}
+  }catch(e){if(version===epoch){round=null;notice(e.message);next=performance.now()+1200;}}
+  finally{busy=false;if(active)paint();}
+ }
+ function tick(){paint();if(performance.now()>=next)void sync();}
+ function visit(){const open=screen==='dice'&&!document.hidden;if(open===active)return;active=open;epoch++;clearInterval(timer);round=null;next=0;last='';picker(false);notice('');
+  $('dicePhase').textContent='—';if(open){tick();timer=setInterval(tick,100);}}
+ for(const b of buttons)b.onclick=()=>{if(round&&!busy&&deadline>performance.now())void sync(keys[Number(b.dataset.choice)-1]);};
+ document.addEventListener('visibilitychange',visit);document.addEventListener('play80:screen-changed',visit);
+})();
 // Demo-only virtual point requests. No real-money transaction processing.
 function pendingHeld(){return state.requests.reduce((sum,r)=>sum+(r.type==='withdraw'&&r.status==='pending'&&Number.isSafeInteger(r.amount)&&r.amount>0?r.amount:0),0)}
 function available(){return Math.max(0,state.points-pendingHeld())}
@@ -2911,32 +2895,17 @@ $('demoWithdrawUnderstand').addEventListener('click',()=>{$('demoWithdrawNotice'
 
 // Game-only preferences and break timer; no account data is stored.
 (function(){
- const quality=$('p8GraphicsQuality'),minutes=$('p8BreakMinutes');
+ const quality=$('p8GraphicsQuality');
  const read=(k,d)=>{try{return localStorage.getItem(k)||d}catch(_){return d}};
  const write=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
  const apply=()=>{document.body.dataset.p8Graphics=['low','medium','high'].includes(quality.value)?quality.value:'medium';write('p8.graphics',quality.value)};
  const stored=read('p8.graphics',window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'low':'medium');
  quality.value=['low','medium','high'].includes(stored)?stored:'medium';apply();quality.addEventListener('change',apply);
- const storedBreak=read('p8.break.minutes','30');minutes.value=['0','15','30','60'].includes(storedBreak)?storedBreak:'30';
- const gameScreens=new Set(['wheel','dice','flight','ludo','crazyshow','arcade','bet','chess','2048','memory','p8-practice','skill-preview']);
- let elapsed=0,sinceBreak=0,last=performance.now(),previous=screen;
- const dialog=document.createElement('dialog');dialog.className='p8BreakDialog';dialog.innerHTML='<strong>একটু বিরতি নিন</strong><p>খেলার সময়ের স্মরণিকা। চাইলে এখন হোমে ফিরতে পারেন।</p><button type="button" data-break-home>হোমে ফিরুন</button><button type="button" data-break-close>বন্ধ করুন</button>';
- document.body.append(dialog);
- dialog.querySelector('[data-break-home]').onclick=()=>{dialog.close();go('home')};dialog.querySelector('[data-break-close]').onclick=()=>dialog.close();
- minutes.addEventListener('change',()=>{write('p8.break.minutes',minutes.value);sinceBreak=0});
- function tick(){const now=performance.now(),delta=Math.max(0,Math.min(2000,now-last));last=now;
-  if(!document.hidden&&gameScreens.has(previous)&&!dialog.open){elapsed+=delta;sinceBreak+=delta;}
-  const sec=Math.floor(elapsed/1000);$('p8PlayTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
-  const limit=Number(minutes.value)*60000;if(limit>0&&sinceBreak>=limit&&gameScreens.has(screen)&&!dialog.open&&!document.hidden){sinceBreak=0;if(typeof dialog.showModal==='function')dialog.showModal();}
-  previous=screen;
- }
- document.addEventListener('play80:screen-changed',()=>{tick();previous=screen;});
- document.addEventListener('visibilitychange',()=>{last=performance.now();previous=screen;});
- setInterval(tick,1000);
+
 })();
 
 
-document.querySelectorAll('[data-open]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.open)));document.querySelectorAll('[data-choice]').forEach(el=>el.addEventListener('click',()=>setChoice(Number(el.dataset.choice))));document.querySelectorAll('[data-stake]').forEach(b=>b.addEventListener('click',()=>setWheelStake(Number(b.dataset.stake))));$('spinBtn').addEventListener('click',spin);$('rollBtn').addEventListener('click',roll);$('gift100').addEventListener('click',()=>gift(100));$('gift500').addEventListener('click',()=>gift(500));window.addEventListener('popstate',play80Back);window.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();play80Back()}});drawWheel();render();go('home');
+document.querySelectorAll('[data-open]').forEach(el=>el.addEventListener('click',()=>go(el.dataset.open)));document.querySelectorAll('[data-stake]').forEach(b=>b.addEventListener('click',()=>setWheelStake(Number(b.dataset.stake))));$('spinBtn').addEventListener('click',spin);$('gift100').addEventListener('click',()=>gift(100));$('gift500').addEventListener('click',()=>gift(500));window.addEventListener('popstate',play80Back);window.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();play80Back()}});drawWheel();render();go('home');
 window.Play80LudoView={
  state:()=>ludo,sound:()=>ludoSfxEnabled,$,ludoColor,ludoLabel,ludoActions,ludoPos,turnPlayer,moveLudoPawn,ludoRoll,LUDO_DICE_PIP_POS,LUDO_LANES,
  open(){go('ludo');newLudo('bot');ludo.arenaBot=true;beginLudoMatch();},
