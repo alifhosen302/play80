@@ -370,7 +370,7 @@ try:
   page.locator('#diceApply').click()
   for key in ['1','2','3']:
    page.locator('#choices [data-choice="'+key+'"]').click()
-  page.wait_for_function("document.querySelector('#choices [data-choice=\\"3\\"] .diceBet').textContent.includes('১০০')")
+  page.wait_for_function("document.querySelector('.p8DiceHigh .diceBet').textContent.includes('১০০')")
   assert dice_calls==[('low',100),('seven',100),('high',100)]
   assert page.locator('#dieTwo').get_attribute('data-face')=='5'
   page.locator('#globalBack').click()
