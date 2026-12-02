@@ -74,7 +74,11 @@ jobs:
             printf '%s  %s\n' 'fb49cb1c1dc0875b8860e9986b6ab0be6d19706e39a1eb54aca2358c3062ecc3' "$old" | sha256sum -c -
             code=63
           fi
-          echo "PLAY80_VERSION_CODE=$((code + 1))" >> "$GITHUB_ENV"
+          # Private test deliveries can be newer than the published baseline.
+          next=$((code + 1))
+          run_code=$((1000 + GITHUB_RUN_NUMBER))
+          (( next >= run_code )) || next=$run_code
+          echo "PLAY80_VERSION_CODE=$next" >> "$GITHUB_ENV"
       - name: Verify permanent key against the release, then build and sign
         shell: bash
         env:

@@ -4,6 +4,7 @@ declare u uuid:=gen_random_uuid(); k uuid:=gen_random_uuid(); r jsonb; id uuid; 
 begin
  insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,is_anonymous) values(u,u::text||'@example.invalid',now(),'{"role":"player"}',jsonb_build_object('full_name','Wheel Fixture','address','Fixture address','phone_number','01700000000','username','fixture_'||left(replace(u::text,'-',''),12)),false);
  insert into public.demo_wallets(user_id,balance,held_balance) values(u,100,0) on conflict(user_id) do update set balance=100,held_balance=0;
+ insert into public.turnover_records(user_id,required,completed) values(u,100,0) on conflict(user_id) do update set required=100,completed=0,closed_at=null;
  perform set_config('request.jwt.claim.sub',u::text,true);
  r:=public.play80_show_wallet(); id:=(r->>'id')::uuid;
  if r->>'outcome' is not null then raise exception 'early reveal'; end if;
@@ -21,6 +22,7 @@ begin
  r:=public.play80_show_wallet(id,'2',25,gen_random_uuid());
  update private.show_sessions set outcome='5',deadline=now()-interval '1 second' where user_id=u;
  perform private.play80_settle_show(u); r:=public.play80_show_wallet();
+ if (select completed from public.turnover_records where user_id=u)<>10 then raise exception 'net win turnover failed'; end if;
  if (r->>'balance')::int<>85 then raise exception 'loss settlement'; end if;
 end $test$;
 rollback;

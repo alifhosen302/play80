@@ -309,6 +309,25 @@ try:
   carnival_icon=catalog.locator('[data-game-id="carnival"] .p8PremiumIcon')
   assert 'play80_crazyshow_premium.svg' in crazy_icon.evaluate('(el)=>getComputedStyle(el).backgroundImage')
   assert crazy_icon.evaluate('(el)=>getComputedStyle(el).backgroundImage')!=carnival_icon.evaluate('(el)=>getComputedStyle(el).backgroundImage')
+  def wheel_wallet(route):
+   args=route.request.post_data_json or {}
+   placed=args.get('p_spot')=='1'
+   route.fulfill(json={'id':'11111111-1111-4111-8111-111111111111','ms':5900,'boost':'5','factor':2,
+    'settled':False,'bets':{'1':10} if placed else {},'accepted':placed,
+    'balance':90 if placed else 100,'held_balance':0})
+  page.route('**/rest/v1/rpc/play80_show_wallet',wheel_wallet)
+  catalog.locator('[data-open="crazyshow"]').click()
+  page.locator('#p8RulesAccept').click()
+  wheel=page.locator('#screen-crazyshow')
+  wheel.wait_for(state='visible')
+  spots=wheel.locator('#cwBetChoices button')
+  assert spots.count()==8
+  assert spots.first.bounding_box()['height']>=80
+  assert wheel.locator('#cwRoundClock').evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)')>=32
+  spots.first.click()
+  page.wait_for_function("document.getElementById('cwBetTotal').textContent==='10'")
+  assert wheel.locator('#cwAvailable').inner_text()=='90'
+  page.evaluate("go('home')")
   wallet_before=page.locator('#headerCoins').inner_text()
   catalog.locator('[data-open="dice"]').click()
   page.locator('#p8RulesAccept').click()
