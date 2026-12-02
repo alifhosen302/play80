@@ -156,7 +156,7 @@ function installPlay80Campaigns(db, user) {
     panel.innerHTML = `<h2>পপআপ ছবি</h2>
       <div class="play80-poster-list"></div>
       <section data-gallery-preview hidden><h3 data-gallery-name></h3><div data-gallery-art></div>
-      <button type="button" data-poster-remove>ছবি মুছুন</button></section>
+      <button type="button" data-poster-remove>ছবি মুছুন</button><span data-confirm-remove hidden><span></span> <button type="button" data-yes>হ্যাঁ, মুছুন</button> <button type="button" data-no>বাতিল</button></span></section>
       <form><h3>নতুন ছবি যোগ করুন</h3>
       <label>ছবি বাছাই <input type="file" name="poster" accept="image/png,image/jpeg,image/webp" multiple required></label>
       <label><input name="activate" type="checkbox" checked> আপলোড শেষে গেমের পপআপে চালু করুন</label>
@@ -169,6 +169,8 @@ function installPlay80Campaigns(db, user) {
     const form = panel.querySelector('form');
     const submit = form.querySelector('button');
     const status = panel.querySelector('[role=status]');
+    const confirmation = preview.querySelector("[data-confirm-remove]");
+    let preparing = Promise.resolve(), submitting = false;
     let selected, selection = 0, staged = [], upload = 0;
     if (!rows.length) list.textContent = 'এখনো কোনো ছবি নেই।';
     for (const row of rows) {
@@ -177,6 +179,7 @@ function installPlay80Campaigns(db, user) {
       item.textContent = row.name + (row.active ? ' · সক্রিয়' : '');
       item.onclick = async () => {
         const request = ++selection;
+        confirmation.hidden = true;
         selected = row;
         preview.hidden = false;
         preview.querySelector('[data-gallery-name]').textContent = row.name;
@@ -190,9 +193,16 @@ function installPlay80Campaigns(db, user) {
       };
       list.append(item);
     }
-    remove.onclick = async () => {
+    remove.onclick = () => {
+      if (!selected || !valid()) return;
+      confirmation.firstElementChild.textContent = "“" + selected.name + "” ছবিটি স্থায়ীভাবে মুছবেন?";
+      confirmation.hidden = false;
+    };
+    confirmation.querySelector("[data-no]").onclick = () => { confirmation.hidden = true; };
+    confirmation.querySelector("[data-yes]").onclick = async () => {
       const row = selected;
-      if (!row || !valid() || !window.confirm('“' + row.name + '” ছবিটি স্থায়ীভাবে মুছবেন?')) return;
+      if (!row || !valid() || confirmation.hidden || remove.disabled) return;
+      confirmation.hidden = true;
       remove.disabled = true;
       try {
         await db(rowPath(row.id), 'DELETE');
@@ -203,13 +213,14 @@ function installPlay80Campaigns(db, user) {
       finally { remove.disabled = false; }
     };
     submit.disabled = true;
-    form.elements.poster.onchange = async () => {
+    const prepareSelection = async () => {
       const request = ++upload;
       const files = Array.from(form.elements.poster.files);
       staged = []; submit.disabled = true; status.textContent = '';
       const uploadPreview = form.querySelector('[data-upload-preview]');
       uploadPreview.replaceChildren();
       if (files.length > 12) { status.textContent = 'একবারে সর্বোচ্চ ১২টি ছবি বাছাই করুন।'; return; }
+      submit.disabled = !files.length;
       if(files.length) status.textContent = 'ছবি প্রস্তুত হচ্ছে…';
       const accepted = [], errors = [], registered = new Set(rows.map(row => row.image_key)), seen = new Set();
       for (const [index,file] of files.entries()) {
@@ -231,9 +242,18 @@ function installPlay80Campaigns(db, user) {
       submit.disabled = !staged.length;
       status.textContent = [staged.length + 'টি ছবি প্রস্তুত।', ...errors].join(' ');
     };
+    form.elements.poster.onchange = () => { preparing = prepareSelection(); };
     form.onsubmit = async event => {
       event.preventDefault();
-      if (!staged.length || !valid() || submit.disabled) return;
+      if (submitting || !valid()) return;
+      submitting = true;
+      form.elements.poster.disabled = true;
+      await preparing;
+      if (!staged.length || !valid()) {
+        submitting = false;
+        form.elements.poster.disabled = false;
+        return;
+      }
       const activate = form.elements.activate.checked;
       submit.disabled = true;
       form.elements.poster.disabled = true;
@@ -265,6 +285,7 @@ function installPlay80Campaigns(db, user) {
         if (message) message.textContent = added + 'টি ছবি আপলোড হয়েছে। ' + settingError;
         return;
       }
+      submitting = false;
       staged = remaining;
       status.textContent = [added + 'টি আপলোড হয়েছে।', settingError, ...errors].filter(Boolean).join(' ');
       submit.disabled = !remaining.length;
