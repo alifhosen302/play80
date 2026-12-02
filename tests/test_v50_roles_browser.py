@@ -331,7 +331,7 @@ try:
   spots.last.click()
   page.wait_for_function("document.getElementById('cwBetTotal').textContent==='500'")
   assert wheel.locator('#cwAvailable').inner_text()=='500'
-  page.evaluate("go('home')")
+  page.locator('#globalBack').click()
   wallet_before=page.locator('#headerCoins').inner_text()
   catalog.locator('[data-open="dice"]').click()
   page.locator('#p8RulesAccept').click()
