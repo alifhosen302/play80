@@ -309,6 +309,27 @@ try:
   carnival_icon=catalog.locator('[data-game-id="carnival"] .p8PremiumIcon')
   assert 'play80_crazyshow_premium.svg' in crazy_icon.evaluate('(el)=>getComputedStyle(el).backgroundImage')
   assert crazy_icon.evaluate('(el)=>getComputedStyle(el).backgroundImage')!=carnival_icon.evaluate('(el)=>getComputedStyle(el).backgroundImage')
+  flight_bets=[]
+  def flight_wallet(route):
+   args=route.request.post_data_json or {}
+   if args.get('p_action')=='bet':
+    flight_bets.append(args)
+   route.fulfill(json={'id':'11111111-aaaa-4111-8111-111111111111','phase':'betting',
+    'elapsed_ms':-5900,'stake':10 if flight_bets else 0,'paid':None,'best':100,'last':None,
+    'cents':100,'balance':90 if flight_bets else 100,'held_balance':0})
+  page.route('**/rest/v1/rpc/play80_flight_wallet',flight_wallet)
+  for visit in range(2):
+   catalog.locator('[data-open="flight"]').click()
+   page.locator('#p8RulesAccept').click()
+   page.wait_for_function("document.getElementById('flightStage').classList.contains('flightPreparing')")
+   assert not page.locator('#flightAutoPlace').is_checked()
+   assert not page.locator('#flightAutoToggle').is_checked()
+   if visit==0:
+    page.locator('#flightAutoToggle').check()
+    page.locator('#flightAutoPlace').check()
+    page.wait_for_function("document.getElementById('flightStatus').textContent.includes('10')")
+    assert len(flight_bets)==1 and flight_bets[0]['p_auto']==150
+   page.locator('#globalBack').click()
   def wheel_wallet(route):
    args=route.request.post_data_json or {}
    placed=args.get('p_spot')=='mega' and args.get('p_chip')==500

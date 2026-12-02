@@ -52,8 +52,8 @@ assert.deepEqual(pipMap[1],[4]);assert(html.includes('p8DiceMiniPip')&&html.incl
 console.log('PASS: six accurate 3D-styled red-pip miniature dice faces');
 
 // Game-only quality/break controls, lifecycle and one-shot bonus choice.
-for(const marker of ['p8GraphicsQuality','p8PlayTime','p8BreakMinutes','p8GamePerformance','flightPause','flightResume','flightDeadline=performance.now()+6000'])assert(html.includes(marker),marker);
-assert(html.includes("if(screen!=='flight'||document.hidden){flightPause();return;}"),'Background flight is paused');
+for(const marker of ['p8GraphicsQuality','p8PlayTime','p8BreakMinutes','p8GamePerformance','flightAutoPlace','flightPreparing','play80FlightWallet'])assert(html.includes(marker),marker);
+assert(html.includes("auto.checked=false;repeat.checked=false;"),'Every flight visit begins with both switches off');
 assert(html.includes("if(screen!=='arcade')return;const g=arc.game;"),'Hidden controls cannot start round');
 console.log('PASS: game-only settings, flight lifecycle and bonus one-shot guards');
 

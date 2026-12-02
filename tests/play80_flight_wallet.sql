@@ -1,0 +1,30 @@
+begin;
+do $test$
+declare u uuid:=gen_random_uuid(); k uuid:=gen_random_uuid(); r jsonb; id uuid; b bigint; w bigint;
+begin
+ insert into auth.users(id,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,is_anonymous) values(u,u::text||'@example.invalid',now(),'{"role":"player"}',jsonb_build_object('full_name','Wheel Fixture','address','Fixture address','phone_number','01700000000','username','fixture_'||left(replace(u::text,'-',''),12)),false);
+ insert into public.demo_wallets(user_id,balance,held_balance) values(u,100,0) on conflict(user_id) do update set balance=100,held_balance=0;
+ insert into public.turnover_records(user_id,required,completed) values(u,100,0) on conflict(user_id) do update set required=100,completed=0,closed_at=null;
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ r:=public.play80_flight_wallet(); id:=(r->>'id')::uuid;
+ if r->>'phase'<>'betting' or r ? 'crash_at' then raise exception 'invalid countdown'; end if;
+ r:=public.play80_flight_wallet('bet',id,20,150);
+ r:=public.play80_flight_wallet('bet',id,20,150);
+ if (r->>'balance')::int<>80 then raise exception 'double debit'; end if;
+ update private.flight_sessions set launch=now()-interval '10 seconds',crash_at=now()-interval '2 seconds',crash_cents=250 where user_id=u;
+ perform private.play80_flight_settle(u);perform private.play80_flight_settle(u);
+ r:=public.play80_flight_wallet();
+ if (r->>'balance')::int<>110 then raise exception 'offline auto settlement'; end if;
+ id:=(r->>'id')::uuid;r:=public.play80_flight_wallet('bet',id,10,null);
+ update private.flight_sessions set launch=now()-interval '2 seconds',crash_at=now()+interval '8 seconds',crash_cents=400 where user_id=u;
+ r:=public.play80_flight_wallet('cash',id);b:=(r->>'balance')::int;
+ r:=public.play80_flight_wallet('cash',id);
+ if b<113 or (r->>'balance')::int<>b then raise exception 'manual settlement'; end if;
+ update private.flight_sessions set crash_at=now()-interval '3 seconds' where user_id=u;
+ r:=public.play80_flight_wallet();id:=(r->>'id')::uuid;
+ r:=public.play80_flight_wallet('bet',id,10,150);
+ update private.flight_sessions set launch=now()-interval '3 seconds',crash_at=now()-interval '1 second',crash_cents=150 where user_id=u;
+ r:=public.play80_flight_wallet('cash',id);
+ if (r->>'paid')::int<>0 or (r->>'balance')::int<>b-10 then raise exception 'late cash or crash tie'; end if;
+end $test$;
+rollback;

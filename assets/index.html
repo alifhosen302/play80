@@ -1040,6 +1040,12 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 .cwFour{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #cwBetChoices .cwFour>[data-group]{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;min-height:0;padding:0;display:flex;flex-direction:column;justify-content:center;align-items:center;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0;border-radius:0;background:conic-gradient(from 0deg,#f0c77c 0 90deg,#bf893d 90deg 180deg,#d5a856 180deg 270deg,#ffe4a8 270deg);color:#291629;line-height:1.05}
 #cwBetChoices [data-group] span{font-size:11px}#cwBetChoices [data-group] b{position:static;font-size:15px;background:none;color:inherit}
+</style><style>
+#flightStage.flightPreparing #planeIcon,#flightStage.flightPreparing .flightSvg{visibility:hidden}
+#flightStage.flightPreparing #flightMeter{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);font-size:clamp(58px,16vw,94px);animation:flightPulse 1s ease-out infinite}
+@keyframes flightPulse{from{opacity:.65}45%,to{opacity:1}}
+.flightGoldCoin{position:fixed;z-index:9999;pointer-events:none;width:18px;height:18px;border:2px solid #ffe9ab;border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff7be,#eeb442 60%,#98581a);color:#d49a30;text-align:center;line-height:15px}
+@media(prefers-reduced-motion:reduce){#flightStage.flightPreparing #flightMeter{animation:none}}
 </style></head>
 <body class="p8-auth-locked">
 <div class="app">
@@ -1104,7 +1110,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 <div class="p8DiceStats"><div><small>সঠিক অনুমান</small><b id="diceCorrect">0</b></div><div><small>মোট রাউন্ড</small><b id="diceCount">0</b></div><div><small>শেষ যোগফল</small><b id="diceLast">—</b></div></div>
 <div class="p8DiceHistory"><div><b>সাম্প্রতিক ফল</b><small>এই সেশনের ফলাফল</small></div><div id="diceHistory"></div></div>
 <p class="p8PracticeNotice">বিনামূল্যের অনুশীলন। কোনো কয়েন বাজি, জমা, উত্তোলন বা Wallet পরিবর্তন নেই।</p></section>
-  <section id="screen-flight" class="screen hidden"><button class="back" data-open="home">❮ All Games</button><div class="center"><h1 class="bigTitle">✈ Sky Flight</h1><p class="sub">Join the countdown, watch the multiplier and cash out before the crash.</p></div><div class="flightAudioRow"><span>✦ SKY FLIGHT • LIVE ROUND</span><button id="flightMusicToggle" type="button" class="flightMusicToggle" aria-pressed="true">🔊 Music On</button></div><div class="panel"><div class="flightStage" id="flightStage"><div class="flightStars"></div><div class="flightAtmosphere" aria-hidden="true"><i></i><i></i><i></i></div><svg class="flightSvg" viewBox="0 0 350 270" preserveAspectRatio="none" aria-hidden="true"><path id="flightCurve" d="M12 248 L12 248" fill="none" stroke="#eb80ff" stroke-width="4" stroke-linecap="round" /></svg><div id="planeIcon" class="planeIcon" aria-hidden="true"><span class="jetTrail"></span><svg class="jetSvg" viewBox="0 0 210 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="jetBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9d0"/><stop offset=".36" stop-color="#ffcf62"/><stop offset=".72" stop-color="#ab65e9"/><stop offset="1" stop-color="#4c2d97"/></linearGradient><linearGradient id="jetWing" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1dbff"/><stop offset=".45" stop-color="#be8fff"/><stop offset="1" stop-color="#603a9b"/></linearGradient><linearGradient id="jetWindow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8f9ff"/><stop offset="1" stop-color="#3279f1"/></linearGradient></defs><ellipse cx="106" cy="84" rx="74" ry="4" fill="#c778ff" opacity=".22"/><path d="M18 49 L7 28 L22 21 L46 45 L123 44 Q155 42 180 48 L202 55 L180 64 Q128 70 64 65 L27 68 Z" fill="url(#jetBody)" stroke="#fff0c6" stroke-width="2"/><path d="M88 48 L113 7 L137 8 L131 51 L125 58 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M79 58 L119 95 L146 91 L129 60 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M23 51 L11 34 L11 20 L34 42" fill="#ce80ff" stroke="#fff4cc" stroke-width="2"/><path d="M131 44 Q153 41 176 49 L159 53 L133 52 Z" fill="url(#jetWindow)" stroke="#fffbe7" stroke-width="2"/><path d="M42 65 L57 65 L52 75 L30 73 Z" fill="#5e397c"/><path d="M8 49 L25 48 L28 61 L8 63 Z" fill="#2e2558"/><path d="M8 51 L21 53 L19 59 L7 59 Z" fill="#57eeff" opacity=".95"/><path d="M140 58 L180 60" stroke="#ffe5a2" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="flightMeter" id="flightMeter">1.00×</div><div class="flightPhase" id="flightPhase">READY TO TAKE OFF</div><div class="flightMountains"></div></div><div class="statGrid"><div class="stat"><small>Best Flight</small><strong id="flightBest">1.00×</strong></div><div class="stat"><small>Last Flight</small><strong id="flightLast">—</strong></div></div><div class="flightCountdown" id="flightCountdown">6 seconds to take off</div><div class="flightLiveBalance">AVAILABLE FREE COINS <strong id="flightBalance">0</strong></div><div class="flightControls"><div><label for="flightStake">PLAY COINS</label><input type="number" inputmode="numeric" id="flightStake" min="10" step="1" value="10" aria-label="Coins to play"></div><div><label for="flightAuto">AUTO CASH OUT (×)</label><input type="number" inputmode="decimal" id="flightAuto" min="1.15" max="29.99" step="0.01" value="1.50" aria-label="Auto cash out multiplier"></div></div><div class="flightPresets" id="flightPresets"><button class="flightPreset selected" data-flight-stake="10">10</button><button class="flightPreset" data-flight-stake="20">20</button><button class="flightPreset" data-flight-stake="50">50</button><button class="flightPreset" data-flight-stake="100">100</button><button class="flightPreset" data-flight-stake="1000">1,000</button><button class="flightPreset" data-flight-stake="5000">5,000</button></div><label class="flightAutoRow"><input type="checkbox" id="flightAutoToggle" checked><span><strong>Auto Cash Out</strong> — claim your play coins automatically at the chosen multiplier, if the plane has not crashed.</span></label><div id="flightStatus" class="result">No coins committed. Start a round to play.</div><button id="flightStart" class="action">▶ START 6s ROUND</button><div class="adminBtns" style="margin-top:10px"><button id="flightPlace" class="action secondary" disabled>PLACE COINS</button><button id="flightRecord" class="action secondary" disabled>✓ CASH OUT</button></div><p class="flightPlayNote">Offline free-play simulation. Crash result is chosen randomly per round, independently of the coins played. Coins have no monetary value.</p></div></section>
+  <section id="screen-flight" class="screen hidden"><button class="back" data-open="home">❮ All Games</button><div class="flightAudioRow"><span>✦ SKY FLIGHT</span></div><div class="panel"><div class="flightStage" id="flightStage"><div class="flightStars"></div><div class="flightAtmosphere" aria-hidden="true"><i></i><i></i><i></i></div><svg class="flightSvg" viewBox="0 0 350 270" preserveAspectRatio="none" aria-hidden="true"><path id="flightCurve" d="M12 248 L12 248" fill="none" stroke="#eb80ff" stroke-width="4" stroke-linecap="round" /></svg><div id="planeIcon" class="planeIcon" aria-hidden="true"><span class="jetTrail"></span><svg class="jetSvg" viewBox="0 0 210 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="jetBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9d0"/><stop offset=".36" stop-color="#ffcf62"/><stop offset=".72" stop-color="#ab65e9"/><stop offset="1" stop-color="#4c2d97"/></linearGradient><linearGradient id="jetWing" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1dbff"/><stop offset=".45" stop-color="#be8fff"/><stop offset="1" stop-color="#603a9b"/></linearGradient><linearGradient id="jetWindow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8f9ff"/><stop offset="1" stop-color="#3279f1"/></linearGradient></defs><ellipse cx="106" cy="84" rx="74" ry="4" fill="#c778ff" opacity=".22"/><path d="M18 49 L7 28 L22 21 L46 45 L123 44 Q155 42 180 48 L202 55 L180 64 Q128 70 64 65 L27 68 Z" fill="url(#jetBody)" stroke="#fff0c6" stroke-width="2"/><path d="M88 48 L113 7 L137 8 L131 51 L125 58 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M79 58 L119 95 L146 91 L129 60 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M23 51 L11 34 L11 20 L34 42" fill="#ce80ff" stroke="#fff4cc" stroke-width="2"/><path d="M131 44 Q153 41 176 49 L159 53 L133 52 Z" fill="url(#jetWindow)" stroke="#fffbe7" stroke-width="2"/><path d="M42 65 L57 65 L52 75 L30 73 Z" fill="#5e397c"/><path d="M8 49 L25 48 L28 61 L8 63 Z" fill="#2e2558"/><path d="M8 51 L21 53 L19 59 L7 59 Z" fill="#57eeff" opacity=".95"/><path d="M140 58 L180 60" stroke="#ffe5a2" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="flightMeter" id="flightMeter">1.00×</div><div class="flightPhase" id="flightPhase">READY TO TAKE OFF</div><div class="flightMountains"></div></div><div class="statGrid"><div class="stat"><small>Best Flight</small><strong id="flightBest">1.00×</strong></div><div class="stat"><small>Last Flight</small><strong id="flightLast">—</strong></div></div><div class="flightControls"><div><label for="flightStake">PLAY COINS</label><input type="number" inputmode="numeric" id="flightStake" min="10" step="1" value="10" aria-label="Coins to play"></div><div><label for="flightAuto">AUTO CASH OUT (×)</label><input type="number" inputmode="decimal" id="flightAuto" min="1.15" max="29.99" step="0.01" value="1.50" aria-label="Auto cash out multiplier"></div></div><div class="flightPresets" id="flightPresets"><button class="flightPreset selected" data-flight-stake="10">10</button><button class="flightPreset" data-flight-stake="20">20</button><button class="flightPreset" data-flight-stake="50">50</button><button class="flightPreset" data-flight-stake="100">100</button><button class="flightPreset" data-flight-stake="1000">1,000</button><button class="flightPreset" data-flight-stake="5000">5,000</button></div><label class="flightAutoRow"><input type="checkbox" id="flightAutoToggle"><span>Auto Cash Out</span></label><label class="flightAutoRow"><input type="checkbox" id="flightAutoPlace"><span>Auto Place Bet</span></label><p id="flightStatus" role="status" hidden></p><div class="adminBtns" style="margin-top:10px"><button id="flightPlace" class="action secondary" disabled>Place Bet</button><button id="flightRecord" class="action secondary" disabled>✓ CASH OUT</button></div></div></section>
 <section id="screen-ludo" class="screen hidden">
  <button class="back" data-open="home">❮ All Games</button>
  
@@ -1549,7 +1555,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){} r
 function award(points,title){state.points+=points;state.earned+=points;state.games++;state.entries.unshift({points,title,date:new Date().toISOString()});state.entries=state.entries.slice(0,100);save()}
 function gift(points){state.points+=points;state.entries.unshift({points,title:'Free Points',date:new Date().toISOString()});state.entries=state.entries.slice(0,100);save();toast(points+' free points added')}
 function render(){const fmt=n=>Number(n).toLocaleString('en-US');$('walletPoints').textContent=fmt(state.points);$('totalGames').textContent=fmt(state.games);$('earnedPoints').textContent=fmt(state.earned);$('ledger').innerHTML='';if(!state.entries.length){$('ledger').innerHTML='<div class="empty">No game history yet</div>'}else{state.entries.forEach(row=>{const el=document.createElement('div');el.className='entry';const left=document.createElement('div');const strong=document.createElement('strong');strong.textContent=row.title;const when=document.createElement('div');when.className='when';try{when.textContent=new Date(row.date).toLocaleString('en-US')}catch(e){when.textContent=''}left.append(strong,when);const val=document.createElement('div');val.className='plus';val.textContent=(row.points>=0?'+':'')+fmt(row.points);if(row.points<0)val.style.color='#ffb6b6';el.append(left,val);$('ledger').appendChild(el)})}renderRequests()}
-const localPracticeScreens=new Set(['dice','flight','arcade','ludo','2048','p8-practice','skill-preview']);
+const localPracticeScreens=new Set(['dice','arcade','ludo','2048','p8-practice','skill-preview']);
 function go(name){if(['owner','profile','deposit','withdraw','admin'].includes(name))name='account';if(document.body.classList.contains('p8-auth-locked'))name='account';if(name!=='ludo')document.body.classList.remove('ludo-playing');screen=name;document.body.dataset.play80Screen=name;document.body.classList.toggle('p8-local-practice',localPracticeScreens.has(name));document.body.classList.toggle('play80-game-section',['home','crazyshow','arcade','wheel','dice','flight','ludo','chess','bet','tournament','2048','memory','p8-practice','skill-preview'].includes(name));document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('hidden',el.id!=='screen-'+name));document.querySelectorAll('.navBtn').forEach(el=>el.classList.toggle('active',el.dataset.open===name));window.scrollTo(0,0);document.dispatchEvent(new CustomEvent('play80:screen-changed',{detail:name}));}
 document.addEventListener('play80:menu-navigate',e=>{if(['account','remote-owner','owner-wallet','tournament','chess','2048','memory','p8-practice','skill-preview'].includes(e.detail))go(e.detail);});
 for(const name of localPracticeScreens){const view=$('screen-'+name);if(view){const marker=document.createElement('div');marker.className='p8-practice-marker';marker.textContent='অনুশীলন মোড · এখানকার পয়েন্ট মূল ওয়ালেট বা টার্নওভারে যোগ হয় না।';view.prepend(marker);}}
@@ -1763,35 +1769,76 @@ function show3dDice(i,value){
 show3dDice(0,5);show3dDice(1,2);
 // Sky Flight v2.2: offline simulation using non-redeemable demo coins.
 // Crash multipliers are independent of participant spending and account balances.
-let flightFrame=0, flightScore=1, flightStartTime=0, flightTimer=null;
-let flightRound={phase:'idle',wager:0,crashAt:1.01,cashed:false,auto:1.5,autoEnabled:true,seconds:6};
-if(!Number.isFinite(state.bestFlight))state.bestFlight=1;
-if(!Number.isFinite(state.lastFlight))state.lastFlight=0;
-function flightDisplay(){$('flightBest').textContent=state.bestFlight.toFixed(2)+'×';$('flightLast').textContent=state.lastFlight?state.lastFlight.toFixed(2)+'×':'—'}
-function flightDraw(p){const plane=$('planeIcon');plane.style.left=(10+65*p)+'%';plane.style.bottom=(22+54*p*p)+'%';const x=12+315*p,y=248-205*p*p;const path='M12 248 Q'+(35+80*p)+' '+(245-30*p)+' '+x.toFixed(1)+' '+y.toFixed(1);$('flightCurve').setAttribute('d',path);$('flightMeter').textContent=flightScore.toFixed(2)+'×'}
-function flightSetStatus(msg,win=false){$('flightStatus').className=win?'result win':'result';$('flightStatus').textContent=msg}
-function flightUpdateButtons(){let phase=flightRound.phase; $('flightStart').disabled=true;$('flightPlace').disabled=phase!=='betting'||flightRound.wager>0;$('flightRecord').disabled=phase!=='flying'||flightRound.wager<=0||flightRound.cashed;$('flightStake').disabled=phase!=='idle'&&phase!=='betting';$('flightAuto').disabled=phase==='flying';$('flightAutoToggle').disabled=phase==='flying';document.querySelectorAll('[data-flight-stake]').forEach(b=>b.disabled=phase==='flying')}
-function flightRandomCrash(){return Play80ShowRules.crashPoint(Math.floor(randomUnit()*100),randomUnit())}
-let flightRestartTimeout=null,flightDeadline=0,flightPauseAt=null;
-function flightStopClock(){clearInterval(flightTimer);flightTimer=null;cancelAnimationFrame(flightFrame);flightFrame=0;if(flightRestartTimeout!==null)clearTimeout(flightRestartTimeout);flightRestartTimeout=null;}
-function flightPause(){if(flightPauseAt===null)flightPauseAt=performance.now();flightStopClock();}
-function flightCountdownTick(){if(screen!=='flight'||document.hidden){flightPause();return;}flightRound.seconds=Math.max(0,Math.ceil((flightDeadline-performance.now())/1000));$('flightCountdown').textContent=flightRound.seconds+' seconds to take off';if(!flightRound.seconds){clearInterval(flightTimer);flightTimer=null;flightLiftOff();}}
-function flightResume(){if(screen!=='flight'||document.hidden)return;if(flightPauseAt!==null){const offset=performance.now()-flightPauseAt;flightDeadline+=offset;flightStartTime+=offset;flightPauseAt=null;}if(flightRound.phase==='idle'||flightRound.phase==='crashed'){flightStart();return;}if(flightRound.phase==='betting'&&flightTimer===null){flightCountdownTick();if(flightRound.phase==='betting')flightTimer=setInterval(flightCountdownTick,200);}else if(flightRound.phase==='flying'&&!flightFrame)flightFrame=requestAnimationFrame(flightTick);}
-function flightStart(){if(screen!=='flight'||document.hidden||flightRound.phase!=='idle'&&flightRound.phase!=='crashed')return;flightPauseAt=null;if(flightRestartTimeout){clearTimeout(flightRestartTimeout);flightRestartTimeout=null;}clearInterval(flightTimer);cancelAnimationFrame(flightFrame);flightRound={phase:'betting',wager:0,crashAt:flightRandomCrash(),cashed:false,auto:1.5,autoEnabled:true,seconds:6};$('flightStage').classList.remove('crashed');flightScore=1;flightDraw(0);$('flightPhase').textContent='JOIN THE ROUND';$('flightCountdown').textContent='6 seconds to take off';flightSetStatus('Select coins and place your stake before the countdown ends.');flightUpdateButtons();flightDeadline=performance.now()+6000;flightTimer=setInterval(flightCountdownTick,200)}
-function flightPlaceCoins(){if(flightRound.phase!=='betting'||flightRound.wager)return;const stake=Number($('flightStake').value);if(!Number.isSafeInteger(stake)||stake<10){toast('Enter at least 10 whole coins');return}const auto=Number($('flightAuto').value),enabled=$('flightAutoToggle').checked;if(enabled&&(!Number.isFinite(auto)||auto<1.15||auto>29.99)){toast('Auto cash out must be 1.15×–29.99×');return}if(!debitCoins(stake,'Sky Flight — '+stake+' coins committed')){toast('Insufficient coins');return}flightRound.wager=stake;flightRound.auto=enabled?auto:1.5;flightRound.autoEnabled=enabled;state.games++;save();$('flightBalance').textContent=available().toLocaleString('en-US');flightSetStatus(stake.toLocaleString('en-US')+' coins locked for this round'+(enabled?' • Auto cash out '+auto.toFixed(2)+'×':' • Manual cash out')+'.');flightUpdateButtons()}
-function flightLiftOff(){if(flightRound.phase!=='betting')return;flightRound.phase='flying';flightStartTime=performance.now();flightScore=1;if(flightRound.crashAt===1){flightCrash();return;}$('flightPhase').textContent='FLIGHT IN PROGRESS';$('flightCountdown').textContent='Plane in the air — cash out before the crash';if(!flightRound.wager)flightSetStatus('Spectator round — no coins at risk.');else flightSetStatus('Flying • '+flightRound.wager.toLocaleString('en-US')+' coins at risk.');flightUpdateButtons();flightFrame=requestAnimationFrame(flightTick)}
-function flightCashOut(mode){if(flightRound.phase!=='flying'||flightRound.cashed||!flightRound.wager)return false;if(flightScore>=flightRound.crashAt)return false;flightRound.cashed=true;const gross=Math.floor(flightRound.wager*flightScore);state.points+=gross;state.earned+=gross;addGameEntry(gross,'Sky Flight — '+(mode==='auto'?'Auto':'Manual')+' cash out at '+flightScore.toFixed(2)+'×');$('flightBalance').textContent=available().toLocaleString('en-US');flightSetStatus('✓ '+(mode==='auto'?'Auto':'Manual')+' cash out • +'+gross.toLocaleString('en-US')+' coins at '+flightScore.toFixed(2)+'× • flight continues.',true);flightUpdateButtons();return true}
-function flightCrash(){flightRound.phase='crashed';cancelAnimationFrame(flightFrame);flightFrame=0;flightScore=flightRound.crashAt;$('flightMeter').textContent=flightScore.toFixed(2)+'×';state.lastFlight=flightScore;state.bestFlight=Math.max(state.bestFlight,flightScore);save();flightDisplay();$('flightStage').classList.add('crashed');$('flightPhase').textContent='💥 CRASH';$('flightCountdown').textContent='Round ended at '+flightScore.toFixed(2)+'×';flightSetStatus(flightRound.wager?(flightRound.cashed?'You cashed out before the crash!':'💥 CRASHED — lost '+flightRound.wager.toLocaleString('en-US')+' coins.'):'Plane crashed at '+flightScore.toFixed(2)+'× • No coins played.',flightRound.cashed);flightUpdateButtons();flightRestartTimeout=setTimeout(()=>{flightRestartTimeout=null;if(screen==='flight'&&!document.hidden&&flightRound.phase==='crashed')flightStart()},1200)}
-function flightTick(){flightFrame=0;if(screen!=='flight'||document.hidden){flightPause();return;}if(flightRound.phase!=='flying')return;const elapsed=performance.now()-flightStartTime;const next=Play80ShowRules.flightMultiplier(elapsed);const threshold=flightRound.auto; // an auto claim succeeds only if its threshold precedes the crash
-if(flightRound.wager&&!flightRound.cashed&&flightRound.autoEnabled&&threshold<=next&&threshold<flightRound.crashAt){flightScore=threshold;flightCashOut('auto')}
-if(next>=flightRound.crashAt){flightCrash();return}
-flightScore=next;const p=Math.min(1,Math.log(Math.max(1,flightScore))/Math.log(30));flightDraw(p);flightFrame=requestAnimationFrame(flightTick)}
-$('flightStart').addEventListener('click',flightStart);
-$('flightPlace').addEventListener('click',flightPlaceCoins);
-$('flightRecord').addEventListener('click',()=>flightCashOut('manual'));
-document.querySelectorAll('[data-flight-stake]').forEach(b=>b.addEventListener('click',()=>{if(flightRound.phase==='flying')return;const n=Number(b.dataset.flightStake);$('flightStake').value=n;document.querySelectorAll('[data-flight-stake]').forEach(x=>x.classList.toggle('selected',x===b))}));
-$('flightStake').addEventListener('input',()=>{document.querySelectorAll('[data-flight-stake]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.flightStake)===Number($('flightStake').value)))});
-flightDisplay();flightUpdateButtons();$('flightBalance').textContent=available().toLocaleString('en-US');
+// Sky Flight renders the authenticated server round.
+(function(){
+ const stage=$('flightStage'),meter=$('flightMeter'),auto=$('flightAutoToggle'),repeat=$('flightAutoPlace');
+ let visible=false,generation=0,busy=false,next=0,round=null,received=0,attempted='',celebrated='',timer;
+ function flightDraw(p){const plane=$('planeIcon');plane.style.left=(10+65*p)+'%';plane.style.bottom=(22+54*p*p)+'%';const x=12+315*p,y=248-205*p*p;const path='M12 248 Q'+(35+80*p)+' '+(245-30*p)+' '+x.toFixed(1)+' '+y.toFixed(1);$('flightCurve').setAttribute('d',path)}
+ function status(message){$('flightStatus').hidden=!message;$('flightStatus').textContent=message;}
+ function coins(){
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   const from=stage.getBoundingClientRect(),to=$('headerCoins').getBoundingClientRect();
+   const x=Math.max(18,Math.min(innerWidth-18,from.left+from.width/2)),y=Math.max(90,Math.min(innerHeight-28,from.top+from.height/2));
+   for(let i=0;i<7;i++){
+     const coin=document.createElement('span');coin.className='flightGoldCoin';coin.textContent='●';coin.setAttribute('aria-hidden','true');
+     coin.style.left=x+'px';coin.style.top=y+'px';document.body.append(coin);
+     const anim=coin.animate([{transform:'translate(0,0)',opacity:0},{transform:'translate('+((i-3)*12)+'px,-20px)',opacity:1,offset:.22},{transform:'translate('+(to.left+to.width/2-x)+'px,'+(to.top+to.height/2-y)+'px) scale(.45)',opacity:.9}],{duration:650,delay:i*45,fill:'both'});
+     anim.onfinish=()=>coin.remove();anim.oncancel=()=>coin.remove();
+   }
+ }
+ function paint(){
+   const elapsed=round?round.elapsed_ms+performance.now()-received:0;
+   const betting=round?.phase==='betting',flying=round?.phase==='flying',crashed=round?.phase==='crashed';
+   stage.classList.toggle('flightPreparing',!round||betting);stage.classList.toggle('crashed',!!crashed);
+   $('flightPhase').textContent=betting?'উড্ডয়নের অপেক্ষা':crashed?'ক্র্যাশ':'';
+   if(!round)meter.textContent='—';
+   else if(betting)meter.textContent=String(Math.max(1,Math.ceil(-elapsed/1000)));
+   else {meter.textContent=(round.cents/100).toFixed(2)+'×';flightDraw(Math.min(1,Math.max(0,elapsed)/20000));}
+   $('flightPlace').disabled=busy||!betting||elapsed>=0||round.stake>0;
+   $('flightRecord').disabled=busy||!flying||!round.stake||round.paid!==null;
+ }
+ async function sync(action='read'){
+   if(!visible||busy||!window.play80FlightWallet)return;
+   const payload={p_action:action};if(action!=='read')payload.p_id=round?.id;
+   if(action==='bet'){
+     if(!round||round.phase!=='betting'||round.stake)return;
+     attempted=round.id;payload.p_stake=Number($('flightStake').value);
+     payload.p_auto=auto.checked?Math.round(Number($('flightAuto').value)*100):null;
+     if(!Number.isSafeInteger(payload.p_stake)||payload.p_stake<10||(auto.checked&&!(payload.p_auto>=115&&payload.p_auto<=2999))){status('বেটের পরিমাণ বা অটো ক্যাশআউট গুণক ঠিক করুন।');return;}
+   }
+   const version=generation;busy=true;paint();
+   try{
+     const row=await window.play80FlightWallet(payload);
+     if(version!==generation||!visible)return;
+     const was=round;round=row;received=performance.now();
+     if(was?.id!==row.id){status('');flightDraw(0);}
+     if(row.paid>0&&celebrated!==row.id){
+       celebrated=row.id;status('ক্যাশআউট সফল · +'+row.paid+' কয়েন');
+       if(was?.id===row.id)coins();
+     }else if(row.paid===null&&row.stake>0)status('এই রাউন্ডে বেট '+row.stake+' কয়েন');
+     else if(row.stake&&row.paid===0)status('রাউন্ড শেষ · '+row.stake+' কয়েনের বেট হেরেছেন');
+     $('flightBest').textContent=(row.best/100).toFixed(2)+'×';$('flightLast').textContent=row.last?(row.last/100).toFixed(2)+'×':'—';
+     next=performance.now()+(row.phase==='betting'?Math.min(1000,Math.max(100,-row.elapsed_ms)):row.phase==='flying'?350:650);
+   }catch(error){if(version===generation){status(error.message);next=performance.now()+1000;}}
+   finally{busy=false;if(visible)paint();}
+ }
+ function tick(){
+   if(!visible)return;paint();
+   if(!busy&&repeat.checked&&round?.phase==='betting'&&!round.stake&&attempted!==round.id){void sync('bet');return;}
+   if(performance.now()>=next)void sync();
+ }
+ function visit(){
+   const active=screen==='flight'&&!document.hidden;
+   if(active===visible)return;
+   visible=active;generation++;clearInterval(timer);round=null;next=0;attempted='';celebrated='';
+   auto.checked=false;repeat.checked=false;status('');
+   if(active){paint();tick();timer=setInterval(tick,100);}
+ }
+ $('flightPlace').onclick=()=>sync('bet');$('flightRecord').onclick=()=>sync('cash');repeat.onchange=tick;
+ for(const btn of document.querySelectorAll('[data-flight-stake]'))btn.onclick=()=>{$('flightStake').value=btn.dataset.flightStake;$('flightStake').dispatchEvent(new Event('input'));};
+ $('flightStake').oninput=()=>{for(const btn of document.querySelectorAll('[data-flight-stake]'))btn.classList.toggle('selected',Number(btn.dataset.flightStake)===Number($('flightStake').value));};
+ document.addEventListener('play80:screen-changed',visit);document.addEventListener('visibilitychange',visit);
+})();
 // Free-play Ludo with disclosed, optional power-challenge house rules; fair die remains unchanged.
 const LUDO_TRACK=[...Array.from({length:5},(_,i)=>[6,i+1]),...Array.from({length:6},(_,i)=>[5-i,6]),[0,7],[0,8],...Array.from({length:5},(_,i)=>[i+1,8]),...Array.from({length:6},(_,i)=>[6,9+i]),[7,14],[8,14],...Array.from({length:5},(_,i)=>[8,13-i]),...Array.from({length:6},(_,i)=>[9+i,8]),[14,7],[14,6],...Array.from({length:5},(_,i)=>[13-i,6]),...Array.from({length:6},(_,i)=>[8,5-i]),[7,0],[6,0]];
 const LUDO_LANES=[...Array(4)].map((_,p)=>Array.from({length:5},(_,i)=>p===0?[7,i+1]:p===1?[i+1,7]:p===2?[7,13-i]:[13-i,7]));
@@ -2507,30 +2554,6 @@ window.play80NativeBack=play80Back;
 $('globalBack').addEventListener('click',play80Back);
 
 // v3.4: seamless original Sky Flight soundtrack. Browsers require an initial user gesture.
-let flightMusicEnabled=true;
-try{flightMusicEnabled=localStorage.getItem('play80.flight.music.v34')!=='off'}catch(e){}
-const flightAmbient=new Audio('sky_flight_loop.wav');
-flightAmbient.preload='auto';flightAmbient.loop=true;flightAmbient.volume=.47;
-function renderFlightMusic(){const b=$('flightMusicToggle');if(b){b.textContent=flightMusicEnabled?'🔊 Music On':'🔇 Music Off';b.setAttribute('aria-pressed',String(flightMusicEnabled));}}
-function stopFlightMusic(){flightAmbient.pause();}
-function startFlightMusic(){
-  if(!flightMusicEnabled||screen!=='flight'||document.hidden)return;
-  try{const t=flightAmbient.play();if(t&&t.catch)t.catch(()=>{ /* tap Music On to enable on a restricted WebView */ });}catch(e){}
-}
-$('flightMusicToggle').addEventListener('click',()=>{
-  flightMusicEnabled=!flightMusicEnabled;
-  try{localStorage.setItem('play80.flight.music.v34',flightMusicEnabled?'on':'off')}catch(e){}
-  renderFlightMusic();if(flightMusicEnabled)startFlightMusic();else stopFlightMusic();
-});
-$('screen-flight').addEventListener('pointerdown',()=>{if(flightMusicEnabled&&flightAmbient.paused)startFlightMusic()},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopFlightMusic();if(screen==='flight')flightPause();}else if(screen==='flight'){startFlightMusic();flightResume();}});
-renderFlightMusic();
-// Start continuous demo flight rounds automatically when the screen is opened.
-const play80GoWithBack=go;
-go=function(next){if(next!=='flight'){stopFlightMusic();if(screen==='flight')flightPause();}play80GoWithBack(next);if(screen==='flight'){startFlightMusic();
- $('flightBalance').textContent=available().toLocaleString('en-US');flightResume();
- }};
-
 // v2.7 local simulation. Not authenticated. Do not use for production money or users.
 function v27Countdown(){document.querySelectorAll('.demoCountdown').forEach(el=>{const ms=Number(el.dataset.deadline)-Date.now();if(ms<=0)el.textContent='review window elapsed — still pending owner decision';else{const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000),sec=Math.floor((ms%60000)/1000);el.textContent='review countdown: '+h+'h '+m+'m '+sec+'s';}})}
 const v27RenderRequests=renderRequests;
