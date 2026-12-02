@@ -81,11 +81,11 @@ with sync_playwright() as playwright:
     dialog.get_by_role('heading', name='পপআপ ছবি').wait_for()
     dialog.get_by_role('button', name='Scarlett Rose · সক্রিয়').click()
     dialog.get_by_alt_text('Scarlett Rose').wait_for()
-    page.once('dialog', lambda prompt: prompt.dismiss())
     dialog.get_by_role('button', name='ছবি মুছুন').click()
+    dialog.get_by_role('button', name='বাতিল').click()
     assert not page.evaluate("fixture.requests.some(r => r.method === 'DELETE')")
-    page.once('dialog', lambda prompt: prompt.accept())
     dialog.get_by_role('button', name='ছবি মুছুন').click()
+    dialog.get_by_role('button', name='হ্যাঁ, মুছুন').click()
     dialog.get_by_role('button', name='Scarlett Rose · সক্রিয়').wait_for(state='detached')
     assert dialog.locator('input[name=title]').count() == 0
     def photo(color):
