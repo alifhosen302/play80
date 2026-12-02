@@ -35,5 +35,21 @@ begin
  update private.show_sessions set outcome='mega',multiplier=40,deadline=now()-interval '1 second' where user_id=u;
  perform private.play80_settle_show(u); r:=public.play80_show_wallet();
  if (r->>'balance')::int<>75320 then raise exception 'credit time payout'; end if;
+ update private.show_sessions set deadline=now()-interval '10 seconds' where user_id=u;
+ update public.demo_wallets set balance=350 where user_id=u;
+ r:=public.play80_show_wallet(); id:=(r->>'id')::uuid;
+ begin
+   perform public.play80_show_group(id,'numbers',100,k);
+   raise exception 'unexpected group acceptance';
+ exception when raise_exception then
+   if sqlerrm not like 'চারটি%' then raise; end if;
+ end;
+ r:=public.play80_show_wallet();
+ if r->'bets'<>'{}'::jsonb or (r->>'balance')::int<>350 then raise exception 'partial group'; end if;
+ r:=public.play80_show_group(id,'numbers',50,k);
+ r:=public.play80_show_group(id,'numbers',50,k);
+ if (r->>'balance')::int<>150 or r->'bets'<>'{"1":50,"2":50,"5":50,"10":50}'::jsonb then raise exception 'group mismatch'; end if;
+ r:=public.play80_show_group(id,'bonuses',20,gen_random_uuid());
+ if (r->>'balance')::int<>70 or (r->'bets'->>'mega')::int<>20 then raise exception 'bonus group mismatch'; end if;
 end $test$;
 rollback;

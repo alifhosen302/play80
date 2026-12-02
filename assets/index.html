@@ -1035,6 +1035,11 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 #cwCurrentChip{width:62px;height:62px;font-size:21px;box-shadow:0 3px 0 #8e5823}
 #cwChipChoices:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px}
 #cwChipChoices button{min-width:48px;height:48px;font-size:15px}#cwChipChoices [aria-pressed=true]{outline:2px solid white}
+</style><style>
+#cwScene .cwWheelZone{width:100%;max-width:540px}#cwBetChoices{display:flex;flex-direction:column;gap:18px}
+.cwFour{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#cwBetChoices .cwFour>[data-group]{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;min-height:0;padding:0;display:flex;flex-direction:column;justify-content:center;align-items:center;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0;border-radius:0;background:conic-gradient(from 0deg,#f0c77c 0 90deg,#bf893d 90deg 180deg,#d5a856 180deg 270deg,#ffe4a8 270deg);color:#291629;line-height:1.05}
+#cwBetChoices [data-group] span{font-size:11px}#cwBetChoices [data-group] b{position:static;font-size:15px;background:none;color:inherit}
 </style></head>
 <body class="p8-auth-locked">
 <div class="app">
@@ -1082,7 +1087,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 <section id="screen-crazyshow" class="screen hidden crazyShowScreen">
  <div class="cwHeader"><h1>Crazy Wheel Show</h1><button type="button" id="cwAudioBtn" class="cwAudioBtn">Sound On</button></div>
  <div class="cwScene" id="cwScene"><div class="cwTopSlot"><small>বোনাস</small><strong id="cwBoostView">—</strong></div>
- <div class="cwWheelZone"><div class="cwPointer">▼</div><div class="cwWheelShell"><canvas id="cwWheelCanvas" width="620" height="620" aria-label="আটটি বেটের ঘর"></canvas><div class="cwWheelCenter"><b id="cwRoundClock">—</b><small id="cwPhase">অপেক্ষা করুন</small></div></div></div></div>
+ <div class="cwWheelZone"><div class="cwPointer">▼</div><div class="cwWheelShell"><canvas id="cwWheelCanvas" width="620" height="620" aria-label="৫০ ঘরের চাকা"></canvas><div class="cwWheelCenter"><b id="cwRoundClock">—</b><small id="cwPhase">অপেক্ষা করুন</small></div></div></div></div>
  <div class="cwStats"><div><small>ওয়ালেট</small><strong id="cwAvailable">—</strong></div><div><small>এই রাউন্ডে বেট</small><strong id="cwBetTotal">০</strong></div><div><small>শেষ ফল</small><strong id="cwLast">—</strong></div></div>
  <div class="cwBetPanel"><div class="cwChips"><button id="cwCurrentChip" type="button" aria-label="বেটের কয়েন ১০, পরিমাণ বদলান" aria-controls="cwChipChoices" aria-expanded="false">১০</button></div><div id="cwChipChoices" aria-label="কয়েনের পরিমাণ" hidden></div><div id="cwBetChoices" class="cwBetChoices"></div><p role="status" id="cwNotice" hidden></p></div>
 </section>
@@ -2796,23 +2801,37 @@ $('demoWithdrawUnderstand').addEventListener('click',()=>{$('demoWithdrawNotice'
  let enabled=localStorage.getItem('play80.crazy.sound.v35')!=='off',chip=10,round=null,deadline=0,busy=false,next=0,rotation=0,shown='',generation=0;
  function active(){return !document.hidden&&document.body.dataset.play80Screen==='crazyshow'}
  function notice(message){$('cwNotice').hidden=!message;$('cwNotice').textContent=message}
+ // Spread repeated labels around the rim. Total arc per outcome matches server odds.
+ const repetitions=[24,14,5,3,1,1,1,1],sectors=[];
+ spots.forEach(([key],i)=>{
+   for(let j=0;j<repetitions[i];j++)sectors.push({i,key,order:(j+(i*.61803398875)%1)/repetitions[i]});
+ });
+ sectors.sort((a,b)=>a.order-b.order);
  const ctx=canvas.getContext('2d');
- if(ctx){spots.forEach(([key,label],i)=>{
-   const mid=i*Math.PI/4-Math.PI/2;
-   ctx.save();ctx.translate(310,310);ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,304,mid-Math.PI/8,mid+Math.PI/8);ctx.closePath();ctx.fillStyle=palette[i];ctx.fill();ctx.strokeStyle='#f4d390';ctx.lineWidth=3;ctx.stroke();
-   ctx.rotate(mid);ctx.translate(218,0);ctx.rotate(Math.PI/2);ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=key.length<3?'bold 54px sans-serif':'bold 27px sans-serif';ctx.fillText(label,0,0,153);ctx.restore();
- });}
+ let angle=-Math.PI/2;
+ for(const sector of sectors){
+   const {i,key}=sector,arc=2*Math.PI*window.Play80ShowRules.counts[key]/100/repetitions[i];
+   const mid=angle+arc/2;sector.degrees=(mid+Math.PI/2)*180/Math.PI;
+   if(ctx){
+     ctx.save();ctx.translate(310,310);ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,304,angle,angle+arc);ctx.closePath();ctx.fillStyle=palette[i];ctx.fill();ctx.strokeStyle='#f4d390';ctx.lineWidth=1.6;ctx.stroke();
+     ctx.rotate(mid);ctx.translate(238,0);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='white';
+     ctx.font=i<4?'bold 27px sans-serif':'bold 14px sans-serif';ctx.fillText(i<4?key:spots[i][1],0,0,102);ctx.restore();
+   }
+   angle+=arc;
+ }
+ canvas.dataset.sectors=String(sectors.length);
  function render(){
    const sec=Math.max(0,Math.ceil((deadline-performance.now())/1000));
    $('cwRoundClock').textContent=round?.settled?'✓':sec||'—';
    $('cwPhase').textContent=round?.settled?'ফলাফল':sec?'সেকেন্ড':'অপেক্ষা করুন';
    $('cwBetTotal').textContent=Object.values(round?.bets||{}).reduce((a,b)=>a+b,0);
-   for(const btn of $('cwBetChoices').children){
+   for(const btn of $('cwBetChoices').querySelectorAll('[data-spot]')){
      const amt=round?.bets?.[btn.dataset.spot]||0;
      const odds=window.Play80ShowRules.counts[btn.dataset.spot];
      btn.lastChild.textContent=amt?amt+' কয়েন':odds+'%';
      btn.classList.toggle('hasBet',amt>0);btn.disabled=busy||!round||round.settled||!sec;
    }
+   for(const btn of $('cwBetChoices').querySelectorAll('[data-group]')){btn.disabled=busy||!round||round.settled||!sec;btn.lastChild.textContent=(4*chip).toLocaleString('bn-BD',{useGrouping:false});}
  }
  async function sync(payload){
    if(busy||!active()||!window.play80ShowWallet)return;
@@ -2826,7 +2845,7 @@ $('demoWithdrawUnderstand').addEventListener('click',()=>{$('demoWithdrawNotice'
      notice(payload&&!data.accepted?'বেট গ্রহণ হয়নি। সময় ও ওয়ালেটের ব্যালেন্স দেখুন।':'');
      if(data.settled&&shown!==data.id){
        shown=data.id;const i=spots.findIndex(([k])=>k===data.outcome);
-       if(i>=0){rotation+=720+((360-i*45-rotation%360+360)%360);canvas.style.transition='transform 1.2s ease-out';canvas.style.transform='rotate('+rotation+'deg)';
+       if(i>=0){const matching=sectors.filter(sector=>sector.key===data.outcome);const landing=matching[parseInt(data.id.slice(0,8),16)%matching.length];rotation+=720+((360-landing.degrees-rotation%360+360)%360);canvas.style.transition='transform 1.2s ease-out';canvas.style.transform='rotate('+rotation+'deg)';
        $('cwLast').textContent=spots[i][1]+' ×'+data.multiplier;
        if(enabled)sound.play().catch(()=>{});}
      }
@@ -2834,13 +2853,20 @@ $('demoWithdrawUnderstand').addEventListener('click',()=>{$('demoWithdrawNotice'
    }catch(error){if(version===generation){notice(error.message||'সংযোগ পাওয়া যায়নি');next=performance.now()+1200;round=null;deadline=0;}}
    finally{busy=false;if(active())render();}
  }
- for(const [key,label] of spots){
-   const button=document.createElement('button');button.type='button';button.dataset.spot=key;
-   button.append(document.createTextNode(label),document.createElement('small'));button.disabled=true;
-   button.onclick=()=>{if(!round||busy)return;const bytes=crypto.getRandomValues(new Uint8Array(16));bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+ function place(key){if(!round||busy)return;const bytes=crypto.getRandomValues(new Uint8Array(16));bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
    const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-   void sync({p_round:round.id,p_chip:chip,p_spot:key,p_key:[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-')});};
-   $('cwBetChoices').append(button);
+   void sync({p_round:round.id,p_chip:chip,p_spot:key,p_key:[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-')});}
+ for(const [group,items] of [['numbers',spots.slice(0,4)],['bonuses',spots.slice(4)]]){
+   const grid=document.createElement('div');grid.className='cwFour';
+   for(const [key,label] of items){
+     const button=document.createElement('button');button.type='button';button.dataset.spot=key;
+     button.append(document.createTextNode(label),document.createElement('small'));button.disabled=true;
+     button.onclick=()=>place(key);grid.append(button);
+   }
+   const all=document.createElement('button');all.type='button';all.dataset.group=group;all.disabled=true;
+   all.setAttribute('aria-label',group==='numbers'?'চার সংখ্যায় বেট':'চার বোনাসে বেট');
+   const caption=document.createElement('span');caption.textContent='মোট';all.append(caption,document.createElement('b'));
+   all.onclick=()=>place(group);grid.append(all);$('cwBetChoices').append(grid);
  }
  const picker=$('cwChipChoices'),selectedChip=$('cwCurrentChip');
  function togglePicker(open){picker.hidden=!open;selectedChip.setAttribute('aria-expanded',String(open));}
@@ -2850,7 +2876,7 @@ $('demoWithdrawUnderstand').addEventListener('click',()=>{$('demoWithdrawNotice'
    btn.setAttribute('aria-pressed',String(n===chip));
    btn.onclick=()=>{chip=n;selectedChip.textContent=btn.textContent;selectedChip.setAttribute('aria-label','বেটের কয়েন '+btn.textContent+', পরিমাণ বদলান');
      for(const b of picker.children)b.setAttribute('aria-pressed',String(b===btn));
-     togglePicker(false);selectedChip.focus();};picker.append(btn);
+     togglePicker(false);render();selectedChip.focus();};picker.append(btn);
  }
  function audioLabel(){$('cwAudioBtn').textContent=enabled?'Sound On':'Sound Off'}
  $('cwAudioBtn').onclick=()=>{enabled=!enabled;localStorage.setItem('play80.crazy.sound.v35',enabled?'on':'off');audioLabel();};audioLabel();

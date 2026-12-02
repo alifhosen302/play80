@@ -320,7 +320,10 @@ try:
   page.locator('#p8RulesAccept').click()
   wheel=page.locator('#screen-crazyshow')
   wheel.wait_for(state='visible')
-  spots=wheel.locator('#cwBetChoices button')
+  spots=wheel.locator('#cwBetChoices [data-spot]')
+  assert wheel.locator('#cwWheelCanvas').get_attribute('data-sectors')=='50'
+  assert wheel.locator('#cwBetChoices [data-group]').count()==2
+  assert wheel.locator('[data-group="numbers"] b').inner_text()=='৪০'
   assert spots.count()==8
   assert spots.first.bounding_box()['height']>=80
   assert wheel.locator('#cwRoundClock').evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)')>=32
