@@ -26,13 +26,14 @@ jobs:
           main=$(git rev-parse refs/remotes/origin/main)
           tree=$(git rev-parse "$main^{tree}")
           echo '## Owner-approved branch cleanup' >> "$GITHUB_STEP_SUMMARY"
-          while IFS= read -r branch; do
+          while read -r branch approved_tip; do
             [[ -n "$branch" && "$branch" != main ]] || continue
             ref="refs/remotes/origin/$branch"
             if ! tip=$(git rev-parse --verify "$ref" 2>/dev/null); then
               echo "- Already absent: $branch" >> "$GITHUB_STEP_SUMMARY"
               continue
             fi
+            [[ "$tip" == "$approved_tip" ]] || { echo "Retained changed branch: $branch"; continue; }
             if ! git merge-base --is-ancestor "$tip" "$main"; then
               # Only retire a divergent branch when the actual three-way merge adds no changes.
               # Preserve its entire history with a merge parent, without changing the current tree.
@@ -59,37 +60,21 @@ jobs:
               echo "- Retained (delete failed or branch changed): $branch" >> "$GITHUB_STEP_SUMMARY"
             fi
           done <<'APPROVED_BRANCHES'
-          account-and-update-continuity
-          daily-bonus-claim-queue
-          design/ludo-final-reference-20261127
-          feature/campaigns-support-sessions
-          feature/game-playability-review
-          feature/owner-popup-gallery
-          feature/royal-cup-table
-          feature/royal-release-development
-          first-deposit-demo-method
-          fix/build63-poster-picker-game-start
-          fix/compact-first-credit-bonus
-          fix/download-and-turnover-navigation
-          fix/staff-wallet-access
-          fix/support-inbox-game-home
-          fix/2048-validation-release-review-20261129
-          gameplay/runner-and-candy-updates
-          gameplay/server-arcade-and-memory
-          gameplay/skill-scores-and-posters
-          member-menu-quick-actions
-          menu-show-username
-          owner-dashboard-profiles
-          owner-player-menu
-          owner-staff-pin-setup
-          owner-wallet-screen
-          play80-demo-turnover
-          play80-menu-navigation
-          play80-rewards-owner-support
-          qa/check-wallet-staff-release
-          single-login-pin
-          verify-player-wallet-menu
-          wallet-support-pin-free-navigation
+          feature/campaigns-support-sessions 7081518518adfc564693f7cd006af5598d392b8a
+          feature/game-playability-review 27635f36f6525b6e103084bc0de725ad612c8c1f
+          feature/owner-popup-gallery 353dfe9b34c75b04148a7f47c8f3358fb79ab91f
+          fix/build63-poster-picker-game-start 6560765a90a13cb0ac561b0d7176cf0248145afd
+          fix/compact-first-credit-bonus 0e476e43dd0645ab7f52c4deee90629a24efd472
+          fix/download-and-turnover-navigation 0d782d97226f49424cf281a7fddb4e5f1aeb40ce
+          fix/staff-wallet-access bf156ecf7ef615c86ee7753ff3428ba1cc55863e
+          fix/support-inbox-game-home b1d9d4c6735d7b055cc8abdaeb01b978e5942532
+          fix/2048-validation-release-review-20261129 ac9a6924ffde1c950def5da3c05300ef25c71685
+          gameplay/skill-scores-and-posters 741b97225794b2b88557e3b73f91186bf98a79bf
+          play80-demo-turnover 954458f6c8cc913a32c6a05afbc0f4884acbb6c5
+          play80-menu-navigation 7e7eeeba8b2d663409572e58a211d747cdf46415
+          play80-rewards-owner-support 1a67f12bc61a92eb06c1aa14fbf5dfb8d8096e38
+          qa/check-wallet-staff-release ecadd4fde8b38747168b1b81a64aa85f18841e05
+          wallet-support-pin-free-navigation 805c90bd647c5a753cffeacacb4dc5148cfbc126
           APPROVED_BRANCHES
           echo '### Remaining branches' >> "$GITHUB_STEP_SUMMARY"
           git ls-remote --heads origin | awk '{print "- " $2}' >> "$GITHUB_STEP_SUMMARY"
