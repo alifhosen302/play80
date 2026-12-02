@@ -1030,7 +1030,12 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 #cwBetChoices button small{display:block;font-size:14px;color:#ffdf9c;margin-top:5px}
 #cwNotice{color:white;font-size:16px}#screen-crazyshow .cwStats small{font-size:14px}
 </style>
-</head>
+<style>
+#cwCurrentChip,#cwChipChoices button{border:3px double #fff0ba;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff1af,#e6ad4b 65%,#a7651b);color:#38220b;font-weight:850}
+#cwCurrentChip{width:62px;height:62px;font-size:21px;box-shadow:0 3px 0 #8e5823}
+#cwChipChoices:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px}
+#cwChipChoices button{min-width:48px;height:48px;font-size:15px}#cwChipChoices [aria-pressed=true]{outline:2px solid white}
+</style></head>
 <body class="p8-auth-locked">
 <div class="app">
  <header class="top"><button id="globalBack" class="globalBack hidden" type="button" aria-label="Go back one step">❮</button><div class="logo"><span class="mark logoImageMark"><img src="play80_brand_premium.webp" alt="PLAY80 official premium logo" width="45" height="45"></span><div><div class="brand">play<span style="color:#c9a1ff">80</span></div><div class="small">Dice • Flight • Ludo • Spin</div></div></div><div class="walletBadge"><span id="headerCoins">—</span> কয়েন</div></header>
@@ -1079,7 +1084,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
  <div class="cwScene" id="cwScene"><div class="cwTopSlot"><small>বোনাস</small><strong id="cwBoostView">—</strong></div>
  <div class="cwWheelZone"><div class="cwPointer">▼</div><div class="cwWheelShell"><canvas id="cwWheelCanvas" width="620" height="620" aria-label="আটটি বেটের ঘর"></canvas><div class="cwWheelCenter"><b id="cwRoundClock">—</b><small id="cwPhase">অপেক্ষা করুন</small></div></div></div></div>
  <div class="cwStats"><div><small>ওয়ালেট</small><strong id="cwAvailable">—</strong></div><div><small>এই রাউন্ডে বেট</small><strong id="cwBetTotal">০</strong></div><div><small>শেষ ফল</small><strong id="cwLast">—</strong></div></div>
- <div class="cwBetPanel"><div id="cwChipChoices" class="cwChips" aria-label="বেটের কয়েন"></div><div id="cwBetChoices" class="cwBetChoices"></div><p role="status" id="cwNotice" hidden></p></div>
+ <div class="cwBetPanel"><div class="cwChips"><button id="cwCurrentChip" type="button" aria-label="বেটের কয়েন ১০, পরিমাণ বদলান" aria-controls="cwChipChoices" aria-expanded="false">১০</button></div><div id="cwChipChoices" aria-label="কয়েনের পরিমাণ" hidden></div><div id="cwBetChoices" class="cwBetChoices"></div><p role="status" id="cwNotice" hidden></p></div>
 </section>
   <section id="screen-arcade" class="screen hidden"><button type="button" class="back" data-open="home">❮ All Games</button>
   <div class="center"><div id="arcadeHero" class="arcadeHero">🎮</div><h1 class="bigTitle" id="arcadeTitle">Arcade</h1><p class="sub" id="arcadeDescription">10 playable mini games</p></div>
@@ -2837,9 +2842,15 @@ $('demoWithdrawUnderstand').addEventListener('click',()=>{$('demoWithdrawNotice'
    void sync({p_round:round.id,p_chip:chip,p_spot:key,p_key:[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-')});};
    $('cwBetChoices').append(button);
  }
- for(const n of [10,25,50,100]){
-   const btn=document.createElement('button');btn.textContent=n;btn.classList.toggle('selected',chip===n);
-   btn.onclick=()=>{chip=n;for(const b of btn.parentNode.children)b.classList.toggle('selected',b===btn)};$('cwChipChoices').append(btn);
+ const picker=$('cwChipChoices'),selectedChip=$('cwCurrentChip');
+ function togglePicker(open){picker.hidden=!open;selectedChip.setAttribute('aria-expanded',String(open));}
+ selectedChip.onclick=()=>togglePicker(picker.hidden);
+ for(const n of [10,20,50,100,200,500,1000]){
+   const btn=document.createElement('button');btn.type='button';btn.textContent=n.toLocaleString('bn-BD',{useGrouping:false});btn.dataset.chip=n;
+   btn.setAttribute('aria-pressed',String(n===chip));
+   btn.onclick=()=>{chip=n;selectedChip.textContent=btn.textContent;selectedChip.setAttribute('aria-label','বেটের কয়েন '+btn.textContent+', পরিমাণ বদলান');
+     for(const b of picker.children)b.setAttribute('aria-pressed',String(b===btn));
+     togglePicker(false);selectedChip.focus();};picker.append(btn);
  }
  function audioLabel(){$('cwAudioBtn').textContent=enabled?'Sound On':'Sound Off'}
  $('cwAudioBtn').onclick=()=>{enabled=!enabled;localStorage.setItem('play80.crazy.sound.v35',enabled?'on':'off');audioLabel();};audioLabel();

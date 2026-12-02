@@ -24,5 +24,16 @@ begin
  perform private.play80_settle_show(u); r:=public.play80_show_wallet();
  if (select completed from public.turnover_records where user_id=u)<>10 then raise exception 'net win turnover failed'; end if;
  if (r->>'balance')::int<>85 then raise exception 'loss settlement'; end if;
+ update public.demo_wallets set balance=2000 where user_id=u;
+ update private.show_sessions set deadline=now()-interval '10 seconds' where user_id=u;
+ r:=public.play80_show_wallet(); id:=(r->>'id')::uuid;
+ foreach b in array array[10,20,50,100,200,500,1000] loop
+   r:=public.play80_show_wallet(id,'mega',b::integer,gen_random_uuid());
+   if not (r->>'accepted')::boolean then raise exception 'chip rejected %',b; end if;
+ end loop;
+ if (r->>'balance')::int<>120 then raise exception 'chip total'; end if;
+ update private.show_sessions set outcome='mega',multiplier=40,deadline=now()-interval '1 second' where user_id=u;
+ perform private.play80_settle_show(u); r:=public.play80_show_wallet();
+ if (r->>'balance')::int<>75320 then raise exception 'credit time payout'; end if;
 end $test$;
 rollback;
