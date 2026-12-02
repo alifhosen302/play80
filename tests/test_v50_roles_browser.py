@@ -314,7 +314,7 @@ try:
    placed=args.get('p_spot')=='mega' and args.get('p_chip')==500
    route.fulfill(json={'id':'11111111-1111-4111-8111-111111111111','ms':5900,'boost':'5','factor':2,
     'settled':False,'bets':{'mega':500} if placed else {},'accepted':placed,
-    'balance':500 if placed else 1000,'held_balance':0})
+    'balance':0 if placed else 500,'held_balance':0})
   page.route('**/rest/v1/rpc/play80_show_wallet',wheel_wallet)
   catalog.locator('[data-open="crazyshow"]').click()
   page.locator('#p8RulesAccept').click()
@@ -330,7 +330,7 @@ try:
   assert wheel.locator('#cwChipChoices').is_hidden()
   spots.last.click()
   page.wait_for_function("document.getElementById('cwBetTotal').textContent==='500'")
-  assert wheel.locator('#cwAvailable').inner_text()=='500'
+  assert wheel.locator('#cwAvailable').inner_text()=='0'
   page.locator('#globalBack').click()
   wallet_before=page.locator('#headerCoins').inner_text()
   catalog.locator('[data-open="dice"]').click()
