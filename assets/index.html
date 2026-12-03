@@ -2727,7 +2727,61 @@ function openOrchard(view){
 }
 
 const casinoTables=['roulette','blackjack','plinko','keno'];
-function arOpen(game){$('screen-arcade').dataset.table=game;$('screen-arcade').classList.toggle('casinoTable',casinoTables.includes(game));if(!ARCADE_GAMES[game])return;$('screen-arcade').classList.toggle('cup-focus',game==='cups');arc={game,live:false,finished:false,id:++arcCounter,stake:10};$('arcadeStakeLabel').textContent=game==='cups'?'FREE PRACTICE':game==='plinko'?'10 / 20 / 50 COINS':'10 COINS / ROUND';$('arcadeHero').textContent=ARCADE_GAMES[game].symbol;$('arcadeTitle').textContent=ARCADE_GAMES[game].name;$('arcadeDescription').textContent=ARCADE_GAMES[game].desc;$('arcadeHelp').textContent=ARCADE_GAMES[game].help;go('arcade');const orchard=['apples','cups','mines','scratch'].includes(game);$('screen-arcade').classList.toggle('mineBoard',game==='mines');$('screen-arcade').classList.toggle('orchardMode',orchard);if(orchard){document.body.classList.remove('p8-local-practice');openOrchard(arc);return;}document.body.classList.toggle('p8-local-practice',!serverArcadeGames.has(game)&&!interactiveArcadeGames.has(game));arRender();if(interactiveArcadeGames.has(game))void arServerAction('read')}
+function arOpen(game){$('screen-arcade').dataset.table=game;$('screen-arcade').classList.toggle('casinoTable',casinoTables.includes(game));if(!ARCADE_GAMES[game])return;$('screen-arcade').classList.toggle('cup-focus',game==='cups');arc={game,live:false,finished:false,id:++arcCounter,stake:10};$('arcadeStakeLabel').textContent=game==='cups'?'FREE PRACTICE':game==='plinko'?'10 / 20 / 50 COINS':'10 COINS / ROUND';$('arcadeHero').textContent=ARCADE_GAMES[game].symbol;$('arcadeTitle').textContent=ARCADE_GAMES[game].name;$('arcadeDescription').textContent=ARCADE_GAMES[game].desc;$('arcadeHelp').textContent=ARCADE_GAMES[game].help;go('arcade');const orchard=['apples','cups','mines','scratch'].includes(game);$('screen-arcade').classList.toggle('mineBoard',game==='mines');$('screen-arcade').classList.toggle('orchardMode',orchard);if(orchard){document.body.classList.remove('p8-local-practice');openOrchard(arc);return;}document.body.classList.toggle('p8-local-practice',!serverArcadeGames.has(game)&&!interactiveArcadeGames.has(game));arRender();if(['plinko','roulette'].includes(game))timedTable(arc);if(interactiveArcadeGames.has(game))void arServerAction('read')}
+function timedTable(view){
+ const plinko=view.game==='plinko', clock=document.createElement('strong'), note=document.createElement('div');
+ clock.style.cssText='display:block;text-align:center;font-size:24px;color:#ffe39a';
+ arPlay.prepend(clock);arPlay.append(note);
+ let epoch=null, deadline=0, booked=false, busy=false, retry=0;
+ const active=()=>arc===view&&screen==='arcade';
+ const action=arButton('বেট দিন',plinko?'start':'spin');
+ arSetActions(action);
+ function button(){action.disabled=busy||booked||performance.now()>=deadline||(!plinko&&view.number==null);}
+ function show(prior){
+  if(!prior)return;
+  const slot=prior.slot,ms=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1600;
+  if(plinko){
+   const ball=$('fallingPegBall');let pos=3;
+   const frames=[{left:'50%',top:'0%'}];
+   for(let i=1;i<=7;i++){
+    const choices=[pos-1,pos,pos+1].filter(n=>n>=0&&n<7&&Math.abs(n-slot)<=7-i);
+    pos=choices[Math.floor(Math.random()*choices.length)];
+    frames.push({left:((pos+.5)*100/7)+'%',top:((i-.3)*100/7)+'%'});
+   }
+   ball.style.left=frames[7].left;ball.style.top=frames[7].top;ball.animate(frames,{duration:ms}).onfinish=()=>{if(active())arPlay.querySelectorAll('#plinkoBins .arcadePrize').forEach((b,i)=>b.classList.toggle('landed',i===slot));};
+  }else{
+   const disk=$('rouletteDisk'),angle=(360-pocketOrder.indexOf(slot)*360/37)%360,start=view.diskAngle||0;
+   disk.style.transform='rotate('+angle+'deg)';disk.animate([{transform:'rotate('+start+'deg)'},{transform:'rotate('+(1080+angle)+'deg)'}],{duration:ms,easing:'ease-out'});view.diskAngle=angle;
+   arPlay.querySelector('.marbleOrbit').animate([{transform:'rotate(0deg)'},{transform:'rotate(-1080deg)'}],{duration:ms,easing:'ease-out'});
+  }
+  setTimeout(()=>{if(!active())return;if(!plinko)$('rouletteResult').textContent=slot;
+  note.textContent='শেষ ফল · '+(plinko?[5,0,2,0,3,0,2][slot]+'×':slot)+(prior.stake==null?'':prior.reward==null?' · হিসাব চলছে':' · ফেরত '+prior.reward+' কয়েন');},ms);
+ }
+ async function sync(bet=false){
+  if(busy||!active())return;
+  if(bet&&(booked||performance.now()>=deadline||!validTableStake()||(!plinko&&view.number==null)))return;
+  busy=true;button();const started=performance.now();
+  try{
+   const r=await window.Play80Cloud.rpc('play80_timed_table',{p_game:view.game,p_epoch:bet?epoch:null,p_stake:bet?view.stake:null,p_pick:bet&&!plinko?view.number:null});
+   if(!active())return;
+   if(epoch!==r.epoch){show(r.prior);if(r.prior?.stake!=null)void window.Play80Cloud.reloadAccount().catch(()=>{});}
+   epoch=r.epoch;deadline=started+Number(r.ms);booked=r.stake!=null;
+   arHelp(booked?'এই রাউন্ডে বেট · '+r.stake+' কয়েন':plinko?'হারের সম্ভাবনা ৭০% · জয়ের সম্ভাবনা ৩০%':'নম্বর বেছে বেট দিন · মিললে ৩৬×');
+   if(bet)void window.Play80Cloud.reloadAccount().catch(()=>{});
+  }catch(err){if(active()){arHelp(err.message||'সংযোগ যাচাই হচ্ছে');deadline=0;retry=performance.now()+1000;}}
+  finally{busy=false;if(active())button();}
+ }
+ view.placeTimedBet=()=>void sync(true);
+ function tick(){
+  if(!active())return;
+  const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));
+  clock.textContent=left?'বেটের সময় · '+left+' সেকেন্ড':'রাউন্ড বদল হচ্ছে…';button();
+  if(!left&&!document.hidden&&performance.now()>=retry)void sync();
+  setTimeout(tick,120);
+ }
+ tick();
+}
+
 function tableStake(){
  const panel=$('tableStake');panel.hidden=!casinoTables.includes(arc.game);
  if(panel.hidden)return;
@@ -2773,7 +2827,7 @@ else if(g==='roulette'){
  arSetActions(spin);arHelp('০–৩৬ থেকে একটি নম্বর বাছুন।');
 }
 else if(g==='blackjack'){arMarkup('<div class="bjArena"><div class="bjSeat">🎩 DEALER HAND</div><div class="arcadeCardsRow" id="bjDealer"><span class="arcadeCardFace">🂠</span></div><div class="arcadeMoney" id="bjScores">Get as close to 21 as you can</div><div class="bjSeat">🧑 YOUR HAND</div><div class="arcadeCardsRow" id="bjPlayer"><span class="arcadeCardFace">🂠</span></div></div>');arHelp('Hit for a card; Stand for the dealer to finish.');arSetActions(arButton('বেট দিয়ে কার্ড নিন','start'))}
-else if(g==='plinko'){arc.stake=arc.stake||10;arMarkup('<div class="arcadePlinko" id="plinkoPegs"><i id="fallingPegBall"></i>'+Array.from({length:49},(_,i)=>'<div class="arcadePeg">•</div>').join('')+'</div><div class="arcadePlinko" id="plinkoBins">'+[5,3,2,0,2,3,5].map(x=>'<div class="arcadePrize">'+x+'×</div>').join('')+'</div><div id="plinkoBall" style="font-size:30px;min-height:36px">🔵</div>');arHelp('Drop a ball and see which prize bin it lands in.');arSetActions(arButton('বল ছাড়ুন','start'))}
+else if(g==='plinko'){arc.stake=arc.stake||10;arMarkup('<div class="arcadePlinko" id="plinkoPegs"><i id="fallingPegBall"></i>'+Array.from({length:49},(_,i)=>'<div class="arcadePeg">•</div>').join('')+'</div><div class="arcadePlinko" id="plinkoBins">'+[5,0,2,0,3,0,2].map(x=>'<div class="arcadePrize">'+x+'×</div>').join('')+'</div><div id="plinkoBall" style="font-size:30px;min-height:36px">🔵</div>');arHelp('Drop a ball and see which prize bin it lands in.');arSetActions(arButton('বল ছাড়ুন','start'))}
 else if(g==='mines'){arMarkup('<div class="arcadeGrid" style="grid-template-columns:repeat(3,1fr)" id="minesGrid">'+Array.from({length:9},(_,i)=>'<button type="button" data-mine="'+i+'" disabled>❔</button>').join('')+'</div>');arHelp('Reveal gems. After one safe tile, cash out or keep searching.');arSetActions(arButton('START MINES • 10 COINS','start'))}
 else if(g==='keno'){arc.selected=[];arMarkup('<div class="arcadePick" id="kenoGrid">'+Array.from({length:20},(_,i)=>'<button type="button" data-keno="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div><div class="arcadeMoney" id="kenoResult">Choose 4 numbers to begin</div>');arHelp('Choose 4 numbers, then draw 6 random results.');arSetActions(arButton('ড্র করুন','draw',false,true))}
 else if(g==='scratch'){arMarkup('<div class="arcadeGrid" style="grid-template-columns:repeat(3,1fr)" id="scratchGrid">'+Array.from({length:9},(_,i)=>'<button type="button" data-scratch="'+i+'" disabled>❔</button>').join('')+'</div>');arHelp('Start and tap each covered card. Three or more of one fruit wins.');arSetActions(arButton('NEW CARD • 10 COINS','start'))}}
@@ -2919,7 +2973,7 @@ async function arServerAction(action,cell=null){
   arSetActions(arButton(action==='start'?'আবার চেষ্টা করুন':'রাউন্ড পুনরায় খুলুন',action==='start'?'start':'sync'));
  }finally{view.serverBusy=false;}
 }
-function arAction(name){if(screen!=='arcade')return;const g=arc.game;if(name==='reset'){if(arc.live)return;arc.id=++arcCounter;arc.complete=false;arc.finished=false;arRender();return}
+function arAction(name){if(screen!=='arcade')return;const g=arc.game;if(arc.placeTimedBet){arc.placeTimedBet();return;}if(name==='reset'){if(arc.live)return;arc.id=++arcCounter;arc.complete=false;arc.finished=false;arRender();return}
 if(serverArcadeGames.has(g)){if(validTableStake())void arServerRound();return;}
 if(interactiveArcadeGames.has(g)){if(name==='start'&&!validTableStake())return;void arServerAction(({cash:'collect',sync:'read'})[name]||name);return;}
 if(g==='carnival'&&name==='spin'){if(!arBegin())return;const id=arc.id;arSetActions();const opts=[0,10,20,50,0,30,10,20];const ix=arPick(opts.length);const prize=opts[ix];$('arcWheel').style.transform='rotate('+(1440+360*ix/8)+'deg)';arHelp('Wheel spinning...');setTimeout(()=>{if(arc.id!==id)return;$('arcWheel').querySelector('span').textContent=prize===0?'💣':prize+' 🪙';arEnd(prize,prize?'Prize '+prize:'No prize this round')},1450)}
