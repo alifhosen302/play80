@@ -40,8 +40,9 @@
     const headers={apikey:KEY};
     if(payload!==null)headers['Content-Type']='application/json';
     if(token)headers.Authorization='Bearer '+token;
-    const controller=path.endsWith('/play80_flight_wallet')?new AbortController():null;
-    const timeout=controller?setTimeout(()=>controller.abort(),6500):null;
+    const isSignup=path==='/auth/v1/signup', checkingAuth=path==='/auth/v1/settings';
+    const controller=(path.endsWith('/play80_flight_wallet')||isSignup||checkingAuth)?new AbortController():null;
+    const timeout=controller?setTimeout(()=>controller.abort(),isSignup?25000:6500):null;
     let res;
     try{res=await fetch(BASE+path,{method,headers,signal:controller?.signal,body:payload!==null?JSON.stringify(payload):undefined});}
     finally{if(timeout)clearTimeout(timeout);}
@@ -247,10 +248,21 @@
     if(fullName.length<3||fullName.length>100)throw Error('Enter your full name');
     if(address.length<8||address.length>250)throw Error('Enter your full address');
     if($('p8SignupConfirmPIN').value!==password)throw Error('PIN entries do not match');
+    if(!navigator.onLine)throw Error('ফোনে ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করুন।');
+    // Retry the read-only connection check. A signup may have committed even if its response was lost.
+    for(let attempt=0;attempt<2;attempt++){
+      try{await auth('settings','GET');break;}
+      catch(e){
+        if(e.status)throw e;
+        if(attempt)throw Error('রেজিস্ট্রেশন সার্ভারে সংযোগ হয়নি। ফর্মটি রাখা আছে। ওয়াই-ফাই বা মোবাইল ডেটা বদলে আবার চেষ্টা করুন।');
+        await new Promise(resolve=>setTimeout(resolve,800));
+      }
+    }
     let data;
     try{
       data=await auth('signup','POST',{email,password,data:{username,display_name:fullName,full_name:fullName,phone_number:phone,address,...(referralCode?{play80_referral:referralCode}:{})}});
     }catch(e){
+      if(e.name==='TypeError'||e.name==='AbortError')throw Error('অনুরোধের উত্তর পাওয়া যায়নি। আগে ইমেইলের ইনবক্স ও স্প্যাম দেখুন। যাচাইয়ের ইমেইল পেলে সেটি খুলুন।');
       if(e.message?.includes('45 seconds')||e.message?.includes('rate limit')||e.code==='over_email_send_rate_limit'){
         throw Error('Verification Email ইতিমধ্যে অনুরোধ করা হয়েছে। কিছুক্ষণ পরে Inbox/Spam দেখো। বারবার CREATE ACCOUNT চাপবে না।');
       }
