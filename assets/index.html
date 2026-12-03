@@ -1041,8 +1041,8 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 #cwBetChoices .cwFour>[data-group]{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;min-height:0;padding:0;display:flex;flex-direction:column;justify-content:center;align-items:center;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0;border-radius:0;background:conic-gradient(from 0deg,#f0c77c 0 90deg,#bf893d 90deg 180deg,#d5a856 180deg 270deg,#ffe4a8 270deg);color:#291629;line-height:1.05}
 #cwBetChoices [data-group] span{font-size:11px}#cwBetChoices [data-group] b{position:static;font-size:15px;background:none;color:inherit}
 </style><style>
-#flightStage.flightPreparing #planeIcon,#flightStage.flightPreparing .flightSvg{visibility:hidden}
-#flightStage.flightPreparing #flightMeter{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);font-size:clamp(58px,16vw,94px);animation:flightPulse 1s ease-out infinite}
+#flightStage.flightPreparing .flightSvg{visibility:hidden}
+#flightStage.flightPreparing #flightMeter{position:absolute;inset:44% 0 auto;transform:translateY(-50%);font-size:clamp(58px,16vw,94px)}
 @keyframes flightPulse{from{opacity:.65}45%,to{opacity:1}}
 .flightGoldCoin{position:fixed;z-index:9999;pointer-events:none;width:18px;height:18px;border:2px solid #ffe9ab;border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff7be,#eeb442 60%,#98581a);color:#d49a30;text-align:center;line-height:15px}
 @media(prefers-reduced-motion:reduce){#flightStage.flightPreparing #flightMeter{animation:none}}
@@ -1059,7 +1059,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 </style><style>
 .cup-focus #arcadePlay{position:relative}.cupClock{position:absolute;z-index:4;left:50%;top:45%;transform:translate(-50%,-50%);display:grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;background:radial-gradient(circle,#522847,#210f24);border:3px solid #ffdc88;color:#ffdf92;box-shadow:0 0 24px #eeab535e;font:800 clamp(46px,15vw,78px)/1 Georgia;pointer-events:none}
 .cup-focus #arcadeActions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:14px;background:linear-gradient(145deg,#322039,#191125);border:1px solid #986e45;border-radius:18px}.cup-focus #arcadeActions label{color:#ffdda3;font-weight:700}.cup-focus #arcadeActions input{display:block;margin-top:4px;width:8em;border:1px solid #947048;border-radius:10px;background:#1c1527;color:white;padding:9px;font-size:18px}.cup-focus #arcadeActions [data-orchard=start]{background:linear-gradient(135deg,#ffdb91,#e59b4d);color:#321a24;font-weight:bold}.cupStakeChips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}.cupStakeChips button{min-width:42px;padding:8px;border-radius:20px;background:#443047;color:#ffdfac;border:1px solid #82624b}.cupStakeChips button[aria-pressed=true]{background:#f1c77e;color:#251626}.cup-focus #arcadeActions [hidden]{display:none!important}
-</style></head>
+</style><style>#flightHistory{display:flex;gap:5px;overflow-x:auto;margin:10px 0;scrollbar-width:thin}#flightHistory span{flex:none;padding:4px 7px;color:#a6f3db;background:#211d39;border:1px solid #53476c;border-radius:9px;font:600 12px/1.4 system-ui;font-variant-numeric:tabular-nums}#flightHistory span:first-child{border-color:#c5a15e;color:#ffe1a3}#flightMeter{font-variant-numeric:tabular-nums}</style></head>
 <body class="p8-auth-locked">
 <div class="app">
  <header class="top"><button id="globalBack" class="globalBack hidden" type="button" aria-label="Go back one step">❮</button><div class="logo"><span class="mark logoImageMark"><img src="play80_brand_premium.webp" alt="PLAY80 official premium logo" width="45" height="45"></span><div><div class="brand">play<span style="color:#c9a1ff">80</span></div><div class="small">Dice • Flight • Ludo • Spin</div></div></div><div class="walletBadge"><span id="headerCoins">—</span> কয়েন</div></header>
@@ -1121,7 +1121,7 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 <div class="p8DiceBoard" id="choices"><button class="choice p8DiceHigh" data-choice="3" type="button"><strong>8–12</strong><small>HIGH</small><b class="diceBet"></b></button><button class="choice p8DiceSeven" data-choice="2" type="button"><strong>7</strong><small id="diceTimer" aria-label="বেটের সময়"></small><b class="diceBet"></b></button><button class="choice p8DiceLow" data-choice="1" type="button"><strong>2–6</strong><small>LOW</small><b class="diceBet"></b></button></div>
 <div class="diceStakeRow"><button id="diceChip" aria-controls="dicePicker" aria-expanded="false">১০</button></div>
 <div id="dicePicker" hidden><div id="dicePresets"></div><label>কয়েন <input id="diceAmount" type="number" min="1" max="2147483647" inputmode="numeric" value="10"></label><button id="diceApply">বাছাই করুন</button></div><p role="status" id="diceError" hidden></p></section>
-  <section id="screen-flight" class="screen hidden"><button class="back" data-open="home">❮ All Games</button><div class="flightAudioRow"><span>✦ SKY FLIGHT</span></div><div class="panel"><div class="flightStage" id="flightStage"><div class="flightStars"></div><div class="flightAtmosphere" aria-hidden="true"><i></i><i></i><i></i></div><svg class="flightSvg" viewBox="0 0 350 270" preserveAspectRatio="none" aria-hidden="true"><path id="flightCurve" d="M12 248 L12 248" fill="none" stroke="#eb80ff" stroke-width="4" stroke-linecap="round" /></svg><div id="planeIcon" class="planeIcon" aria-hidden="true"><span class="jetTrail"></span><svg class="jetSvg" viewBox="0 0 210 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="jetBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9d0"/><stop offset=".36" stop-color="#ffcf62"/><stop offset=".72" stop-color="#ab65e9"/><stop offset="1" stop-color="#4c2d97"/></linearGradient><linearGradient id="jetWing" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1dbff"/><stop offset=".45" stop-color="#be8fff"/><stop offset="1" stop-color="#603a9b"/></linearGradient><linearGradient id="jetWindow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8f9ff"/><stop offset="1" stop-color="#3279f1"/></linearGradient></defs><ellipse cx="106" cy="84" rx="74" ry="4" fill="#c778ff" opacity=".22"/><path d="M18 49 L7 28 L22 21 L46 45 L123 44 Q155 42 180 48 L202 55 L180 64 Q128 70 64 65 L27 68 Z" fill="url(#jetBody)" stroke="#fff0c6" stroke-width="2"/><path d="M88 48 L113 7 L137 8 L131 51 L125 58 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M79 58 L119 95 L146 91 L129 60 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M23 51 L11 34 L11 20 L34 42" fill="#ce80ff" stroke="#fff4cc" stroke-width="2"/><path d="M131 44 Q153 41 176 49 L159 53 L133 52 Z" fill="url(#jetWindow)" stroke="#fffbe7" stroke-width="2"/><path d="M42 65 L57 65 L52 75 L30 73 Z" fill="#5e397c"/><path d="M8 49 L25 48 L28 61 L8 63 Z" fill="#2e2558"/><path d="M8 51 L21 53 L19 59 L7 59 Z" fill="#57eeff" opacity=".95"/><path d="M140 58 L180 60" stroke="#ffe5a2" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="flightMeter" id="flightMeter">1.00×</div><div class="flightPhase" id="flightPhase">READY TO TAKE OFF</div><div class="flightMountains"></div></div><div class="statGrid"><div class="stat"><small>Best Flight</small><strong id="flightBest">1.00×</strong></div><div class="stat"><small>Last Flight</small><strong id="flightLast">—</strong></div></div><div class="flightControls"><div><label for="flightStake">PLAY COINS</label><input type="number" inputmode="numeric" id="flightStake" min="10" step="1" value="10" aria-label="Coins to play"></div><div><label for="flightAuto">AUTO CASH OUT (×)</label><input type="number" inputmode="decimal" id="flightAuto" min="1.15" max="29.99" step="0.01" value="1.50" aria-label="Auto cash out multiplier"></div></div><div class="flightPresets" id="flightPresets"><button class="flightPreset selected" data-flight-stake="10">10</button><button class="flightPreset" data-flight-stake="20">20</button><button class="flightPreset" data-flight-stake="50">50</button><button class="flightPreset" data-flight-stake="100">100</button><button class="flightPreset" data-flight-stake="1000">1,000</button><button class="flightPreset" data-flight-stake="5000">5,000</button></div><label class="flightAutoRow"><input type="checkbox" id="flightAutoToggle"><span>Auto Cash Out</span></label><label class="flightAutoRow"><input type="checkbox" id="flightAutoPlace"><span>Auto Place Bet</span></label><p id="flightStatus" role="status" hidden></p><div class="adminBtns" style="margin-top:10px"><button id="flightPlace" class="action secondary" disabled>Place Bet</button><button id="flightRecord" class="action secondary" disabled>✓ CASH OUT</button></div></div></section>
+  <section id="screen-flight" class="screen hidden"><button class="back" data-open="home">❮ All Games</button><div class="flightAudioRow"><span>✦ SKY FLIGHT</span></div><div class="panel"><div class="flightStage" id="flightStage"><div class="flightStars"></div><div class="flightAtmosphere" aria-hidden="true"><i></i><i></i><i></i></div><svg class="flightSvg" viewBox="0 0 350 270" preserveAspectRatio="none" aria-hidden="true"><path id="flightCurve" d="M12 248 L12 248" fill="none" stroke="#eb80ff" stroke-width="4" stroke-linecap="round" /></svg><div id="planeIcon" class="planeIcon" aria-hidden="true"><span class="jetTrail"></span><svg class="jetSvg" viewBox="0 0 210 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="jetBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9d0"/><stop offset=".36" stop-color="#ffcf62"/><stop offset=".72" stop-color="#ab65e9"/><stop offset="1" stop-color="#4c2d97"/></linearGradient><linearGradient id="jetWing" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1dbff"/><stop offset=".45" stop-color="#be8fff"/><stop offset="1" stop-color="#603a9b"/></linearGradient><linearGradient id="jetWindow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8f9ff"/><stop offset="1" stop-color="#3279f1"/></linearGradient></defs><ellipse cx="106" cy="84" rx="74" ry="4" fill="#c778ff" opacity=".22"/><path d="M18 49 L7 28 L22 21 L46 45 L123 44 Q155 42 180 48 L202 55 L180 64 Q128 70 64 65 L27 68 Z" fill="url(#jetBody)" stroke="#fff0c6" stroke-width="2"/><path d="M88 48 L113 7 L137 8 L131 51 L125 58 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M79 58 L119 95 L146 91 L129 60 Z" fill="url(#jetWing)" stroke="#fbeaff" stroke-width="2"/><path d="M23 51 L11 34 L11 20 L34 42" fill="#ce80ff" stroke="#fff4cc" stroke-width="2"/><path d="M131 44 Q153 41 176 49 L159 53 L133 52 Z" fill="url(#jetWindow)" stroke="#fffbe7" stroke-width="2"/><path d="M42 65 L57 65 L52 75 L30 73 Z" fill="#5e397c"/><path d="M8 49 L25 48 L28 61 L8 63 Z" fill="#2e2558"/><path d="M8 51 L21 53 L19 59 L7 59 Z" fill="#57eeff" opacity=".95"/><path d="M140 58 L180 60" stroke="#ffe5a2" stroke-width="2.5" stroke-linecap="round"/></svg></div><div class="flightMeter" id="flightMeter">1.00×</div><div class="flightPhase" id="flightPhase">READY TO TAKE OFF</div><div class="flightMountains"></div></div><div id="flightHistory" aria-label="শেষ দশটি ফ্লাইট"></div><div class="flightControls"><div><label for="flightStake">PLAY COINS</label><input type="number" inputmode="numeric" id="flightStake" min="10" step="1" value="10" aria-label="Coins to play"></div><div><label for="flightAuto">AUTO CASH OUT (×)</label><input type="number" inputmode="decimal" id="flightAuto" min="1.15" max="29.99" step="0.01" value="1.50" aria-label="Auto cash out multiplier"></div></div><div class="flightPresets" id="flightPresets"><button class="flightPreset selected" data-flight-stake="10">10</button><button class="flightPreset" data-flight-stake="20">20</button><button class="flightPreset" data-flight-stake="50">50</button><button class="flightPreset" data-flight-stake="100">100</button><button class="flightPreset" data-flight-stake="1000">1,000</button><button class="flightPreset" data-flight-stake="5000">5,000</button></div><label class="flightAutoRow"><input type="checkbox" id="flightAutoToggle"><span>Auto Cash Out</span></label><label class="flightAutoRow"><input type="checkbox" id="flightAutoPlace"><span>Auto Place Bet</span></label><p id="flightStatus" role="status" hidden></p><div class="adminBtns" style="margin-top:10px"><button id="flightPlace" class="action secondary" disabled>Place Bet</button><button id="flightRecord" class="action secondary" disabled>✓ CASH OUT</button></div></div></section>
 <section id="screen-ludo" class="screen hidden">
  <button class="back" data-open="home">❮ All Games</button>
  
@@ -1764,6 +1764,30 @@ show3dDice(0,5);show3dDice(1,2);
 (function(){
  const stage=$('flightStage'),meter=$('flightMeter'),auto=$('flightAutoToggle'),repeat=$('flightAutoPlace');
  let visible=false,generation=0,busy=false,next=0,round=null,received=0,attempted='',celebrated='',timer;
+ let frame=0,shown=100,origin=100,span=350;
+ const historyKey='play80.flight.recent.v1';
+ let recent=[];
+ try{recent=JSON.parse(localStorage.getItem(historyKey)||'[]').filter(x=>x.id&&Number.isInteger(x.cents)).slice(0,10);}catch{}
+ function record(id,cents){
+  if(!id||!Number.isInteger(cents)||cents<100||recent.some(x=>x.id===id))return;
+  recent.unshift({id,cents});recent=recent.slice(0,10);
+  try{localStorage.setItem(historyKey,JSON.stringify(recent));}catch{}
+  drawHistory();
+ }
+ function drawHistory(){
+  $('flightHistory').replaceChildren(...recent.map(x=>{const b=document.createElement('span');b.textContent=(x.cents/100).toFixed(2)+'×';return b;}));
+ }
+ drawHistory();
+ function animateFlight(){
+  if(!visible)return;
+  if(round?.phase==='flying'){
+   const age=performance.now()-received;
+   shown=Math.max(shown,Math.floor(origin+(round.cents-origin)*Math.min(1,age/span)));
+   meter.textContent=(shown/100).toFixed(2)+'×';
+   flightDraw(Math.min(1,(round.elapsed_ms+age)/20000));
+  }
+  frame=requestAnimationFrame(animateFlight);
+ }
  function flightDraw(p){const plane=$('planeIcon');plane.style.left=(10+65*p)+'%';plane.style.bottom=(22+54*p*p)+'%';const x=12+315*p,y=248-205*p*p;const path='M12 248 Q'+(35+80*p)+' '+(245-30*p)+' '+x.toFixed(1)+' '+y.toFixed(1);$('flightCurve').setAttribute('d',path)}
  function status(message){$('flightStatus').hidden=!message;$('flightStatus').textContent=message;}
  function coins(){
@@ -1784,7 +1808,7 @@ show3dDice(0,5);show3dDice(1,2);
    $('flightPhase').textContent=betting?'উড্ডয়নের অপেক্ষা':crashed?'ক্র্যাশ':'';
    if(!round)meter.textContent='—';
    else if(betting)meter.textContent=String(Math.max(1,Math.ceil(-elapsed/1000)));
-   else {meter.textContent=(round.cents/100).toFixed(2)+'×';flightDraw(Math.min(1,Math.max(0,elapsed)/20000));}
+   else if(crashed){meter.textContent=(round.cents/100).toFixed(2)+'×';flightDraw(Math.min(1,Math.max(0,elapsed)/20000));}
    $('flightPlace').disabled=busy||!betting||elapsed>=0||round.stake>0;
    $('flightRecord').disabled=busy||!flying||!round.stake||round.paid!==null;
  }
@@ -1801,14 +1825,14 @@ show3dDice(0,5);show3dDice(1,2);
    try{
      const row=await window.play80FlightWallet(payload);
      if(version!==generation||!visible)return;
-     const was=round;round=row;received=performance.now();
+     const was=round;const now=performance.now();span=Math.max(100,Math.min(550,now-received));if(was?.id!==row.id){if(was&&row.last)record(was.id,row.last);shown=row.phase==='flying'?row.cents:100;}origin=shown;round=row;received=now;
      if(was?.id!==row.id){status('');flightDraw(0);}
      if(row.paid>0&&celebrated!==row.id){
        celebrated=row.id;status('ক্যাশআউট সফল · +'+row.paid+' কয়েন');
        if(was?.id===row.id)coins();
      }else if(row.paid===null&&row.stake>0)status('এই রাউন্ডে বেট '+row.stake+' কয়েন');
      else if(row.stake&&row.paid===0)status('রাউন্ড শেষ · '+row.stake+' কয়েনের বেট হেরেছেন');
-     $('flightBest').textContent=(row.best/100).toFixed(2)+'×';$('flightLast').textContent=row.last?(row.last/100).toFixed(2)+'×':'—';
+     if(row.phase==='crashed')record(row.id,row.cents);
      next=performance.now()+(row.phase==='betting'?Math.min(1000,Math.max(100,-row.elapsed_ms)):row.phase==='flying'?350:650);
    }catch(error){if(version===generation){status(error.message);next=performance.now()+1000;}}
    finally{busy=false;if(visible)paint();}
@@ -1821,9 +1845,9 @@ show3dDice(0,5);show3dDice(1,2);
  function visit(){
    const active=screen==='flight'&&!document.hidden;
    if(active===visible)return;
-   visible=active;generation++;clearInterval(timer);round=null;next=0;attempted='';celebrated='';
+   visible=active;generation++;cancelAnimationFrame(frame);clearInterval(timer);round=null;next=0;attempted='';celebrated='';
    auto.checked=false;repeat.checked=false;status('');
-   if(active){paint();tick();timer=setInterval(tick,100);}
+   if(active){paint();tick();animateFlight();timer=setInterval(tick,100);}
  }
  $('flightPlace').onclick=()=>sync('bet');$('flightRecord').onclick=()=>sync('cash');repeat.onchange=tick;
  for(const btn of document.querySelectorAll('[data-flight-stake]'))btn.onclick=()=>{$('flightStake').value=btn.dataset.flightStake;$('flightStake').dispatchEvent(new Event('input'));};
