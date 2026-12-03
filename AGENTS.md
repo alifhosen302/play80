@@ -1,12 +1,12 @@
 # PLAY80 — স্থায়ী Development Guidelines
 
-**Owner-approved policy — 29 November 2026.** Applies to all future work in this repository, including automated coding agents and release preparation. This document is a documentation-only policy, not authorization to modify running software or infrastructure.
+**Owner-approved policy — updated 4 December 2026.** Applies to all future work in this repository. Later explicitly approved instructions supersede conflicting historical instructions. This document records authorized scope; it does not grant permission for unrelated, destructive, paid or unverified production changes.
 
 ## মূল নির্দেশনা (মালিকের অনুমোদিত)
 
 ১. বর্তমান অ্যাপের কার্যকর ফাংশন, ডিজাইন, বৈধ ব্যবসায়িক নিয়ম, হিসাব, ডাটাবেজ এবং ইউজার ফ্লো অক্ষত রাখতে হবে।
 
-২. এখন কোনো ওয়েবসাইট তৈরি করা যাবে না।
+২. আলাদা পাবলিক ওয়েবসাইট তৈরি করা যাবে না; ৪ ডিসেম্বর অনুমোদিত Android remote web-game modules এই নিষেধাজ্ঞার অন্তর্ভুক্ত নয়।
 
 ৩. এখন কোনো বিজ্ঞাপন সংযুক্ত করা যাবে না।
 
@@ -20,7 +20,7 @@
 
 ৮. পরিবর্তনের ফলে পুরোনো ফাংশন নষ্ট হওয়ার ঝুঁকি থাকলে আগে মালিককে জানাতে হবে এবং তাঁর অনুমোদন নিতে হবে।
 
-৯. Database Reset, Data Delete, Destructive Migration অথবা পুরোনো ইউজারের তথ্য পরিবর্তন করা যাবে না।
+৯. Database Reset, Data Delete, Destructive Migration অথবা অননুমোদিত পুরোনো ইউজার তথ্য পরিবর্তন করা যাবে না। প্রমাণভিত্তিক, নির্দিষ্ট মালিক-অনুমোদিত virtual-wallet correction কেবল audit history ও বৈধ বোনাস অক্ষত রেখে করা যাবে।
 
 ১০. গুরুত্বপূর্ণ পরিবর্তনের আগে Backup ও Recovery Point তৈরি করতে হবে।
 
@@ -34,7 +34,7 @@
 
 ১৫. ভবিষ্যতের অবকাঠামো প্রস্তুতির নামে বর্তমান অ্যাপের কোনো কার্যকর ফাংশন পরিবর্তন, বাদ বা নষ্ট করা যাবে না।
 
-১৬. Android-এর বর্তমান কাজ এবং ভবিষ্যতের Infrastructure Development আলাদা পর্যায়ে পরিচালনা করতে হবে।
+১৬. Android remote game delivery, authoritative backend ও Realtime এখন একই অনুমোদিত কাজের অংশ। আলাদা পাবলিক ওয়েবসাইট ও ভবিষ্যৎ infrastructure expansion পৃথক পর্যায়ে থাকবে।
 
 ১৭. মালিকের অনুমোদন ছাড়া Website Development শুরু করা যাবে না।
 
@@ -91,5 +91,10 @@
 - Plinko legacy arcade RPC-তে নতুন ত্রুটিপূর্ণ rounds সাময়িকভাবে blocked; এটি নতুন timed-table settlement-এর পূর্ণাঙ্গ validation নয়।
 - Supabase migration `enable_wallet_realtime_publication`: public.demo_wallets Realtime publication-এ যুক্ত। নিজস্ব wallet read RLS বজায় আছে।
 - Supabase migration `pause_defective_legacy_plinko_rounds`: legacy Plinko guard verified. একটি অনুমোদিত ব্যক্তিগত virtual-wallet incident-এ correction ও support notice audit করা হয়েছে; কোনো player-specific তথ্য এই repository-তে রাখা হয়নি। Turnover reconstruction হয়নি; আলাদা evidence-based review প্রয়োজন।
-- Main commit `1d03304ccfde9e19d6f782d0fa9cb168cff59d6c`: authenticated wallet Realtime listener, user filter, token/session lifecycle, REST reconciliation ও periodic fallback; full JavaScript syntax parse এবং ৯টি mocked lifecycle assertions passed. Browser/live Realtime/Android install/upgrade এবং APK release এখনো যাচাই হয়নি।
+- Main commit `1d03304ccfde9e19d6f782d0fa9cb168cff59d6c`: authenticated wallet Realtime listener, user filter, token/session lifecycle, REST reconciliation ও periodic fallback; full JavaScript syntax parse এবং ৯টি mocked lifecycle assertions passed. GitHub source checks (47182650173) এবং mobile-browser smoke tests (47182650144) পরে সফল হয়েছে; live Realtime/Android install/upgrade এবং APK release এই commit-এর জন্য এখনো যাচাই হয়নি (release workflow 47182650104 skipped).
 - Latest live catalog read: ২১ entries, ২১ enabled; enabled status does not prove complete gameplay or online module compatibility. Four Edge Functions observed; no Storage bucket was present. Remote game manifest, signed/versioned assets, HTTPS loader, game-by-game migration, and integration/release checks remain outstanding. Do not claim completion merely from catalog status.
+
+### কার্যসম্পাদন ও রক্ষণাবেক্ষণ নীতি — ৪ ডিসেম্বর ২০২৬
+
+- Shared modules, small bounded APIs, typed/versioned contracts, deterministic regression fixtures, lazy loading, immutable cacheable assets, and measured performance improvements are preferred to duplicated logic or wholesale rewrites. Keep animation frame work local; server requests are for state and authoritative validation, not every rendered frame. Use reconnect backoff and a bounded polling fallback. No performance claim without a measured baseline and repeatable comparison.
+- Game catalog entries, client game screens and proposed game inventory are distinct counts. Reconcile by stable game ID before claiming completion; enabled does not equal tested. No unverified releases or blanket activation. Preserve the current tested APK as rollback until full gates pass. Same-app routine publication authorization does not waive those gates.
