@@ -1,24 +1,39 @@
 # PLAY80 প্রকাশের কাজের হিসাব
 
-## ৪ ডিসেম্বর ২০২৬ — অনুমোদিত পুরোনো নির্দেশনা ও Duplicate Index অপসারণ
+## বর্তমান যাচাইকৃত অবস্থা — ৪ ডিসেম্বর ২০২৬ (ঢাকা)
 
-- Owner-approved scope: `README_V4_1.md`, `docs/PLAY80_WORK_HANDOFF.md`, `public.play80_profiles_username_unique_lower`, `public.play80_tournament_user_once` only. Both files absent from main after cleanup; Git history preserved at `b070db025da2864e0718c8142bc1c4485b57e4a7`. AGENTS.md, README.md, DEVELOPMENT.md, release history and approved design references retained. README historical reference corrected.
-- Live migration `20261203193548_play80_remove_two_verified_duplicate_indexes`: matching retained unique indexes and tournament uniqueness constraint verified valid, redundant indexes absent. Performance Advisor duplicate-index warnings 2 → 0; missing FK index warnings remain 0. Six RLS warnings, 37 unused-index notices and one multiple-policy warning remain. Recovery SQL recorded in PERFORMANCE_CHANGE_20261204.md. Full backup not independently verified; no user data changed. No APK publication or remote module activation in this cleanup.
+এই অংশই বর্তমান snapshot। নিচের পুরোনো বিল্ড রেকর্ডগুলো ইতিহাস; নতুন কাজের পরে শুধু এই snapshot হালনাগাদ করতে হবে।
 
-## ৪ ডিসেম্বর ২০২৬ — বিনা খরচে remote delivery preparation ও database optimization
+| ক্ষেত্র | বর্তমান অবস্থা |
+|---|---|
+| Repository / branch | `alifhosen302/play80`, একমাত্র main; নতুন branch নেই |
+| Supabase | `suhpmjqrcqkzaslptpca`, Free plan; database size approximately 40 MB |
+| Performance Advisor | missing FK indexes 0, duplicate indexes 0, RLS initplan warnings 0; 37 unused-index notices, 1 overlapping campaign SELECT warning |
+| Storage | private `play80-game-bundles` তৈরি ও যাচাই; object count 0 at latest inspection |
+| Edge Functions | 5 active including new `play80-game-bundle` v1; fixed read-only delivery of `releases/current.p8b`; end-to-end HTTP delivery not yet tested |
+| Realtime | wallet publication + authenticated client listener in main; source/browser checks passed; live authenticated event delivery not separately verified |
+| Game catalog | 21 rows, 16 enabled. Five disabled: blockpuzzle, bubbles, game2048, match3, sudoku. Catalog rows are not equivalent to complete or online games. |
+| Remote module code | Nine game/skill modules, signed envelope verifier, exact shell compatibility, replay guard, cache, packaged fallback and Android integration in main. Pilot only; inline games not yet migrated. |
+| Storage upload/activation | Not done; private bucket empty. No remote modules active. |
+| Distribution APK | Existing single release asset still build 60 digest `8922c680427f43e3d826a48db17319673907868259733f858327cc2b12175232`, 4,882,126 bytes. [Existing release](https://github.com/alifhosen302/play80/releases/tag/qa-v5.2-unified-login-20261125). Do not claim new publication. |
 
-- PLAY80 organization Free tier verified; no paid service or plan change. Live database size was 39 MB before this optimization, current source assets total 5,041,712 bytes, no Storage bucket at inspection.
-- Live migration `20261203192743_play80_fk_indexes_and_rls_initplan` applied successfully; 27/27 new indexes valid/ready, missing foreign-key index advisor findings 27 → 0, RLS warnings 8 → 6; the remaining six already use scalar SELECT. Source migration and exact inverse SQL recorded in [performance change](PERFORMANCE_CHANGE_20261204.md). Duplicate index deletion and campaign policy consolidation remain unexecuted; unused-index statistics include 27 newly created indexes and do not justify deletion. No measured latency comparison or full backup established.
-- [Offline bundle staging utility](../scripts/build_remote_bundle.py) added in commit `0b8840d5d6aafe6526657e9c741b4cca101b1f34`; five isolated fixture checks passed (deterministic manifest, hashes, no overwrite, reject unsupported extension, reject symlink). Not run on complete repository in this session. This is packaging preparation only, not a signed manifest or secure Android loader. No remote modules uploaded or activated.
-- Current Android WebView explicitly loads bundled index.html and blocks other navigation. Secure remote manifest authentication, cache/rollback, isolated game integration and signed Android update are outstanding. Existing APK remains the only distribution asset; release metadata verified 4,882,126 bytes, SHA-256 8922c680427f43e3d826a48db17319673907868259733f858327cc2b12175232. No new APK published.
-- No documentation files or existing indexes deleted. Existing current instructions are AGENTS.md, README.md, DEVELOPMENT.md; historical audit and design/test records must remain distinct. Exact deletion candidates require owner approval.
+### Verified code and database changes
 
-## ৪ ডিসেম্বর ২০২৬ — Realtime এবং প্রকল্প নীতি সমন্বয়
+- Live migrations `20261203192743_play80_fk_indexes_and_rls_initplan` (27 valid indexes), `20261203193548_play80_remove_two_verified_duplicate_indexes` (both redundant indexes removed, retained uniqueness verified), and `20261203194254_play80_rls_canonical_jwt_initplan` (six equivalent policy expressions, seven synthetic JWT equivalence checks passed). Exact inverse SQL in [performance record](PERFORMANCE_CHANGE_20261204.md). No additional player data changed; no full backup independently verified. Unused index notices do not justify deletion. Campaign owner/current SELECT policies intentionally differ; do not remove without equivalent authorization tests.
+- Security Advisor still reports 26 RLS-no-policy informational findings, 2 anon and 64 authenticated SECURITY DEFINER execution warnings, and leaked-password protection warning. Two anon functions were inspected as public tournament summary/leaderboard readers. The other warnings require individual authorization review; do not claim a full security audit or revoke RPC privileges indiscriminately.
+- Read-only sample query execution times: active catalog 6.177 ms, wallet lookup 0.756 ms, wallet history (25 rows) 6.309 ms. These are single database execution measurements, not network latency, device FPS, concurrency benchmarks or proof of improvement.
+- Legacy defective Plinko RPC blocked; newer timed-table path not fully validated. Prior individual virtual-wallet correction and support notice remain auditable; turnover reconstruction not performed.
+- Both authorized obsolete instruction files removed from main; Git historical recovery at `b070db025da2864e0718c8142bc1c4485b57e4a7`. Current AGENTS.md, README.md, DEVELOPMENT.md and approved design references retained.
+- Remote module integration commits `60d1c2e874ea4eea9a6f84c629639a2b047bc4e0` and `a78c8f1fa10e44559e33947d8966e7688b54663a`. First signing pipeline caught a Java signer compilation error; corrected and added signer compilation to source checks. [Source/database run 47189423694](https://github.com/alifhosen302/play80/actions/runs/47189423694) passed, including 17 signed verifier tests and 74,797 bytes expanded payload. [Mobile browser run 47189423434](https://github.com/alifhosen302/play80/actions/runs/47189423434) passed. [Signed APK and Android run 47189423375](https://github.com/alifhosen302/play80/actions/runs/47189423375) was still in progress at last inspection; no artifact or new release verified at that point.
 
-- Wallet Realtime publication ও authenticated client listener main-এ আছে। commit `1d03304ccfde9e19d6f782d0fa9cb168cff59d6c`-এর [source checks](https://github.com/alifhosen302/play80/actions/runs/47182650173) ও [mobile browser smoke checks](https://github.com/alifhosen302/play80/actions/runs/47182650144) সফল। [APK workflow](https://github.com/alifhosen302/play80/actions/runs/47182650104) skipped; এই commit-এর signed install/upgrade/release প্রমাণ নেই। 
-- AGENTS.md, README.md এবং DEVELOPMENT.md-এর বিরোধী পুরোনো নির্দেশনা সংশোধিত; একমাত্র main, অনুমোদিত remote Android game delivery, বিদ্যমান সই ও verified release gates অপরিবর্তিত।
-- Supabase performance advisor-এ 27 unindexed foreign key findings দেখা গেছে; query-specific baseline, index coverage, write overhead ও recovery point যাচাই ছাড়া blanket index migration নয়। কোনো নতুন live migration এই পর্যালোচনায় করা হয়নি।
-- Storage-based remote modules, secure loader integration, end-to-end live Realtime, game-by-game verification, Android signed install/upgrade এবং নতুন APK এখনও অপ্রমাণিত/অসম্পূর্ণ। Catalog, client screens এবং proposed inventory পৃথক। নিচের build records ঐতিহাসিক; সর্বশেষ published APK-এর পরিচয় release asset থেকে যাচাই করতে হবে।
+### Remaining release gates
+
+1. Check actual current result of signed APK/Android install and upgrade run; never distribute a failed or incomplete build.
+2. Obtain the tested `PLAY80-remote-modules` artifact; upload its `current.p8b` to the private bucket path `releases/current.p8b` only after verification. No Storage upload connector is available in chat; owner dashboard upload or a separately authorized scoped CI deployment is required.
+3. Verify actual authorized HTTP read, signed remote load on Android, tamper rejection, cache/restart/offline fallback and game-specific behavior, then publish only the single same-signer APK under the existing release. Future compatible module updates use the remote-only staging workflow without an APK build.
+4. Modularize remaining inline games without touching login/wallet/owner; test each server-authoritative virtual gameplay path, live scores, real device frame time/network latency, rollback and full release gates. No blanket activation or unverified speed claim.
+
+## ঐতিহাসিক বিল্ড রেকর্ড (বর্তমান অবস্থা নয়)
 
 ## PLAY80 বিল্ড 61
 

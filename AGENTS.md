@@ -86,13 +86,11 @@
 - কোনো APK প্রকাশের আগে source/database/browser/signed Android install ও in-place upgrade পরীক্ষা করতে হবে। একবার compatible online shell প্রকাশিত হলে remote modules ও server rules-এর supported update-এ APK লাগবে না; native shell/security/API compatibility পরিবর্তনে same-app APK update প্রয়োজন হতে পারে। Realtime publication alone is not a verified mobile subscription.
 - প্রতিটি কাজ শেষে docs/PLAY80_RELEASE_STATUS.md বা পৃথক dated incident/deployment record-এ commit SHA, migrations/deployments, test coverage, actual blockers ও next actions লিখতে হবে। Player identifiers, passwords, session tokens, payment details বা ব্যক্তিগত support content Git-এ রাখা যাবে না। কোনো কাজ পরীক্ষা না হলে 'সম্পন্ন' ঘোষণা নয়। Memory is supplementary; repository records are authoritative and must be reopened in future sessions.
 
-### ৪ ডিসেম্বর ২০২৬ — যাচাইকৃত পরিবর্তন
+### বর্তমান অবস্থা পড়ার বাধ্যতামূলক নিয়ম
 
-- Plinko legacy arcade RPC-তে নতুন ত্রুটিপূর্ণ rounds সাময়িকভাবে blocked; এটি নতুন timed-table settlement-এর পূর্ণাঙ্গ validation নয়।
-- Supabase migration `enable_wallet_realtime_publication`: public.demo_wallets Realtime publication-এ যুক্ত। নিজস্ব wallet read RLS বজায় আছে।
-- Supabase migration `pause_defective_legacy_plinko_rounds`: legacy Plinko guard verified. একটি অনুমোদিত ব্যক্তিগত virtual-wallet incident-এ correction ও support notice audit করা হয়েছে; কোনো player-specific তথ্য এই repository-তে রাখা হয়নি। Turnover reconstruction হয়নি; আলাদা evidence-based review প্রয়োজন।
-- Main commit `1d03304ccfde9e19d6f782d0fa9cb168cff59d6c`: authenticated wallet Realtime listener, user filter, token/session lifecycle, REST reconciliation ও periodic fallback; full JavaScript syntax parse এবং ৯টি mocked lifecycle assertions passed. GitHub source checks (47182650173) এবং mobile-browser smoke tests (47182650144) পরে সফল হয়েছে; live Realtime/Android install/upgrade এবং APK release এই commit-এর জন্য এখনো যাচাই হয়নি (release workflow 47182650104 skipped).
-- Latest live catalog read: ২১ entries, ২১ enabled; enabled status does not prove complete gameplay or online module compatibility. Four Edge Functions observed; no Storage bucket was present. Remote game manifest, signed/versioned assets, HTTPS loader, game-by-game migration, and integration/release checks remain outstanding. Do not claim completion merely from catalog status.
+- বর্তমান deployment, database advisor, game catalog, Storage, Realtime, Edge Functions, পরীক্ষিত APK এবং অসম্পূর্ণ কাজের **একমাত্র বর্তমান snapshot** হলো [docs/PLAY80_RELEASE_STATUS.md](docs/PLAY80_RELEASE_STATUS.md)-এর প্রথম অংশ। আগের snapshot-এর তথ্য দিয়ে সেটিকে override করা যাবে না। নতুন কাজ শেষে ওই অংশ প্রতিস্থাপন করতে হবে; পুরোনো build/incident ইতিহাসকে শুধু ঐতিহাসিক রেকর্ড হিসেবে চিহ্নিত রাখতে হবে।
+- Remote module delivery বর্তমানে ধাপে ধাপে: APK-তে স্থায়ী সইয়ের certificate দিয়ে যাচাই, নির্দিষ্ট module allowlist, exact shell compatibility, monotonic sequence, bounded download, private cache, bundled fallback। চলমান গেমে কোড প্রতিস্থাপন নয়; পরবর্তী app launch-এ যাচাইকৃত version ব্যবহার। লগইন, Wallet, Owner code ও native shell remote allowlist-এর বাইরে। পূর্ণ game-by-game integration যাচাইয়ের আগে কোনো module/game চালু বা প্রকাশ করা যাবে না।
+- Storage bucket private থাকবে। Edge delivery শুধু নির্দিষ্ট স্বাক্ষরিত client module bundle পড়বে; কোনো user data, arbitrary object path, upload বা secret প্রকাশ নয়। নতুন key, paid service বা APK signing identity পরিবর্তন করা যাবে না।
 
 ### কার্যসম্পাদন ও রক্ষণাবেক্ষণ নীতি — ৪ ডিসেম্বর ২০২৬
 
