@@ -1,14 +1,14 @@
 // Perspective camera above the near edge. All lengths below are in table units.
-function createCupTable(host) {
-  host.innerHTML = '<div class="royalTable"><canvas width="540" height="345" aria-label="Three inverted gold cups on a purple velvet table"></canvas></div>';
+function createCupTable(host,count=5) {
+  host.innerHTML = '<div class="royalTable"><canvas width="540" height="345" aria-label="Gold cups on a purple velvet table"></canvas></div>';
   const stage = host.firstElementChild;
   const canvas = stage.firstElementChild;
   const ctx = canvas.getContext('2d');
-  const slots = [-132, 0, 132];
+  const slots = count===3?[-132,0,132]:[-180,-90,0,90,180];
   const cups = slots.map((x, id) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.dataset.cup = id;
+    button.dataset.cup = id;button.style.width=(85/count)+'%';
     button.disabled = true;
     stage.append(button);
     return {id, x, z:0, lift:0, button};
@@ -65,7 +65,7 @@ function createCupTable(host) {
     // Turned brass profile, from the flared open mouth to the closed foot.
     const tilt=-.64*c.lift/49;
     function vertex(radius,h,a) {
-      const z=radius*Math.sin(a);
+      if(count===5){radius*=.78;h*=.78;}const z=radius*Math.sin(a);
       return project(c.x+radius*Math.cos(a),c.lift+h*Math.cos(tilt)-z*Math.sin(tilt),
         c.z+h*Math.sin(tilt)+z*Math.cos(tilt));
     }
@@ -155,11 +155,11 @@ function createCupTable(host) {
       swirl=0;ball=id;cups.forEach(c=>{c.x=slots[c.id];c.z=0;c.lift=c.id===ball?49:0;c.button.disabled=true;});
       render();
       const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      const duration=reducedMotion?220:120;
+      const duration=reducedMotion?220:12;
       if(!await animate(470,active,()=>{}))return false;
       if(!await animate(180,active,t=>{cups[ball].lift=49*(1-t);}))return false;
-      for(let round=0;round<6;round++) {
-        const a=pick(3),b=(a+1+pick(2))%3;
+      for(let round=0;round<(options.rounds||6);round++) {
+        const a=pick(count),offset=pick(count-1),b=offset<0?a:(a+1+offset)%count;
         const first=cups[a],second=cups[b],x=first.x,end=second.x;
         if(!await animate(duration,active,t=>{
           swirl=reducedMotion?0:round+t;
@@ -180,3 +180,4 @@ function createCupTable(host) {
     }
   };
 }
+

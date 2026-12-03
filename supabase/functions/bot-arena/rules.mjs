@@ -20,11 +20,11 @@ function option(s,p,i,d){
 }
 export function choices(s,d){return s.pawns[s.turn].map((_,i)=>option(s,s.turn,i,d)).filter(Boolean).sort((a,b)=>b.score-a.score);}
 export function botRoll(s){
- if(s.opening>0){s.opening--;return random(5);}
+ s.opening=0;
  let best=null,die=0;
  for(let d=1;d<=12;d++){
   const move=choices(s,d)[0];
-  if(move?.rank&&(!best||move.score>best.score)){best=move;die=d;}
+  if(move&&(!best||move.score>best.score)){best=move;die=d;}
  }
  return die||random(6);
 }
@@ -44,3 +44,4 @@ export function advance(s,action,pawn){
  }else throw Error('এই মুহূর্তে এই চাল দেওয়া যাবে না।');
  return 'active';
 }
+

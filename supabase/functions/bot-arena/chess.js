@@ -114,7 +114,7 @@ function positionScore(s){
 }
 function hardMove(state){
  if(state.finished)return null;
- const deadline=Date.now()+1600,timeout={},matescore=100000;
+ const deadline=Date.now()+1800,timeout={},matescore=100000;
  let nodes=0;
  function ordered(s,moves){
   function rank(m){const victim=s.board[m.to].toLowerCase();return (m.promotion?9000:0)+(m.enPassant?1500:0)+(victim!=='.'?16*value[victim]-value[s.board[m.from].toLowerCase()]:0)+(m.castle?60:0);}
@@ -138,7 +138,7 @@ function hardMove(state){
  }
  const roots=ordered(state,allMoves(state));let best=roots[0]||null;
  if(!best)return null;
- for(let depth=1;depth<=8;depth++){
+ for(let depth=1;depth<=12;depth++){
   let winner=best,score=-Infinity;
   try{
    for(const m of roots){
@@ -153,3 +153,4 @@ function hardMove(state){
 }
 return {start,legal,move,check,attacked,allMoves,resign,agreeDraw,hardMove,deadPosition};
 });
+

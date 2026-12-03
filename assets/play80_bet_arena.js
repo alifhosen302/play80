@@ -55,6 +55,16 @@
  function message(s){notices.textContent=s;el('arenaLiveNotice').textContent=match?s:'';if(!match)el('arenaRetry').hidden=true;}
  function locks(){for(const button of stakeButtons)button.disabled=busy||!picker.value;}
  picker.addEventListener('change',locks);locks();
+ const dialog=document.createElement('dialog');
+ dialog.innerHTML='<form method="dialog"><h3></h3><label>বেটের কয়েন <select></select></label><p></p><button value="cancel">ফিরে যান</button> <button value="ok">খেলা শুরু</button></form>';
+ dialog.style.cssText='background:#211430;color:#ffe4a3;border:1px solid #bf914c;border-radius:16px;padding:24px';
+ document.body.append(dialog);const amount=dialog.querySelector('select');amount.innerHTML=picker.innerHTML;amount.value='50';
+ promo.querySelectorAll('[data-arena-info]').forEach(tile=>tile.addEventListener('click',e=>{
+ e.stopImmediatePropagation();dialog.dataset.game=tile.dataset.arenaInfo;dialog.querySelector('h3').textContent=tile.textContent;
+ dialog.querySelector('p').textContent=tile.dataset.arenaInfo==='ludo'?'আপনার পাশা র‌্যান্ডম। কম্পিউটার গুটি তুলতে, কাটতে ও ঘরে নিতে সুবিধাজনক চাল নেয়।':'কম্পিউটার সর্বোচ্চ কঠিন স্তরে খেলবে।';
+ dialog.returnValue='';dialog.showModal();},true));
+ dialog.addEventListener('close',()=>{if(dialog.returnValue==='ok'&&amount.value){picker.value=amount.value;void start(dialog.dataset.game);}});
+ promo.append(notices);
  function renderMatch(){
   if(!match)return;
   const s=match.state;
@@ -207,3 +217,4 @@
  el('arenaRetry').addEventListener('click',()=>{el('arenaRetry').hidden=true;turn('read');});
  renderChess();
 })();
+

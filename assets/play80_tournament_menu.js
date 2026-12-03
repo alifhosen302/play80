@@ -50,7 +50,7 @@ function choose(key){
  window.scrollTo(0,0);
 }
 function back(){delete detail.dataset.game;detail.classList.add('hidden');home.classList.remove('hidden');window.scrollTo(0,0);}
- document.addEventListener('play80:screen-changed',e=>{if(e.detail==='tournament'){home.classList.toggle('p8-owner-test',ownerTest());if(ownerTest())back();}});
+ document.addEventListener('play80:screen-changed',e=>{if(e.detail==='tournament'){document.getElementById('screen-tournament').classList.toggle('player-preview',window.Play80Cloud?.user()?.app_metadata?.role!=='owner');home.classList.toggle('p8-owner-test',ownerTest());if(ownerTest())back();}});
 home.querySelectorAll('[data-tour-choice]').forEach(el=>el.addEventListener('click',()=>choose(el.dataset.tourChoice)));
 $('p8TourBack').addEventListener('click',back);
 document.querySelectorAll('[data-main-tab="tournament"]').forEach(el=>el.addEventListener('click',back));

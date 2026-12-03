@@ -6,7 +6,7 @@
   const BASE = 'https://suhpmjqrcqkzaslptpca.supabase.co';
   const KEY = 'sb_publishable_8VvDZLfwAeztWeDS2EqNBQ_nlYFwFyK';
   const STORAGE = 'play80.secure_account.v1';
-  const APK_DOWNLOAD = 'https://github.com/alifhosen302/play80/releases/download/qa-v5.2-unified-login-20261125/PLAY80.apk';
+  const APK_DOWNLOAD = 'https://suhpmjqrcqkzaslptpca.supabase.co/functions/v1/play80-invite';
   const $ = (id) => document.getElementById(id);
   let menuReady=false;
   let session = null, profile = null, balance = null, verifiedAuth = false, signupRoleIntent = 'player';
@@ -232,9 +232,9 @@
   $('cloudRegister').addEventListener('click',e=>busy(e.currentTarget,async()=>{
     const email=$('cloudLoginEmail').value.trim().toLowerCase();
     const password=$('cloudLoginPassword').value;
-    if(!email||!/^[0-9]{6}$/.test(password))throw Error('Enter your email and a six-digit PIN');
+    if(!email||!/^[0-9]{6}$/.test(password))throw Error('ইমেইল ও ছয় সংখ্যার PIN লিখুন।');
     const username=$('cloudRegistrationUsername')?.value.trim().toLowerCase();
-    if(!/^[a-z0-9_]{3,24}$/.test(username||''))throw Error('Choose a unique username of 3–24 English letters, digits or _');
+    if(!/^[a-z0-9_]{3,24}$/.test(username||''))throw Error('৩–২৪ অক্ষরের একটি ইউজারনেম দিন। ইংরেজি অক্ষর, সংখ্যা ও _ ব্যবহার করুন।');
     const referralInput=signupRoleIntent==='player'?$('p8SignupReferral').value.trim():'';
     let referralCode=referralInput.toLowerCase();
     if(referralInput.startsWith('https://')){
@@ -776,7 +776,7 @@
   $('cloudSignedIn').querySelectorAll('.p8PlayerPinPanel').forEach(x=>x.remove());
   const passwordField=$('cloudLoginPassword');
   passwordField.inputMode='numeric';passwordField.pattern='[0-9]{6}';passwordField.maxLength=6;
-  passwordField.placeholder='6-digit PIN';passwordField.autocomplete='off';
+  passwordField.placeholder='৬ সংখ্যার PIN';passwordField.autocomplete='current-password';
   passwordField.closest('.formGroup').querySelector('label').textContent='Six-digit PIN';
   document.querySelectorAll('[data-open="account"]').forEach(b=>b.addEventListener('click',()=>window.scrollTo(0,0)));
   const ownerKeyNote=document.createElement('p');
@@ -1801,3 +1801,4 @@
   window.addEventListener('online',()=>{if(session&&!verifiedAuth)verifySavedSession();});
   if(session)verifySavedSession();
 })();
+
