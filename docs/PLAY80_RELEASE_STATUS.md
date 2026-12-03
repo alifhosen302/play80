@@ -1,5 +1,10 @@
 # PLAY80 প্রকাশের কাজের হিসাব
 
+## ৪ ডিসেম্বর ২০২৬ — অনুমোদিত পুরোনো নির্দেশনা ও Duplicate Index অপসারণ
+
+- Owner-approved scope: `README_V4_1.md`, `docs/PLAY80_WORK_HANDOFF.md`, `public.play80_profiles_username_unique_lower`, `public.play80_tournament_user_once` only. Both files absent from main after cleanup; Git history preserved at `b070db025da2864e0718c8142bc1c4485b57e4a7`. AGENTS.md, README.md, DEVELOPMENT.md, release history and approved design references retained. README historical reference corrected.
+- Live migration `20261203193548_play80_remove_two_verified_duplicate_indexes`: matching retained unique indexes and tournament uniqueness constraint verified valid, redundant indexes absent. Performance Advisor duplicate-index warnings 2 → 0; missing FK index warnings remain 0. Six RLS warnings, 37 unused-index notices and one multiple-policy warning remain. Recovery SQL recorded in PERFORMANCE_CHANGE_20261204.md. Full backup not independently verified; no user data changed. No APK publication or remote module activation in this cleanup.
+
 ## ৪ ডিসেম্বর ২০২৬ — বিনা খরচে remote delivery preparation ও database optimization
 
 - PLAY80 organization Free tier verified; no paid service or plan change. Live database size was 39 MB before this optimization, current source assets total 5,041,712 bytes, no Storage bucket at inspection.
