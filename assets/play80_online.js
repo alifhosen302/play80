@@ -104,9 +104,49 @@
     show('p8StaffCreate',on&&isStaff());
     show('p8CreateAdmin',on&&isOwner());
     if(!on||!isOwner()&&staffCreateForm.dataset.role==='admin')hideStaffForm();
+    syncWalletWatch();
   }
   let accountLoadVersion=0, firstCreditEligible=false, firstBonusRow=null;
   let walletReadVersion=0,walletOwner=null,walletRefreshBusy=false;
+  // Realtime only invalidates the displayed wallet; authenticated REST remains authoritative.
+  let walletWatch=null;
+  function stopWalletWatch(){
+    const w=walletWatch;walletWatch=null;
+    if(!w)return;
+    clearInterval(w.heartbeat);clearTimeout(w.deadline);
+    try{w.ws.close();}catch(_){}
+  }
+  function syncWalletWatch(){
+    const user=session?.user?.id,jwt=session?.access_token;
+    if(!verifiedAuth||!user||!jwt||document.hidden||typeof WebSocket!=='function'){stopWalletWatch();return;}
+    if(walletWatch?.user===user&&walletWatch.jwt===jwt&&[0,1].includes(walletWatch.ws.readyState))return;
+    stopWalletWatch();
+    try{
+      const ws=new WebSocket(BASE.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(KEY)+'&vsn=1.0.0');
+      const w={ws,user,jwt,heartbeat:null,deadline:null,ref:0};walletWatch=w;
+      const topic='realtime:wallet:'+user;
+      const current=()=>walletWatch===w&&verifiedAuth&&session?.user?.id===user&&session?.access_token===jwt&&!document.hidden;
+      const send=(t,event,payload)=>ws.send(JSON.stringify({topic:t,event,payload,ref:String(++w.ref)}));
+      w.deadline=setTimeout(()=>{if(walletWatch===w)stopWalletWatch();},12000);
+      ws.onopen=()=>{
+        if(!current()){if(walletWatch===w)stopWalletWatch();return;}
+        send(topic,'phx_join',{access_token:jwt,config:{postgres_changes:[{event:'UPDATE',schema:'public',table:'demo_wallets',filter:'user_id=eq.'+user}]}});
+        w.heartbeat=setInterval(()=>{if(current()&&ws.readyState===1)send('phoenix','heartbeat',{});else if(walletWatch===w)stopWalletWatch();},25000);
+      };
+      ws.onmessage=e=>{
+        if(!current())return;
+        let m;try{m=JSON.parse(e.data);}catch(_){return;}
+        if(m.topic!==topic)return;
+        if(m.event==='phx_reply'&&m.ref==='1'){
+          if(m.payload?.status!=='ok'){stopWalletWatch();return;}
+          clearTimeout(w.deadline);void refreshServerWallet();
+        }else if(m.event==='postgres_changes'){void refreshServerWallet();}
+        else if(m.event==='phx_error'||m.event==='phx_close'){stopWalletWatch();}
+      };
+      ws.onerror=ws.onclose=()=>{if(walletWatch===w)stopWalletWatch();};
+    }catch(_){stopWalletWatch();} // Periodic authenticated reads remain available.
+  }
+
   function applyServerWallet(user,rows,version){
     if(!verifiedAuth||session?.user?.id!==user||version!==walletReadVersion)return false;
     const w=rows?.[0],total=Number(w?.balance),held=Number(w?.held_balance);
@@ -1757,9 +1797,9 @@
   }
   document.querySelectorAll('[data-staff-tab="wallet"],[data-staff-tab="inbox"]').forEach(el=>el.classList.add('p8-menu-item'));
   $('p8MenuButton').addEventListener('click',()=>{renderMenu();renderIdentity();void loadAccount();});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){void refreshMenuCounts();void refreshServerWallet();}});
+  document.addEventListener('visibilitychange',()=>{syncWalletWatch();if(!document.hidden){void refreshMenuCounts();void refreshServerWallet();}});
   setInterval(()=>{if(!document.hidden)void refreshMenuCounts();},20000);
-  setInterval(()=>{if(!document.hidden&&verifiedAuth){void refreshServerWallet();if(document.body.dataset.play80Screen==='account'&&signedIn.dataset.section==='turnover')void refreshTurnover();if(document.body.dataset.play80Screen==='account'&&signedIn.dataset.section==='bonus'&&firstCreditEligible)void loadAccount();}},10000);
+  setInterval(()=>{syncWalletWatch();if(!document.hidden&&verifiedAuth){void refreshServerWallet();if(document.body.dataset.play80Screen==='account'&&signedIn.dataset.section==='turnover')void refreshTurnover();if(document.body.dataset.play80Screen==='account'&&signedIn.dataset.section==='bonus'&&firstCreditEligible)void loadAccount();}},10000);
   // Refresh only the visible conversation. Never replace the owner's typed draft.
   let ownerPollPending=false;
   setInterval(async()=>{
@@ -1803,7 +1843,7 @@
     }
   }
   renderAuth();
-  window.addEventListener('online',()=>{if(session&&!verifiedAuth)verifySavedSession();});
+  window.addEventListener('online',()=>{if(session&&!verifiedAuth)verifySavedSession();else {syncWalletWatch();void refreshServerWallet();}});
   if(session)verifySavedSession();
 })();
 
