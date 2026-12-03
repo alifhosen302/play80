@@ -36,7 +36,6 @@ tests/test_2048.js
 tests/test_browser.py
 build_qa.py
 release_check.py
-README_V4_1.md
 QA_REPORT_V4_1.md
 ```
 
@@ -51,3 +50,5 @@ python -m compileall -q build_qa.py
 ```
 
 The import-era instructions above are historical. For current verification use `scripts/verify.sh` and the active release workflow; consult [AGENTS.md](AGENTS.md) and the latest actual test results. A remote game module is not a separate public website and must not bypass the non-redeemable virtual-coin boundary.
+
+Historical V4.1 instructions and the superseded Work handoff are preserved in [Git history before cleanup](https://github.com/alifhosen302/play80/tree/b070db025da2864e0718c8142bc1c4485b57e4a7). They are not active development instructions.
