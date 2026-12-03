@@ -1,5 +1,12 @@
 # PLAY80 প্রকাশের কাজের হিসাব
 
+## ৪ ডিসেম্বর ২০২৬ — Realtime এবং প্রকল্প নীতি সমন্বয়
+
+- Wallet Realtime publication ও authenticated client listener main-এ আছে। commit `1d03304ccfde9e19d6f782d0fa9cb168cff59d6c`-এর [source checks](https://github.com/alifhosen302/play80/actions/runs/47182650173) ও [mobile browser smoke checks](https://github.com/alifhosen302/play80/actions/runs/47182650144) সফল। [APK workflow](https://github.com/alifhosen302/play80/actions/runs/47182650104) skipped; এই commit-এর signed install/upgrade/release প্রমাণ নেই। 
+- AGENTS.md, README.md এবং DEVELOPMENT.md-এর বিরোধী পুরোনো নির্দেশনা সংশোধিত; একমাত্র main, অনুমোদিত remote Android game delivery, বিদ্যমান সই ও verified release gates অপরিবর্তিত।
+- Supabase performance advisor-এ 27 unindexed foreign key findings দেখা গেছে; query-specific baseline, index coverage, write overhead ও recovery point যাচাই ছাড়া blanket index migration নয়। কোনো নতুন live migration এই পর্যালোচনায় করা হয়নি।
+- Storage-based remote modules, secure loader integration, end-to-end live Realtime, game-by-game verification, Android signed install/upgrade এবং নতুন APK এখনও অপ্রমাণিত/অসম্পূর্ণ। Catalog, client screens এবং proposed inventory পৃথক। নিচের build records ঐতিহাসিক; সর্বশেষ published APK-এর পরিচয় release asset থেকে যাচাই করতে হবে।
+
 ## PLAY80 বিল্ড 61
 
 Temple Trail, Metro Dash ও Coin Quest-এ ধাপভিত্তিক রান, বাধা, জাম্প, স্লাইড, টোকেন, পাওয়ার-আপ, বিরতি এবং আবার চালু করার সুবিধা যোগ হয়েছে। Candy Match-এ ৮×৮ বোর্ড, চার লেভেল, ক্যাসকেড, বিশেষ টাইল ও বরফ সরানোর লক্ষ্য আছে। চারটির স্কোর লোকাল। সার্ভার প্রতিযোগিতা ও বিস্তৃত গেম তালিকার বাকি কাজ [গেম চেকলিস্টে](PLAY80_GAME_COMPLETION_MATRIX.md) আছে।
