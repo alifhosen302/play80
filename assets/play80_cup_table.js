@@ -121,6 +121,7 @@ function createCupTable(host) {
       const [x,y]=project(c.x,0,c.z);
       c.button.style.left=(x/540*100)+'%';
       c.button.style.top=((y-37)/345*100)+'%';
+      c.button.dataset.slot=String(slots.indexOf(c.x));
       c.button.setAttribute('aria-label','Cup '+(Math.max(0,slots.indexOf(c.x))+1));
     }
   }

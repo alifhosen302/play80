@@ -277,33 +277,24 @@ try:
   assert calls==['terms','start','forfeit'],calls
   page.locator('[data-main-tab="home"]').click()
   arcade_calls=[]
-  def arcade_api(route):
-   payload=route.request.post_data_json
-   arcade_calls.append(payload)
-   action=payload['p_action']
-   if action=='start':
-    assert payload['p_start_key']
-    arcade_state.update(id='server-arcade',game='apples',revision=0,stake=10,reward=None,state={'tiles':{}})
-   if action=='pick':
-    assert payload['p_id']=='server-arcade' and payload['p_revision']==0 and payload['p_cell']==0
-    arcade_state.update(revision=1,state={'tiles':{'0':'apple'}})
-   if action=='collect':
-    assert payload['p_revision']==1
-    arcade_state.update(revision=2,reward=12)
-   if arcade_state: route.fulfill(json=arcade_state)
-   else: route.fulfill(status=200,content_type='application/json',body='null')
-  arcade_state={}
-  page.route('**/rest/v1/rpc/play80_arcade_round',arcade_api)
+  def orchard_api(route):
+   p=route.request.post_data_json
+   action=p['p_action']
+   arcade_calls.append(action)
+   route.fulfill(json={'id':None if action=='read' else 'server-round','stake':100,
+    'picks':[0] if action in ('pick','cash') else [],'moves':[],'paid':130 if action=='cash' else None,
+    'balance':130 if action=='cash' else 0,'held_balance':0})
+  page.route('**/rest/v1/rpc/play80_orchard',orchard_api)
   page.locator('[data-arcade="apples"]').click()
-  if page.locator('#p8RulesOverlay').is_visible():
-   page.locator('#p8RulesAccept').click()
-  page.locator('#screen-arcade').wait_for(state='visible')
-  page.locator('[data-arc-action="start"]').click()
-  page.locator('[data-apple="0"]').click()
-  page.locator('[data-apple="0"].revealed').wait_for()
-  page.locator('[data-arc-action="cash"]').click()
-  page.locator('#arcadeStatus').get_by_text('জয় · +2 কয়েন',exact=True).wait_for()
-  assert [c['p_action'] for c in arcade_calls]==['read','start','pick','collect'],arcade_calls
+  page.locator('#p8RulesAccept').click()
+  assert page.locator('.orchardGrid button').count()==18
+  assert page.locator('.orchardGrid button:enabled').count()==0
+  page.locator('#arcadeActions input').fill('100')
+  page.locator('[data-orchard="start"]').click()
+  page.locator('[data-orchard-cell="0"]').click()
+  page.locator('[data-orchard="cash"]').click()
+  page.locator('#arcadeStatus').get_by_text('ওয়ালেটে যোগ হয়েছে 130 কয়েন',exact=True).wait_for()
+  assert arcade_calls==['read','start','pick','cash'],arcade_calls
   assert not errors,'Uncaught JS errors: '+str(errors)
   print('PASS: account-first PIN registration, no blank gap, authenticated-game gate, Bubble cannon/swap/bomb, 4 tournaments, computer bet entry and forfeit')
   browser.close()

@@ -113,6 +113,14 @@
     $('headerCoins').closest('.walletBadge')?.removeAttribute('data-wallet-stale');
     renderIdentity();return true;
   }
+  window.play80Orchard=async function(payload){
+    const user=session?.user?.id;
+    if(!verifiedAuth||!user)throw Error('প্রথমে লগইন করুন।');
+    const row=await db('rpc/play80_orchard','POST',payload);
+    if(!verifiedAuth||session?.user?.id!==user)throw Error('অ্যাকাউন্ট পরিবর্তিত হয়েছে।');
+    applyServerWallet(user,[row],++walletReadVersion);
+    return row;
+  };
   window.play80DiceWallet=async function(payload){
     const user=session?.user?.id;
     if(!verifiedAuth||!user)throw Error('প্রথমে লগইন করুন।');
