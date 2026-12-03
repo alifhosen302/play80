@@ -1,5 +1,13 @@
 # PLAY80 প্রকাশের কাজের হিসাব
 
+## ৪ ডিসেম্বর ২০২৬ — বিনা খরচে remote delivery preparation ও database optimization
+
+- PLAY80 organization Free tier verified; no paid service or plan change. Live database size was 39 MB before this optimization, current source assets total 5,041,712 bytes, no Storage bucket at inspection.
+- Live migration `20261203192743_play80_fk_indexes_and_rls_initplan` applied successfully; 27/27 new indexes valid/ready, missing foreign-key index advisor findings 27 → 0, RLS warnings 8 → 6; the remaining six already use scalar SELECT. Source migration and exact inverse SQL recorded in [performance change](PERFORMANCE_CHANGE_20261204.md). Duplicate index deletion and campaign policy consolidation remain unexecuted; unused-index statistics include 27 newly created indexes and do not justify deletion. No measured latency comparison or full backup established.
+- [Offline bundle staging utility](../scripts/build_remote_bundle.py) added in commit `0b8840d5d6aafe6526657e9c741b4cca101b1f34`; five isolated fixture checks passed (deterministic manifest, hashes, no overwrite, reject unsupported extension, reject symlink). Not run on complete repository in this session. This is packaging preparation only, not a signed manifest or secure Android loader. No remote modules uploaded or activated.
+- Current Android WebView explicitly loads bundled index.html and blocks other navigation. Secure remote manifest authentication, cache/rollback, isolated game integration and signed Android update are outstanding. Existing APK remains the only distribution asset; release metadata verified 4,882,126 bytes, SHA-256 8922c680427f43e3d826a48db17319673907868259733f858327cc2b12175232. No new APK published.
+- No documentation files or existing indexes deleted. Existing current instructions are AGENTS.md, README.md, DEVELOPMENT.md; historical audit and design/test records must remain distinct. Exact deletion candidates require owner approval.
+
 ## ৪ ডিসেম্বর ২০২৬ — Realtime এবং প্রকল্প নীতি সমন্বয়
 
 - Wallet Realtime publication ও authenticated client listener main-এ আছে। commit `1d03304ccfde9e19d6f782d0fa9cb168cff59d6c`-এর [source checks](https://github.com/alifhosen302/play80/actions/runs/47182650173) ও [mobile browser smoke checks](https://github.com/alifhosen302/play80/actions/runs/47182650144) সফল। [APK workflow](https://github.com/alifhosen302/play80/actions/runs/47182650104) skipped; এই commit-এর signed install/upgrade/release প্রমাণ নেই। 
