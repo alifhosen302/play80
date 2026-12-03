@@ -34,8 +34,16 @@ Run `bash scripts/verify.sh source`, `bash scripts/verify.sh database`, and `bas
 
 The existing signed APK remains the distribution baseline until the new migration, Android install and in-place upgrade checks all pass. Publish only from main with the existing application ID and signing certificate, increment internal versionCode, and replace the same protected GitHub release with one file named `PLAY80.apk`. No APK for every source commit. Never change signing keys to bypass failed checks.
 
-## Integration and verification
+## Historical integration and verification (not live release status)
 
 The menu-only logout, individual daily claims, newest-first turnover, owner-send credit, grouped first bonus, partial simulated withdrawal, zero balance closure, and royal cup table are now consolidated in main. The older wallet-navigation and initial turnover PRs contain historical implementation versions; do not merge them blindly.
 
-The integrated candidate passed JavaScript syntax checks (9 files), five existing JavaScript test scripts in an isolated evaluator, and the full PostgreSQL fixture with synthetic schemas inside a rolled-back transaction (including historical reconciliation). GitHub Actions jobs failed before runner assignment and returned no step logs; browser/device installation and signed release checks are not yet verified. No live user wallet has been changed and the new migration has not been deployed. Do not distribute the updated APK until backend/client compatibility and the full release gate are verified.
+The earlier integrated candidate passed JavaScript syntax checks (9 files), five existing JavaScript test scripts in an isolated evaluator, and the full PostgreSQL fixture with synthetic schemas inside a rolled-back transaction (including historical reconciliation). GitHub Actions jobs failed before runner assignment and returned no step logs; browser/device installation and signed release checks are not yet verified. No live user wallet has been changed and the new migration has not been deployed. Do not distribute the updated APK until backend/client compatibility and the full release gate are verified.
+
+## Current operating policy (4 December 2026)
+
+Read [AGENTS.md](../AGENTS.md) first. Use main only; existing app ID and signing identity are immutable. The older import/integration notes above are historical. Refer to [release status](PLAY80_RELEASE_STATUS.md) and actual CI runs for current evidence.
+
+Remote delivery scope: versioned, integrity-verified game assets on Storage; a trusted manifest and a compatible Android loader; authoritative server rules and validated nonredeemable demo-wallet state through existing RPCs/Edge Functions. Do not run a network request for each animation frame. Keep animation and input rendering local, lazy-load assets, cache immutable versions, and fail closed for offline wallet changes. Measure request counts, p95 latency and frame times on representative devices before and after each performance change. Preserve existing layouts and rules; never activate untested modules. A separate public website and new paid services remain out of scope.
+
+Wallet Realtime: publication is enabled and client code is present in main. Source checks and mobile-browser smoke tests for commit `1d03304ccfde9e19d6f782d0fa9cb168cff59d6c` passed, but authenticated live event delivery and signed Android install/upgrade for that commit are unverified. No remote-game release is established. See [source checks](https://github.com/alifhosen302/play80/actions/runs/47182650173), [browser checks](https://github.com/alifhosen302/play80/actions/runs/47182650144) and [skipped release](https://github.com/alifhosen302/play80/actions/runs/47182650104).
