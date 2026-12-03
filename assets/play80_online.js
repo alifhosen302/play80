@@ -121,6 +121,7 @@
     applyServerWallet(user,[row],++walletReadVersion);
     return row;
   };
+  window.play80DiceActivity=()=>db('rpc/play80_dice_activity','POST',{});
   window.play80DiceWallet=async function(payload){
     const user=session?.user?.id;
     if(!verifiedAuth||!user)throw Error('প্রথমে লগইন করুন।');

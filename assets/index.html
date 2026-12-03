@@ -1058,8 +1058,8 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
 .orchardMode #arcadeActions input{max-width:8em}.orchardMode #arcadeActions button{padding:12px;border-radius:10px;background:#7944ac;color:white}.orchardMode #arcadeActions [hidden],.orchardMode #arcadeStatus:empty{display:none!important}
 </style><style>
 .cup-focus #arcadePlay{position:relative}.cupClock{position:absolute;z-index:4;left:50%;top:45%;transform:translate(-50%,-50%);display:grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;background:radial-gradient(circle,#522847,#210f24);border:3px solid #ffdc88;color:#ffdf92;box-shadow:0 0 24px #eeab535e;font:800 clamp(46px,15vw,78px)/1 Georgia;pointer-events:none}
-.cup-focus #arcadeActions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:14px;background:linear-gradient(145deg,#322039,#191125);border:1px solid #986e45;border-radius:18px}.cup-focus #arcadeActions label{color:#ffdda3;font-weight:700}.cup-focus #arcadeActions input{display:block;margin-top:4px;width:8em;border:1px solid #947048;border-radius:10px;background:#1c1527;color:white;padding:9px;font-size:18px}.cup-focus #arcadeActions [data-orchard=start]{background:linear-gradient(135deg,#ffdb91,#e59b4d);color:#321a24;font-weight:bold}.cupStakeChips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}.cupStakeChips button{min-width:42px;padding:8px;border-radius:20px;background:#443047;color:#ffdfac;border:1px solid #82624b}.cupStakeChips button[aria-pressed=true]{background:#f1c77e;color:#251626}.cup-focus #arcadeActions [hidden]{display:none!important}
-</style><style>#flightHistory{display:flex;gap:5px;overflow-x:auto;margin:10px 0;scrollbar-width:thin}#flightHistory span{flex:none;padding:4px 7px;color:#a6f3db;background:#211d39;border:1px solid #53476c;border-radius:9px;font:600 12px/1.4 system-ui;font-variant-numeric:tabular-nums}#flightHistory span:first-child{border-color:#c5a15e;color:#ffe1a3}#flightMeter{font-variant-numeric:tabular-nums}</style></head>
+.orchardMode #arcadeActions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:14px;background:linear-gradient(145deg,#322039,#191125);border:1px solid #986e45;border-radius:18px}.orchardMode #arcadeActions label{color:#ffdda3;font-weight:700}.orchardMode #arcadeActions input{display:block;margin-top:4px;width:8em;border:1px solid #947048;border-radius:10px;background:#1c1527;color:white;padding:9px;font-size:18px}.orchardMode #arcadeActions [data-orchard=start]{background:linear-gradient(135deg,#ffdb91,#e59b4d);color:#321a24;font-weight:bold}.cupStakeChips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}.cupStakeChips button{min-width:42px;padding:8px;border-radius:20px;background:#443047;color:#ffdfac;border:1px solid #82624b}.cupStakeChips button[aria-pressed=true]{background:#f1c77e;color:#251626}.orchardMode #arcadeActions [hidden]{display:none!important}
+</style><style>#flightHistory{display:flex;gap:5px;overflow-x:auto;margin:10px 0;scrollbar-width:thin}#flightHistory span{flex:none;padding:4px 7px;color:#a6f3db;background:#211d39;border:1px solid #53476c;border-radius:9px;font:600 12px/1.4 system-ui;font-variant-numeric:tabular-nums}#flightHistory span:first-child{border-color:#c5a15e;color:#ffe1a3}#flightMeter{font-variant-numeric:tabular-nums}</style><style>.orchardCoin{display:inline-grid;place-items:center;border-radius:50%;width:1.25em;height:1.25em;color:#a16327;background:linear-gradient(140deg,#fff4c1,#e3a551);border:2px double #a36d33}.diceAirChip{position:fixed;pointer-events:none;z-index:12;width:19px;height:19px;border-radius:50%;border:3px double #9898a5;background:radial-gradient(circle at 28% 20%,white,#dadbe4 72%,#898894);box-shadow:0 3px 7px #24193288}#dicePicker:not([hidden]){display:grid;gap:10px;margin:8px auto;padding:14px;border:1px solid #846245;border-radius:16px;background:#2f223b;scroll-margin-bottom:80px}#dicePresets{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}#dicePicker input{color:white;background:#191321;border:1px solid #a78055;border-radius:9px;padding:9px;width:9em}</style></head>
 <body class="p8-auth-locked">
 <div class="app">
  <header class="top"><button id="globalBack" class="globalBack hidden" type="button" aria-label="Go back one step">❮</button><div class="logo"><span class="mark logoImageMark"><img src="play80_brand_premium.webp" alt="PLAY80 official premium logo" width="45" height="45"></span><div><div class="brand">play<span style="color:#c9a1ff">80</span></div><div class="small">Dice • Flight • Ludo • Spin</div></div></div><div class="walletBadge"><span id="headerCoins">—</span> কয়েন</div></header>
@@ -1627,12 +1627,13 @@ function randomUnit(){try{if(window.crypto?.getRandomValues){const u=new Uint32A
  const bn=n=>n.toLocaleString('bn-BD');
  let chip=10,round=null,deadline=0,busy=false,active=false,epoch=0,next=0,last='',timer=null;
  function notice(message){$('diceError').hidden=!message;$('diceError').textContent=message;}
- function picker(open){$('dicePicker').hidden=!open;$('diceChip').setAttribute('aria-expanded',String(open));}
+ function picker(open){$('dicePicker').hidden=!open;if(open)requestAnimationFrame(()=>$('dicePicker').scrollIntoView({block:'center'}));$('diceChip').setAttribute('aria-expanded',String(open));}
  function choose(n){if(!Number.isSafeInteger(n)||n<1||n>2147483647){notice('সঠিক পূর্ণসংখ্যা লিখুন।');return;}
   chip=n;$('diceChip').textContent=bn(n);$('diceAmount').value=n;notice('');picker(false);}
  $('diceChip').onclick=()=>picker($('dicePicker').hidden);
+ $('diceAmount').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();choose(Number(e.target.value));}};
  $('diceApply').onclick=()=>choose(Number($('diceAmount').value));
- for(const n of [10,20,50,100,200,500]){
+ for(const n of [10,20,50,100,200,500,1000]){
   const b=document.createElement('button');b.textContent=bn(n);b.dataset.chip=n;b.onclick=()=>choose(n);$('dicePresets').append(b);
  }
  function paint(){
@@ -1656,7 +1657,27 @@ function randomUnit(){try{if(window.crypto?.getRandomValues){const u=new Uint32A
   }catch(e){if(version===epoch){round=null;notice(e.message);next=performance.now()+1200;}}
   finally{busy=false;if(active)paint();}
  }
- function tick(){paint();if(performance.now()>=next)void sync();}
+ let previousActivity=null,activityAt=0,reading=false,activityRound=null;
+ async function activity(){
+  if(!round||reading||!window.play80DiceActivity||performance.now()>=deadline)return;
+  const version=epoch,id=round.id;reading=true;activityAt=performance.now()+1250;
+  try{
+   const amounts=await window.play80DiceActivity();
+   if(!active||version!==epoch||id!==round?.id||performance.now()>=deadline||!Array.isArray(amounts))return;
+   if(activityRound!==id){previousActivity=[0,0,0];activityRound=id;}
+   buttons.forEach(b=>{
+    const i=Number(b.dataset.choice)-1;
+    if(amounts[i]<=previousActivity[i]||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const box=b.getBoundingClientRect(),coin=document.createElement('i');
+    coin.className='diceAirChip';coin.setAttribute('aria-hidden','true');
+    coin.style.left=(box.left+box.width*(.35+Math.random()*.3))+'px';coin.style.top=(box.top+box.height*.5)+'px';document.body.append(coin);
+    const anim=coin.animate([{transform:'translate(-24px,-130px) scale(.65)',opacity:0},{opacity:1,offset:.18},{transform:'translate(0,0)',opacity:1},{opacity:0}],{duration:650});
+    anim.onfinish=anim.oncancel=()=>coin.remove();
+   });
+   previousActivity=amounts;
+  }catch{}finally{reading=false;}
+ }
+ function tick(){paint();if(performance.now()>=next)void sync();if(performance.now()>=activityAt)void activity();}
  function visit(){const open=screen==='dice'&&!document.hidden;if(open===active)return;active=open;epoch++;clearInterval(timer);round=null;next=0;last='';picker(false);notice('');
   $('dicePhase').textContent='—';if(open){tick();timer=setInterval(tick,100);}}
  for(const b of buttons)b.onclick=()=>{if(round&&!busy&&deadline>performance.now())void sync(keys[Number(b.dataset.choice)-1]);};
@@ -2626,15 +2647,15 @@ function openOrchard(view){
  let state=null,busy=false,ready=false,startKey=null;
  const current=()=>screen==='arcade'&&arc===view;
  arPlay.classList.toggle('forestArena',apple);arHelp('');
- arActions.innerHTML='<label>বেটের কয়েন <input type="number" min="1" value="10" inputmode="numeric"></label><button type="button" data-orchard="start">বেট দিন</button><button type="button" data-orchard="cash" hidden>ক্যাশআউট</button>';
+ arActions.innerHTML='<label><span aria-hidden="true" class="orchardCoin">●</span> বেটের কয়েন <input type="number" min="1" value="10" inputmode="numeric"></label><button type="button" data-orchard="start">বেট দিন</button><button type="button" data-orchard="cash" hidden>ক্যাশআউট</button>';
  const input=arActions.querySelector('input'),start=arActions.querySelector('[data-orchard=start]'),cash=arActions.querySelector('[data-orchard=cash]');
  if(apple){
   arPlay.innerHTML='<div class="orchardGrid"></div>';const grid=arPlay.firstChild;
   rates.forEach((rate,row)=>{const label=document.createElement('strong');label.textContent=(rate/100).toFixed(2)+'×';grid.append(label);
    for(let col=0;col<3;col++){const b=document.createElement('button');b.type='button';b.dataset.orchardCell=row*3+col;b.onclick=()=>{if(state?.picks?.length===row)void submit('pick',col);};tiles.push(b);grid.append(b);}
   });
- }else {
-  view.table=createCupTable(arPlay);
+ }else view.table=createCupTable(arPlay);
+ {
   const chips=document.createElement('div');chips.className='cupStakeChips';
   for(const n of [10,20,50,100,200,500,1000]){
    const b=document.createElement('button');b.type='button';b.textContent=n;
@@ -2676,7 +2697,7 @@ function openOrchard(view){
  }
  function paint(){
   const live=!!state?.id&&state.paid===null,depth=state?.picks?.length||0;
-  start.disabled=busy||!ready||(!apple&&Date.now()>=deadline);start.hidden=input.parentElement.hidden=live;input.disabled=start.disabled;if(!apple){const chips=arActions.querySelector('.cupStakeChips');chips.hidden=live;for(const b of chips.children)b.disabled=start.disabled;}cash.hidden=!(apple&&live&&depth);cash.disabled=busy;
+  start.disabled=busy||!ready||(!apple&&Date.now()>=deadline);start.hidden=input.parentElement.hidden=live;input.disabled=start.disabled;{const chips=arActions.querySelector('.cupStakeChips');chips.hidden=live;for(const b of chips.children)b.disabled=start.disabled;}cash.hidden=!(apple&&live&&depth);cash.disabled=busy;
   if(!cash.hidden)cash.textContent='ক্যাশআউট · '+Math.floor(state.stake*rates[depth-1]/100)+' কয়েন';
   tiles.forEach((b,i)=>{const row=Math.floor(i/3),picked=state?.picks?.[row]===i%3;b.disabled=busy||!live||row!==depth;b.textContent=picked?(state.paid===0&&row===depth-1?'🔥':'🍎'):'✦';});
  }
