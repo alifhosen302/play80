@@ -111,3 +111,37 @@ Reconstruction if needed (not executed):
 CREATE UNIQUE INDEX play80_profiles_username_unique_lower ON public.profiles USING btree (lower(username)) WHERE (username IS NOT NULL);
 CREATE UNIQUE INDEX play80_tournament_user_once ON public.tournament_entries USING btree (tournament_id, user_id);
 ```
+
+## RLS canonical scalar SELECT normalization
+
+Six existing owner-role policies use a scalar SELECT on a derived JWT role. Normalize only the JWT expression to `(select auth.jwt())`, preserving all existing role, table, row and operation predicates. Seven synthetic JSON claim equivalence cases passed before migration. Full backup unverified; exact reverse SQL below. No policy is removed and no user row is modified. Campaign read policies are intentionally distinct and not consolidated without proven benefit.
+
+```sql
+set local lock_timeout = '2s';
+set local statement_timeout = '20s';
+alter policy "only active games visible unless app owner" on public."game_catalog" using ((is_enabled OR (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'owner')));
+alter policy "campaign_owner" on public."play80_campaigns" using ((((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'owner')) with check ((((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'owner'));
+alter policy "settings_owner" on public."play80_popup_settings" using ((((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'owner')) with check ((((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'owner'));
+alter policy "thread participants can send messages on open thread" on public."support_messages" with check (((sender_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1
+   FROM support_threads t
+  WHERE ((t.id = support_messages.thread_id) AND (t.status = 'open'::text) AND ((t.user_id = ( SELECT auth.uid() AS uid)) OR (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'owner')))))));
+alter policy "entries visible to participant, tournament participants, or app" on public."tournament_entries" using (((user_id = ( SELECT auth.uid() AS uid)) OR (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'owner') OR (EXISTS ( SELECT 1
+   FROM tournaments t
+  WHERE ((t.id = tournament_entries.tournament_id) AND (t.status <> 'draft'::text))))));
+alter policy "non-draft tournaments are visible or app owner" on public."tournaments" using (((status <> 'draft'::text) OR (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'owner')));
+```
+
+Exact inverse (not executed):
+
+```sql
+alter policy "only active games visible unless app owner" on public."game_catalog" using ((is_enabled OR (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = 'owner'::text)));
+alter policy "campaign_owner" on public."play80_campaigns" using ((( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = 'owner'::text)) with check ((( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = 'owner'::text));
+alter policy "settings_owner" on public."play80_popup_settings" using ((( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = 'owner'::text)) with check ((( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = 'owner'::text));
+alter policy "thread participants can send messages on open thread" on public."support_messages" with check (((sender_id = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1
+   FROM support_threads t
+  WHERE ((t.id = support_messages.thread_id) AND (t.status = 'open'::text) AND ((t.user_id = ( SELECT auth.uid() AS uid)) OR (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = 'owner'::text)))))));
+alter policy "entries visible to participant, tournament participants, or app" on public."tournament_entries" using (((user_id = ( SELECT auth.uid() AS uid)) OR (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = 'owner'::text) OR (EXISTS ( SELECT 1
+   FROM tournaments t
+  WHERE ((t.id = tournament_entries.tournament_id) AND (t.status <> 'draft'::text))))));
+alter policy "non-draft tournaments are visible or app owner" on public."tournaments" using (((status <> 'draft'::text) OR (( SELECT ((auth.jwt() -> 'app_metadata'::text) ->> 'role'::text)) = 'owner'::text)));
+```
