@@ -14,7 +14,7 @@ card.append(list);detail.querySelector('.p8TourCompactHead').after(card);
 prizeButton.addEventListener('click',()=>{card.hidden=!card.hidden;prizeButton.setAttribute('aria-expanded',String(!card.hidden));});
 const games={bubble:'Bubble Shooter',block:'Block Puzzle',memory:'Memory Puzzle','2048':'2048 Puzzle',temple:'Temple Trail',candy:'Candy Match',subway:'Metro Dash',coinrun:'Coin Quest'};
 const serverGames={bubble:'bubbles',block:'blockpuzzle',memory:'memory','2048':'game2048'};
-const ownerTest=()=>['owner','admin'].includes(window.Play80Cloud?.user()?.app_metadata?.role);
+const ownerTest=()=>window.Play80Cloud?.user()?.app_metadata?.role==='owner';
 const navigate=name=>document.dispatchEvent(new CustomEvent('play80:menu-navigate',{detail:name}));
 let current='memory',grid=[],score=0,selected=0,pieces=[],drag=null,blockOver=false;
 const past=document.createElement('section');past.className='play80Surface';past.id='p8TourPastWinners';
@@ -26,7 +26,7 @@ const colors=['#ed527b','#42c6fd','#fac851','#8be88a','#af80ff'],rand=n=>Math.fl
 function choose(key){
  if(!games[key])return;
  current=key;
- if(ownerTest()){delete detail.dataset.game;detail.classList.add('hidden');home.classList.remove('hidden');practice();return;}
+ if(!ownerTest())return;
  pastList.replaceChildren();pastButton.hidden=!serverGames[key];home.classList.add('hidden');detail.classList.remove('hidden');
  $('p8TourChosenTitle').textContent=games[key];
  detail.dataset.game=key;
@@ -240,6 +240,6 @@ function practice(){
 }
 $('p8TourPractice').addEventListener('click',practice);
 $('p8PracticeReset').addEventListener('click',()=>{if(current==='memory'){if(!screen.classList.contains('hidden'))resetLocalMemory();return;}reset();if(current==='bubble')window.Play80BubbleDeluxe?.reset();});
-$('p8PracticeBack').addEventListener('click',()=>{if(drag){drag.ghost.remove();drag=null;}memoryEpoch++;window.Play80BubbleDeluxe?.hide();navigate('tournament');if(ownerTest())back();else choose(current);});
+$('p8PracticeBack').addEventListener('click',()=>{if(drag){drag.ghost.remove();drag=null;}memoryEpoch++;window.Play80BubbleDeluxe?.hide();navigate('tournament');choose(current);});
 window.Play80TournamentMenu=Object.freeze({games:Object.keys(games),selected:()=>current});
 })();

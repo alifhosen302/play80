@@ -49,6 +49,11 @@ try:
   except Exception as error:
    raise AssertionError('Game tabs unavailable after session restore: '+str(startup_errors)) from error
   page.locator('[data-main-tab="tournament"]').click()
+  assert page.locator('#p8TournamentCatalog').is_hidden()
+  assert 'Coming Soon' in page.locator('#screen-tournament').evaluate("e=>getComputedStyle(e,'::before').content")
+  page.evaluate("() => {window.Play80Cloud.user().app_metadata.role='owner'}")
+  page.locator('[data-main-tab="bet"]').click()
+  page.locator('[data-main-tab="tournament"]').click()
   assert page.locator('#p8TournamentCatalog').is_visible(),'Tournament selector visible'
   assert page.locator('#p8TournamentCatalog .p8TourCard').count()==8
   for game in ['temple','candy','subway','coinrun']:
@@ -235,7 +240,7 @@ try:
   free_calls=[]
   page.on('request',lambda request:free_calls.append(request.url) if '/functions/v1/bot-arena' in request.url else None)
   balance=page.locator('#headerCoins').inner_text()
-  page.locator('#p8OpenFreeChess').click()
+  page.evaluate("document.getElementById('p8OpenFreeChess').click()")
   page.locator('#p8RulesAccept').click()
   try:
    page.locator('#p8ChessMode').wait_for(timeout=4000)
@@ -255,9 +260,10 @@ try:
   page.locator('#p8ChessRestart').click()
   page.get_by_role('button',name='e2 P',exact=True).wait_for()
   page.locator('#p8ChessLeave').click()
-  page.locator('#p8OpenChess').wait_for()
+  page.locator('[data-arena-info=chess]').wait_for()
 
-  page.locator('#arenaStake').select_option('500')
+  page.locator('[data-arena-info=chess]').click()
+  page.locator('dialog[open] select').select_option('500')
   state=page.evaluate('()=>PLAY80Chess.start()')
   calls=[]
   def bot_api(route):
@@ -268,7 +274,7 @@ try:
    else:
     route.fulfill(json={'id':body['id'],'game':'chess','revision':0,'stake':500,'win_amount':900,'draw_amount':490,'state':state,'status':'forfeit' if body['action']=='forfeit' else 'active'})
   page.route('**/functions/v1/bot-arena',bot_api)
-  page.locator('#p8OpenChess').click()
+  page.locator('dialog[open] button[value=ok]').click()
   page.locator('#p8RulesAccept').click()
   page.locator('#screen-chess').wait_for(state='visible')
   assert page.locator('#p8ChessBoard button').count()==64
@@ -300,3 +306,4 @@ try:
   browser.close()
 finally:
  server.shutdown();server.server_close()
+
