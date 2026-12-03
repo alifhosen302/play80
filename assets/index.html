@@ -1832,14 +1832,14 @@ show3dDice(0,5);show3dDice(1,2);
    if(!round)meter.textContent='সংযোগ হচ্ছে…';
    else if(betting)meter.textContent=String(Math.max(1,Math.ceil(-elapsed/1000)));
    else if(crashed){meter.textContent=(round.cents/100).toFixed(2)+'×';flightDraw(Math.min(1,Math.max(0,elapsed)/20000));}
-   $('flightPlace').disabled=busy||!betting||elapsed>=0||round.stake>0;
+   $('flightPlace').disabled=!betting||elapsed>=0;
    $('flightRecord').disabled=busy||!flying||!round.stake||round.paid!==null;
  }
  async function sync(action='read'){
-   if(!visible||busy||!window.play80FlightWallet)return;
+   if(!visible||(busy&&action!=='bet')||!window.play80FlightWallet)return;
    const payload={p_action:action};if(action!=='read')payload.p_id=round?.id;
    if(action==='bet'){
-     if(!round||round.phase!=='betting'||round.stake)return;
+     if(!round||round.phase!=='betting')return;payload.p_key=newDemoRoundId();
      attempted=round.id;payload.p_stake=Number($('flightStake').value);
      payload.p_auto=auto.checked?Math.round(Number($('flightAuto').value)*100):null;
      if(!Number.isSafeInteger(payload.p_stake)||payload.p_stake<10||(auto.checked&&!(payload.p_auto>=115&&payload.p_auto<=2999))){status('বেটের পরিমাণ বা অটো ক্যাশআউট গুণক ঠিক করুন।');return;}
@@ -3080,12 +3080,12 @@ $('demoWithdrawUnderstand').addEventListener('click',()=>{$('demoWithdrawNotice'
      const amt=round?.bets?.[btn.dataset.spot]||0;
      
      btn.lastChild.textContent=amt?amt+' কয়েন':'';
-     btn.classList.toggle('hasBet',amt>0);btn.disabled=busy||!round||round.settled||!sec;
+     btn.classList.toggle('hasBet',amt>0);btn.disabled=!round||round.settled||!sec;
    }
-   for(const btn of $('cwBetChoices').querySelectorAll('[data-group]')){btn.disabled=busy||!round||round.settled||!sec;btn.lastChild.textContent=(4*chip).toLocaleString('bn-BD',{useGrouping:false});}
+   for(const btn of $('cwBetChoices').querySelectorAll('[data-group]')){btn.disabled=!round||round.settled||!sec;btn.lastChild.textContent=(4*chip).toLocaleString('bn-BD',{useGrouping:false});}
  }
  async function sync(payload){
-   if(busy||!active()||!window.play80ShowWallet)return;
+   if((busy&&!payload)||!active()||!window.play80ShowWallet)return;
    busy=true;const version=generation;render();
    try{
      const data=await window.play80ShowWallet(payload||{});
@@ -3114,7 +3114,7 @@ $('demoWithdrawUnderstand').addEventListener('click',()=>{$('demoWithdrawNotice'
    }catch(error){if(version===generation){notice(error.message||'সংযোগ পাওয়া যায়নি');next=performance.now()+1200;round=null;deadline=0;}}
    finally{busy=false;if(active())render();}
  }
- function place(key){if(!round||busy)return;const bytes=crypto.getRandomValues(new Uint8Array(16));bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+ function place(key){if(!round||performance.now()>=deadline)return;const bytes=crypto.getRandomValues(new Uint8Array(16));bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
    const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
    void sync({p_round:round.id,p_chip:chip,p_spot:key,p_key:[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-')});}
  for(const [group,items] of [['numbers',spots.slice(0,4)],['bonuses',spots.slice(4)]]){

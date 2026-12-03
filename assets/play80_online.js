@@ -138,7 +138,7 @@
   window.play80FlightWallet=async function(payload){
     const user=session?.user?.id;
     if(!verifiedAuth||!user)throw Error('প্রথমে লগইন করুন।');
-    const row=await db('rpc/play80_flight_wallet','POST',payload);
+    const row=await db(payload.p_key?'rpc/play80_flight_tap':'rpc/play80_flight_wallet','POST',payload);
     if(!verifiedAuth||session?.user?.id!==user)throw Error('অ্যাকাউন্ট পরিবর্তিত হয়েছে।');
     applyServerWallet(user,[row],++walletReadVersion);
     return row;
