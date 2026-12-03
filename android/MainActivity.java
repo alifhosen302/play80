@@ -19,6 +19,7 @@ public final class MainActivity extends Activity {
     private static final String APP_PAGE = "file:///android_asset/index.html";
     private static final int PICK_POSTER = 410;
     private WebView webView;
+    private RemoteModuleLoader remoteModules;
     private ValueCallback<Uri[]> posterSelection;
 
     @Override
@@ -26,6 +27,7 @@ public final class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
+        remoteModules = new RemoteModuleLoader(this);
         webView = new WebView(this);
         webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
         webView.getSettings().setJavaScriptEnabled(true);
@@ -34,6 +36,10 @@ public final class MainActivity extends Activity {
         webView.getSettings().setAllowContentAccess(true);
         webView.getSettings().setAllowFileAccess(false);
         webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return remoteModules.intercept(request.getUrl());
+            }
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (!request.isForMainFrame()) return true;
@@ -76,6 +82,7 @@ public final class MainActivity extends Activity {
         });
         webView.loadUrl(APP_PAGE);
         setContentView(webView);
+        remoteModules.refreshForNextLaunch();
     }
 
     @Override

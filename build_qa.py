@@ -121,9 +121,9 @@ def launcher_resource_table():
 def compile_activity(android_jar, d8):
     with tempfile.TemporaryDirectory() as temp:
         classes_dir = Path(temp)
-        source = ROOT / 'android' / 'MainActivity.java'
+        sources = sorted(str(p) for p in (ROOT / 'android').glob('*.java'))
         subprocess.run(['javac', '--release', '8', '-cp', str(android_jar),
-                        '-d', temp, str(source)], check=True)
+                        '-d', temp, *sources], check=True)
         classes = sorted(str(path) for path in classes_dir.rglob('*.class'))
         subprocess.run([str(d8), '--lib', str(android_jar), '--min-api', '28',
                         '--output', temp, *classes], check=True)
@@ -181,12 +181,21 @@ def main():
     with zipfile.ZipFile(un,'w') as z:
         z.writestr('AndroidManifest.xml',manifest,compress_type=zipfile.ZIP_DEFLATED)
         z.writestr('classes.dex',classes,compress_type=zipfile.ZIP_DEFLATED)
+        remote_names = (ROOT/'android'/'remote_modules.txt').read_text(encoding='ascii').splitlines()
+        if not remote_names or len(set(remote_names)) != len(remote_names):
+            raise RuntimeError('Invalid remote module allowlist')
+        z.write(ROOT/'android'/'remote_modules.txt','assets/play80_remote_modules.txt',compress_type=zipfile.ZIP_DEFLATED)
         for f in sorted((ROOT/'assets').iterdir()):
             if not f.is_file():
                 continue
             if f.name == 'index.html':
                 code = str(int(os.environ.get('PLAY80_VERSION_CODE', '44')))
                 page = f.read_text(encoding='utf-8').replace('__PLAY80_BUILD_CODE__', code)
+                for name in remote_names:
+                    old = '<script src="'+name+'">'
+                    if page.count(old) != 1 or not (ROOT/'assets'/name).is_file():
+                        raise RuntimeError('Missing or ambiguous remote module: '+name)
+                    page = page.replace(old, '<script src="https://appassets.androidplatform.net/play80-modules/'+name+'">')
                 z.writestr('assets/index.html', page, compress_type=zipfile.ZIP_DEFLATED)
             elif f.suffix.lower() == '.wav':
                 z.writestr('assets/'+f.name, normalized_audio(f), compress_type=zipfile.ZIP_DEFLATED)

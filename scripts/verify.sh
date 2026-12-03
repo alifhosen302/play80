@@ -13,7 +13,14 @@ source_checks() {
   node tests/test_candy_match.js
   node tests/test_show_rules.js
   node tests/test_skill_score.mjs
-  python -m compileall -q build_qa.py release_check.py
+  python -m compileall -q build_qa.py release_check.py scripts/pack_remote_modules.py
+  (
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    javac -d "$tmp" android/RemoteGameBundle.java tests/RemoteGameBundleTest.java
+    java -cp "$tmp" com.play80.arcade.master.tournamentv41qa.RemoteGameBundleTest
+    python scripts/pack_remote_modules.py --output "$tmp/modules.zip" --sequence 1 --min-shell 100 --max-shell 200
+  )
   node --experimental-strip-types tests/test_dsr_creation.mjs
   for file in tests/test_2048.js tests/test_chess.js tests/test_v44_ui.js tests/test_rules_gate.js tests/test_v46_ui.js tests/test_block_rules.js; do node "$file"; done
   python - <<'PY'
