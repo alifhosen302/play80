@@ -1,0 +1,1 @@
+alter table private.play80_demo_arcade_rounds drop constraint play80_demo_arcade_rounds_stake_check, add constraint play80_demo_arcade_rounds_stake_check check ((game='carnival' and stake between 1 and 2147483647) or stake in (10,20,50));
