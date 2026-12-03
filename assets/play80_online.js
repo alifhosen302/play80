@@ -40,7 +40,11 @@
     const headers={apikey:KEY};
     if(payload!==null)headers['Content-Type']='application/json';
     if(token)headers.Authorization='Bearer '+token;
-    const res=await fetch(BASE+path,{method,headers,body:payload!==null?JSON.stringify(payload):undefined});
+    const controller=path.endsWith('/play80_flight_wallet')?new AbortController():null;
+    const timeout=controller?setTimeout(()=>controller.abort(),6500):null;
+    let res;
+    try{res=await fetch(BASE+path,{method,headers,signal:controller?.signal,body:payload!==null?JSON.stringify(payload):undefined});}
+    finally{if(timeout)clearTimeout(timeout);}
     let data;try{data=await res.json();}catch(_){data=null;}
     if(!res.ok){let err=new Error(data?.msg||data?.message||data?.error_description||data?.error||('Request failed ('+res.status+')'));err.code=data?.code||data?.error_code||'';err.status=res.status;throw err;}
     return data;
