@@ -56,6 +56,8 @@ try:
   page.locator('[data-main-tab="tournament"]').click()
   assert page.locator('#p8TournamentCatalog').is_visible(),'Tournament selector visible'
   assert page.locator('#p8TournamentCatalog .p8TourCard').count()==8
+  assert not page.locator('#p8TournamentCatalog').inner_text().strip(), 'Catalog shows game icons only'
+  assert page.locator('#p8TournamentCatalog button[aria-label] img').count()==8
   for game in ['temple','candy','subway','coinrun']:
    page.locator('[data-tour-choice="'+game+'"]').click()
    assert page.locator('#p8TourDetail' if False else '#p8TournamentDetail').is_visible()
@@ -92,6 +94,9 @@ try:
      else:
       route.fulfill(json={'id':'skill-round-qa','score':1234,'best':1234})
     page.route('**/functions/v1/play80-skill-score',skill_api)
+    # Tournament navigation above exercises Owner; scored free play is player-only.
+    assert page.locator('#p8SkillOnline').is_hidden()
+    page.evaluate("() => {window.Play80Cloud.user().app_metadata.role='player';window.Play80SkillPreview.open('candy')}")
     page.emulate_media(reduced_motion='reduce')
     page.locator('#p8SkillOnline').click()
     page.locator('#p8SkillMode').get_by_text('সার্ভার স্কোর',exact=True).wait_for()
@@ -108,6 +113,7 @@ try:
      tiles.nth(second).click()
     page.locator('#p8SkillSaved').get_by_text('সার্ভারে সেভ: 1234 · সেরা: 1234').wait_for()
     assert scored[1]['moves']==moves and 'score' not in scored[1]
+    page.evaluate("() => {window.Play80Cloud.user().app_metadata.role='owner'}")
     page.emulate_media(reduced_motion='no-preference')
    else:
     assert page.locator('#p8SkillCanvas').is_visible()
@@ -126,14 +132,6 @@ try:
   page.route('**/rest/v1/rpc/play80_tournament_public',lambda route:route.fulfill(json=event))
   page.route('**/rest/v1/rpc/play80_tournament_leaderboard',lambda route:route.fulfill(json=[{'rank':1,'username':'mock_registered','type':'human','total_score':0,'games_played':0}]))
   page.locator('[data-tour-choice="memory"]').click()
-  page.locator('#tourLeaderboard').get_by_text('mock_registered',exact=True).wait_for()
-  assert page.locator('#tourCountdown').inner_text()!='--:--:--'
-  assert page.locator('#p8TourPrizeBreakdown').is_hidden()
-  page.locator('#p8TourPrizeButton').click()
-  assert page.locator('#p8TourPrizeBreakdown .p8PrizeRow').count()==8
-  assert page.locator('#p8TourPrizeBreakdown').is_visible()
-  page.locator('#p8TourPrizeButton').click()
-  assert page.locator('#p8TourPrizeBreakdown').is_hidden()
   preview_calls=[]
   page.on('request',lambda req:preview_calls.append(req.url) if any(x in req.url for x in ['/rpc/play80_memory_start','/rpc/play80_tournament_join','/rpc/play80_memory_flip']) else None)
   page.locator('#p8TourPractice').click()
@@ -144,6 +142,17 @@ try:
   page.locator('#p8PracticeBack').click()
   assert page.locator('#p8TournamentDetail').is_visible()
   assert preview_calls==[],'Preview must not join or debit a tournament'
+  # The public catalog is gated; exercise the existing live controller with a local player fixture only.
+  page.evaluate("() => {window.Play80Cloud.user().app_metadata.role='player'}")
+  page.locator('#tourRefresh').click()
+  page.locator('#tourLeaderboard').get_by_text('mock_registered',exact=True).wait_for()
+  assert page.locator('#tourCountdown').inner_text()!='--:--:--'
+  assert page.locator('#p8TourPrizeBreakdown').is_hidden()
+  page.locator('#p8TourPrizeButton').click()
+  assert page.locator('#p8TourPrizeBreakdown .p8PrizeRow').count()==8
+  assert page.locator('#p8TourPrizeBreakdown').is_visible()
+  page.locator('#p8TourPrizeButton').click()
+  assert page.locator('#p8TourPrizeBreakdown').is_hidden()
   event['status']='running'
   page.locator('#tourRefresh').click()
   page.wait_for_function("document.getElementById('tourState').textContent==='খেলা চলছে'")
@@ -161,6 +170,7 @@ try:
   assert page.locator('#memGrid .done').count()==2
   assert page.locator('#memGrid button[data-index="4"].show').is_visible()
   assert preview_calls==[],'Resuming a round must avoid the fee-taking start endpoint'
+  page.evaluate("() => {window.Play80Cloud.user().app_metadata.role='owner'}")
   page.locator('#screen-memory .back').click()
   if page.locator('#p8TournamentDetail').is_visible():
    page.locator('#p8TourBack').click()
@@ -263,6 +273,7 @@ try:
   page.locator('[data-arena-info=chess]').wait_for()
 
   page.locator('[data-arena-info=chess]').click()
+  page.locator('#p8RulesAccept').click()
   page.locator('dialog[open] select').select_option('500')
   state=page.evaluate('()=>PLAY80Chess.start()')
   calls=[]
@@ -275,7 +286,6 @@ try:
     route.fulfill(json={'id':body['id'],'game':'chess','revision':0,'stake':500,'win_amount':900,'draw_amount':490,'state':state,'status':'forfeit' if body['action']=='forfeit' else 'active'})
   page.route('**/functions/v1/bot-arena',bot_api)
   page.locator('dialog[open] button[value=ok]').click()
-  page.locator('#p8RulesAccept').click()
   page.locator('#screen-chess').wait_for(state='visible')
   assert page.locator('#p8ChessBoard button').count()==64
   page.locator('#p8ChessLeave').click()

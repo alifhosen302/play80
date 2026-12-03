@@ -41,8 +41,9 @@
     if(payload!==null)headers['Content-Type']='application/json';
     if(token)headers.Authorization='Bearer '+token;
     const isSignup=path==='/auth/v1/signup', checkingAuth=path==='/auth/v1/settings';
-    const controller=(path.endsWith('/play80_flight_wallet')||isSignup||checkingAuth)?new AbortController():null;
-    const timeout=controller?setTimeout(()=>controller.abort(),isSignup?25000:6500):null;
+    const signingIn=path==='/auth/v1/token?grant_type=password'||(path==='/auth/v1/user'&&method==='GET');
+    const controller=(path.endsWith('/play80_flight_wallet')||isSignup||checkingAuth||signingIn)?new AbortController():null;
+    const timeout=controller?setTimeout(()=>controller.abort(),isSignup?25000:signingIn?12000:6500):null;
     let res;
     try{res=await fetch(BASE+path,{method,headers,signal:controller?.signal,body:payload!==null?JSON.stringify(payload):undefined});}
     finally{if(timeout)clearTimeout(timeout);}
@@ -279,16 +280,20 @@
   }));
   $('cloudLogin').addEventListener('click',e=>busy(e.currentTarget,async()=>{
     const email=$('cloudLoginEmail').value.trim().toLowerCase();const password=$('cloudLoginPassword').value;
-    if(!email||!/^[0-9]{6}$/.test(password))throw Error('Enter email and your six-digit PIN');
-    let data;
-    try{data=await auth('token?grant_type=password','POST',{email,password});}
-    catch(e){
+    if(!email||!/^[0-9]{6}$/.test(password))throw Error('ইমেইল ও ছয় সংখ্যার PIN লিখুন।');
+    if(!navigator.onLine)throw Error('ফোনে ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করুন।');
+    let data,remote;
+    try{
+      data=await auth('token?grant_type=password','POST',{email,password});
+      if(!data?.access_token||!data?.refresh_token||!data.user?.id)throw Error('লগইনের উত্তর অসম্পূর্ণ। আবার চেষ্টা করুন।');
+      remote=await raw('/auth/v1/user','GET',null,data.access_token);
+    }catch(e){
       if(e.code==='email_not_confirmed')throw Error('প্রথমে ইমেইল যাচাই করো। দরকার হলে যাচাই ইমেইল আবার পাঠাও।');
       if(e.code==='invalid_credentials')throw Error('ইমেইল বা PIN মেলেনি। ভুলে গেলে PIN রিসেট করো।');
+      if(e.name==='TypeError'||e.name==='AbortError')throw Error('লগইন সার্ভারে সংযোগ হয়নি। ইন্টারনেট চেক করে আবার চেষ্টা করুন।');
       throw e;
     }
-    const remote=await raw('/auth/v1/user','GET',null,data.access_token);
-    if(!remote?.id||remote.id!==data.user?.id||!remote.email_confirmed_at)throw Error('প্রথমে ইমেইল Verify করতে হবে।');
+    if(!remote?.id||remote.id!==data.user.id||!remote.email_confirmed_at)throw Error('প্রথমে ইমেইল Verify করতে হবে।');
     saveSession({...data,user:remote});$('cloudLoginPassword').value='';
     $('p8FooterGames').click();
     await loadAccount();

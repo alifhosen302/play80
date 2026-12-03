@@ -664,9 +664,6 @@ body.play80PracticeActive .footerNav{display:none!important}
 @media(max-width:370px){.top .logo{min-width:0}.top .brand{font-size:17px}.p8AuthModes button{font-size:12px}}
 </style>
 <style id="p8TournamentMenuCSS">
-.p8TournamentHeadline{background:linear-gradient(125deg,#3a235f,#15162e);border:1px solid #926ad3;border-radius:20px;padding:18px 16px;margin:10px 0 18px}
-.p8TournamentHeadline h2{font-size:21px;margin:0 0 9px;color:#ffdda1}
-.p8TournamentHeadline p{font-size:13px;line-height:1.6;margin:0;color:#eee}
 .p8TourGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:4px 0 26px}
 .p8TourCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-width:0;min-height:190px;padding:13px 8px;background:linear-gradient(150deg,#332258,#141a37);border:1px solid #ac85f4;border-radius:19px;color:#fff;box-shadow:0 7px 21px #0005;cursor:pointer}
 .p8TourCard strong{font-size:16px;text-align:center}
@@ -676,7 +673,11 @@ body.play80PracticeActive .footerNav{display:none!important}
 #p8TournamentDetail .tourRules{display:block!important;font-size:11px;margin:7px 0 0}
 #p8TournamentDetail .tourRules[hidden],#p8TournamentDetail [hidden]{display:none!important}
 #p8TourUpcoming button{width:100%;min-height:36px}
-#p8TournamentCatalog.p8-owner-test .p8TournamentHeadline p,#p8TournamentCatalog.p8-owner-test .p8TourCard small{display:none}
+#p8TournamentCatalog .p8TourIconGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,2vw,12px);max-width:480px;margin-inline:auto}
+#p8TournamentCatalog .p8TourIcon{display:grid;place-items:center;aspect-ratio:1;min-height:56px;padding:4px;border-radius:14px}
+#p8TournamentCatalog .p8TourIcon .p8TourLogo{width:100%;height:auto;max-width:92px;aspect-ratio:1;display:block;border-radius:11px}
+#p8TournamentCatalog .p8TourIcon:focus-visible{outline:3px solid #ffe0a0;outline-offset:2px}
+@media(max-width:330px){#p8TournamentCatalog .p8TourIconGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #p8LocalMemoryGrid.hidden,#p8PracticeGrid.hidden,#p8PracticeShapes.hidden{display:none!important}
 .p8TourCompactHead{display:flex;align-items:center;gap:7px;margin:5px 0}
 .p8TourCompactHead h2{flex:1;min-width:0;font-size:16px;margin:0}
@@ -1266,16 +1267,15 @@ body[data-p8-graphics="medium"] :is(#screen-crazyshow,#screen-dice,#screen-arcad
  <div class="play80Surface"><p>ম্যাচ শুরু হলে বেট কাটা হবে। ম্যাচ ছেড়ে দিলে বেট ফেরত পাবে না।</p></div>
 </section>
 <section id="screen-tournament" class="screen hidden"><div id="p8TournamentCatalog">
- <div class="p8TournamentHeadline"><h2>🏆 PLAY80 TOURNAMENT GAMES</h2><p>গেম বেছে নাও। প্রতিটি গেমের ভিতরে টুর্নামেন্টের অবস্থা, সময়, Entry Fee, Prize ও Leaderboard দেখাবে।</p></div>
- <div class="p8TourGrid">
-  <button type="button" class="p8TourCard" data-tour-choice="bubble"><img class="p8TourLogo" src="tournament_bubble_premium.svg" alt="bubble tournament game icon"><strong>Bubble Shooter</strong><small>Practice available</small></button>
-  <button type="button" class="p8TourCard" data-tour-choice="block"><img class="p8TourLogo" src="tournament_block_premium.svg" alt="block tournament game icon"><strong>Block Puzzle</strong><small>Practice available</small></button>
-  <button type="button" class="p8TourCard" data-tour-choice="memory"><img class="p8TourLogo" src="tournament_memory_premium.svg" alt="memory tournament game icon"><strong>Memory Puzzle</strong><small>Server tournament</small></button>
-  <button type="button" class="p8TourCard" data-tour-choice="2048"><img class="p8TourLogo" src="tournament_puzzle_premium.svg" alt="2048 tournament game icon"><strong>2048 Puzzle</strong><small>Practice available</small></button>
-  <button type="button" class="p8TourCard" data-tour-choice="temple"><img class="p8TourLogo" src="tournament_temple_original.svg" alt="Temple Trail original icon"><strong>Temple Trail</strong><small>Free practice</small></button>
-  <button type="button" class="p8TourCard" data-tour-choice="candy"><img class="p8TourLogo" src="tournament_candy_original.svg" alt="Candy Match original icon"><strong>Candy Match</strong><small>Free practice</small></button>
-  <button type="button" class="p8TourCard" data-tour-choice="subway"><img class="p8TourLogo" src="tournament_subway_original.svg" alt="Metro Dash original icon"><strong>Metro Dash</strong><small>Free practice</small></button>
-  <button type="button" class="p8TourCard" data-tour-choice="coinrun"><img class="p8TourLogo" src="tournament_coinrun_original.svg" alt="Coin Quest original icon"><strong>Coin Quest</strong><small>Free practice</small></button>
+ <div class="p8TourGrid p8TourIconGrid" role="group" aria-label="টুর্নামেন্ট গেম বেছে নিন">
+  <button type="button" class="p8TourCard p8TourIcon" data-tour-choice="bubble" aria-label="Bubble Shooter"><img class="p8TourLogo" src="tournament_bubble_premium.svg" alt=""></button>
+  <button type="button" class="p8TourCard p8TourIcon" data-tour-choice="block" aria-label="Block Puzzle"><img class="p8TourLogo" src="tournament_block_premium.svg" alt=""></button>
+  <button type="button" class="p8TourCard p8TourIcon" data-tour-choice="memory" aria-label="Memory Puzzle"><img class="p8TourLogo" src="tournament_memory_premium.svg" alt=""></button>
+  <button type="button" class="p8TourCard p8TourIcon" data-tour-choice="2048" aria-label="2048 Puzzle"><img class="p8TourLogo" src="tournament_puzzle_premium.svg" alt=""></button>
+  <button type="button" class="p8TourCard p8TourIcon" data-tour-choice="temple" aria-label="Temple Trail"><img class="p8TourLogo" src="tournament_temple_original.svg" alt=""></button>
+  <button type="button" class="p8TourCard p8TourIcon" data-tour-choice="candy" aria-label="Candy Match"><img class="p8TourLogo" src="tournament_candy_original.svg" alt=""></button>
+  <button type="button" class="p8TourCard p8TourIcon" data-tour-choice="subway" aria-label="Metro Dash"><img class="p8TourLogo" src="tournament_subway_original.svg" alt=""></button>
+  <button type="button" class="p8TourCard p8TourIcon" data-tour-choice="coinrun" aria-label="Coin Quest"><img class="p8TourLogo" src="tournament_coinrun_original.svg" alt=""></button>
  </div></div><div id="p8TournamentDetail" class="hidden">
  <div class="p8TourCompactHead"><button type="button" id="p8TourBack" class="play80SecondaryBtn" aria-label="সব টুর্নামেন্ট">‹</button><h2 id="p8TourChosenTitle">Tournament</h2><button type="button" id="p8TourPrizeButton" class="play80SecondaryBtn" aria-expanded="false" aria-controls="p8TourPrizeBreakdown">🏆 পুরস্কার</button></div>
  

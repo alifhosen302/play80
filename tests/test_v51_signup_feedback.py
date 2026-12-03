@@ -9,6 +9,15 @@ class S(socketserver.TCPServer):allow_reuse_address=True
 sv=S(('127.0.0.1',0),H);threading.Thread(target=sv.serve_forever,daemon=True).start()
 url='http://127.0.0.1:%s/index.html'%sv.server_address[1]
 calls=[]
+login_calls=[]
+def login(route):
+ login_calls.append(route.request.post_data_json)
+ if len(login_calls)==1:
+  route.fulfill(status=400,json={'code':'invalid_credentials'})
+ elif len(login_calls)==2:
+  route.abort('failed')
+ else:
+  route.fulfill(status=200,json={})
 def signup(route):
  calls.append(route.request.post_data_json)
  if len(calls)==1:
@@ -20,7 +29,9 @@ try:
   browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
   page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
   errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
+  page.route('**/auth/v1/settings',lambda route:route.fulfill(status=200,json={}))
   page.route('**/auth/v1/signup',signup)
+  page.route('**/auth/v1/token?grant_type=password',login)
   page.goto(url,wait_until='load')
   # Login must fit in a compact mobile viewport even with a logout notice.
   page.locator('#p8ModeLogin').wait_for(state='visible')
@@ -39,6 +50,16 @@ try:
     assert rect and rect['y']>=0 and rect['y']+rect['height']<=height+1,selector+' outside viewport at '+str((width,height))+': '+str(rect)
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'),'Login horizontal overflow'
   page.set_viewport_size({'width':390,'height':844})
+  page.locator('#cloudLoginEmail').fill('example.login@test.invalid')
+  page.locator('#cloudLoginPassword').fill('246810')
+  for message in ['ইমেইল বা PIN মেলেনি','লগইন সার্ভারে সংযোগ হয়নি','লগইনের উত্তর অসম্পূর্ণ']:
+   page.locator('#cloudLogin').click()
+   page.get_by_text(message,exact=False).wait_for(state='visible',timeout=7000)
+   assert page.locator('#cloudLogin').is_enabled(), 'Sign In must be available to retry'
+   assert page.locator('#cloudLoginEmail').input_value()=='example.login@test.invalid'
+   assert page.locator('#cloudSignedOut').is_visible()
+   assert page.evaluate("localStorage.getItem('play80.secure_account.v1')") is None
+  assert len(login_calls)==3
   page.locator('#p8ModeSignup').click()
   page.locator('#cloudLoginEmail').fill('example.signup@test.invalid')
   page.locator('#cloudRegistrationUsername').fill('unique_player45')
@@ -59,7 +80,7 @@ try:
   page.get_by_text('বারবার CREATE ACCOUNT',exact=False).wait_for(state='visible',timeout=7000)
   assert page.locator('#cloudNotice').is_visible()
   assert not errors,'Uncaught JS error: '+str(errors)
-  print('PASS signup success confirmation and 429 rate-limit explanation visible beside Create Account')
+  print('PASS sign-in failures allow retry; signup confirmation and rate-limit feedback are visible')
   browser.close()
 finally:
  sv.shutdown();sv.server_close()

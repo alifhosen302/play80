@@ -240,6 +240,7 @@ function practice(){
 }
 $('p8TourPractice').addEventListener('click',practice);
 $('p8PracticeReset').addEventListener('click',()=>{if(current==='memory'){if(!screen.classList.contains('hidden'))resetLocalMemory();return;}reset();if(current==='bubble')window.Play80BubbleDeluxe?.reset();});
-$('p8PracticeBack').addEventListener('click',()=>{if(drag){drag.ghost.remove();drag=null;}memoryEpoch++;window.Play80BubbleDeluxe?.hide();navigate('tournament');choose(current);});
-window.Play80TournamentMenu=Object.freeze({games:Object.keys(games),selected:()=>current});
+$('p8PracticeBack').addEventListener('click',()=>{if(drag){drag.ghost.remove();drag=null;}memoryEpoch++;window.Play80BubbleDeluxe?.hide();returnToSelected();});
+function returnToSelected(){navigate('tournament');choose(current);}
+  window.Play80TournamentMenu=Object.freeze({games:Object.keys(games),selected:()=>current,returnToSelected});
 })();

@@ -159,7 +159,9 @@ try:
   assert page.locator('#p8TournamentCatalog').is_visible()
   for key in ['memory','block','bubble','2048']:
    page.locator('[data-tour-choice="'+key+'"]').click()
-   assert page.locator('#p8TournamentDetail').is_hidden()
+   assert page.locator('#p8TournamentDetail').is_visible()
+   page.locator('#p8TourPractice').click()
+   page.locator('#p8RulesAccept').click()
    if key=='2048':
     assert page.locator('#practice2048Grid').is_visible()
     page.locator('#screen-2048 [data-open="tournament"]').first.click()
@@ -172,6 +174,8 @@ try:
     elif key=='block':assert page.locator('#p8PracticeGrid button').count()==64
     else:assert page.locator('#p8BubbleCanvas').is_visible()
     page.locator('#p8PracticeBack').click()
+   if page.locator('#p8TournamentDetail').is_visible():
+    page.locator('#p8TourBack').click()
    assert page.locator('#p8TournamentCatalog').is_visible()
   assert tournament_test_calls==[],'Owner testing must never join or debit a tournament'
   page.locator('#p8MenuButton').click()
@@ -283,14 +287,16 @@ try:
   catalog=home.locator('.homeGameGrid')
   games=catalog.locator('.gameTile')
   assert games.count()==15
-  assert games.locator('[data-open="ludo"]').is_visible()
+  assert games.locator('[data-open="ludo"]').is_hidden()
+  assert page.locator('#screen-bet [data-arena-info="ludo"]').count()==1
   assert page.locator('#screen-bet #p8OpenBotLudo').count()==1
   assert home.locator('.hero, #p8RealAccountCTA').count()==0
   for width,height in [(360,720),(390,844)]:
    page.set_viewport_size({'width':width,'height':height})
-   first_three=[games.nth(index).bounding_box() for index in range(3)]
+   visible_games=games.filter(visible=True)
+   first_three=[visible_games.nth(index).bounding_box() for index in range(3)]
    assert len({box['y'] for box in first_three})==1,'Mobile catalog should have three columns'
-   assert games.nth(5).bounding_box()['y']+games.nth(5).bounding_box()['height'] < page.locator('.footerNav').bounding_box()['y']
+   assert visible_games.nth(5).bounding_box()['y']+games.nth(5).bounding_box()['height'] < page.locator('.footerNav').bounding_box()['y']
    assert home.locator('.homeTournament').bounding_box()['height']<=48
   home.get_by_role('button',name='PLAY80 টুর্নামেন্ট').click()
   page.locator('#screen-tournament').wait_for(state='visible')
@@ -303,7 +309,7 @@ try:
   assert games.filter(visible=True).count()==1
   catalog.locator('[data-favorite="dice"]').click()
   home.locator('#favoritesOnly').click()
-  assert games.filter(visible=True).count()==15
+  assert games.filter(visible=True).count()==14
   # Distinct premium game art and the free dice-sum practice flow.
   crazy_icon=catalog.locator('[data-game-id="crazyshow"] .p8PremiumIcon')
   carnival_icon=catalog.locator('[data-game-id="carnival"] .p8PremiumIcon')
@@ -318,6 +324,7 @@ try:
     'elapsed_ms':-5900,'stake':10 if flight_bets else 0,'paid':None,'best':100,'last':None,
     'cents':100,'balance':90 if flight_bets else 100,'held_balance':0})
   page.route('**/rest/v1/rpc/play80_flight_wallet',flight_wallet)
+  page.route('**/rest/v1/rpc/play80_flight_tap',flight_wallet)
   for visit in range(2):
    catalog.locator('[data-open="flight"]').click()
    page.locator('#p8RulesAccept').click()
@@ -365,7 +372,7 @@ try:
   page.route('**/rest/v1/rpc/play80_avatar_dice',avatar_round)
   catalog.locator('[data-open="dice"]').click()
   page.locator('#p8RulesAccept').click()
-  page.locator('#diceChip').click()
+  assert page.locator('#diceAmount').is_visible()
   page.locator('#diceAmount').fill('100')
   page.locator('#diceApply').click()
   for key in ['1','2','3']:
