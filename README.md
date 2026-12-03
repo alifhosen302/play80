@@ -6,9 +6,9 @@ Private Android demo-gaming project. The single source of truth for application 
 
 See [Development and release guide](docs/DEVELOPMENT.md) for the source map, integration status and single-APK release policy.
 
-## Current baseline
+## Historical import baseline (not the current release)
 
-- Target source: **PLAY80 V4.1 QA** (existing verified archive `PLAY80_V4_1_QA_Source.zip`).
+- Original imported source: **PLAY80 V4.1 QA** (existing verified archive `PLAY80_V4_1_QA_Source.zip`).
 - Supabase project: `suhpmjqrcqkzaslptpca` (Play80 only).
 - Existing Hossain Group project is unrelated and must remain untouched.
 - All virtual coins are **non-redeemable demo currency**. No real-money payment, withdrawal, or cash conversion.
@@ -16,13 +16,13 @@ See [Development and release guide](docs/DEVELOPMENT.md) for the source map, int
 
 ## Single-app release policy
 
-1. Make changes on branches of this repository; review tests before merging.
+1. All active development and release work uses `main` only, with isolated local/CI tests. Do not create additional branches or app variants. Follow [AGENTS.md](AGENTS.md) and current [release status](docs/PLAY80_RELEASE_STATUS.md).
 2. Keep a stable Android `applicationId` and a stable owner-controlled signing key for in-place updates. The historical V4.1 package `com.play80.arcade.master.tournamentv41qa` is **QA-only**; do not silently treat this as the production ID.
 3. Never commit keystores, passwords, service-role keys, private JWTs, SMTP credentials or other secrets.
-4. Do not publish an APK unless the complete source has been committed and automated checks pass.
+4. Publish only after source, database, mobile browser, signing, Android clean-install and in-place upgrade checks pass. The same-app release update is owner-authorized; retain one `PLAY80.apk`.
 5. Use GitHub Actions artifacts for testing and GitHub Releases for approved distribution. Avoid creating multiple independent apps.
 
-## Expected V4.1 source layout
+## Historical V4.1 source layout
 
 ```text
 assets/
@@ -50,4 +50,4 @@ node tests/test_2048.js
 python -m compileall -q build_qa.py
 ```
 
-The current Python APK builder needs Java `keytool` and `jarsigner` and a secure signing key. WebView security, HTTPS origin, device tests, server-authenticated gameplay and full 72-hour tournament testing remain release blockers.
+The import-era instructions above are historical. For current verification use `scripts/verify.sh` and the active release workflow; consult [AGENTS.md](AGENTS.md) and the latest actual test results. A remote game module is not a separate public website and must not bypass the non-redeemable virtual-coin boundary.
