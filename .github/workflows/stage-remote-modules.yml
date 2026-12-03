@@ -1,0 +1,61 @@
+name: Stage signed PLAY80 game modules (no APK build)
+on:
+  workflow_dispatch:
+    inputs:
+      shell_version:
+        description: Exact versionCode of the already tested and installed remote-loader APK
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify source, database and browser
+        run: |
+          bash scripts/verify.sh source
+          bash scripts/verify.sh database
+          pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+          bash scripts/verify.sh browser
+      - name: Sign exact-shell compatible game modules
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_B64: ${{ secrets.PLAY80_SIGNING_KEYSTORE_B64 }}
+          PLAY80_SIGNING_PASSWORD: ${{ secrets.PLAY80_SIGNING_PASSWORD }}
+          SHELL_VERSION: ${{ inputs.shell_version }}
+        run: |
+          set -euo pipefail
+          [[ "$SHELL_VERSION" =~ ^[1-9][0-9]{0,9}$ ]]
+          [[ -n "$PLAY80_SIGNING_PASSWORD" ]]
+          umask 077
+          export PLAY80_SIGNING_KEYSTORE="$RUNNER_TEMP/play80-remote-signing.p12"
+          trap 'rm -f -- "$PLAY80_SIGNING_KEYSTORE" "$RUNNER_TEMP/owner-remote.zip"' EXIT
+          if [[ -n "$KEYSTORE_B64" ]]; then
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > "$PLAY80_SIGNING_KEYSTORE"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15052399710/zip" > "$RUNNER_TEMP/owner-remote.zip"
+            echo '239e24f73d777b851d2a8c1891a91c5576afad7163bb85c6bcf02121de0174cc  '"$RUNNER_TEMP/owner-remote.zip" | sha256sum -c -
+            unzip -p "$RUNNER_TEMP/owner-remote.zip" PLAY80-permanent.p12 > "$PLAY80_SIGNING_KEYSTORE"
+          fi
+          mkdir -p dist/remote
+          python scripts/pack_remote_modules.py --output "$RUNNER_TEMP/modules.zip" --sequence "$GITHUB_RUN_ID" --min-shell "$SHELL_VERSION" --max-shell "$SHELL_VERSION"
+          java scripts/SignRemoteModules.java "$RUNNER_TEMP/modules.zip" dist/remote/current.p8b
+          sha256sum dist/remote/current.p8b
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PLAY80-remote-modules
+          path: dist/remote/current.p8b
+          if-no-files-found: error
+          retention-days: 7

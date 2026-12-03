@@ -8,10 +8,25 @@ launch() {
   sleep 3
   adb shell pidof "$package" >/dev/null
 }
+verify_module_requests() {
+  local log="$RUNNER_TEMP/remote-module-log.txt"
+  adb logcat -d -s Play80Remote:I > "$log"
+  while IFS= read -r module; do
+    test -n "$module" || continue
+    grep -F "bundled $module" "$log" >/dev/null || grep -F "verified $module" "$log" >/dev/null || {
+      echo "Missing Android module request: $module"; exit 1;
+    }
+  done < android/remote_modules.txt
+  echo "All allowlisted modules were requested through Android verified loader/fallback"
+}
 adb install "$candidate"
+adb logcat -c
 launch
+verify_module_requests
 adb uninstall "$package"
 adb install "$RUNNER_TEMP/update-base.apk"
 launch
 adb install -r "$candidate"
+adb logcat -c
 launch
+verify_module_requests

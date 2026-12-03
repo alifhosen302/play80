@@ -110,7 +110,7 @@ jobs:
           fi
           PLAY80_SIGNING_PASSWORD="$KEYSTORE_PASSWORD" python build_qa.py
           mkdir -p dist/remote
-          python scripts/pack_remote_modules.py --output "$RUNNER_TEMP/play80-modules.zip" --sequence "$PLAY80_VERSION_CODE" --min-shell "$PLAY80_VERSION_CODE" --max-shell "$PLAY80_VERSION_CODE"
+          python scripts/pack_remote_modules.py --output "$RUNNER_TEMP/play80-modules.zip" --sequence "$GITHUB_RUN_ID" --min-shell "$PLAY80_VERSION_CODE" --max-shell "$PLAY80_VERSION_CODE"
           PLAY80_SIGNING_PASSWORD="$KEYSTORE_PASSWORD" java scripts/SignRemoteModules.java "$RUNNER_TEMP/play80-modules.zip" dist/remote/current.p8b
           TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           "$TOOLS/aapt" dump badging ../PLAY80_V4_1_Practice_QA.apk

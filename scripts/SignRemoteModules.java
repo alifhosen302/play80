@@ -29,6 +29,6 @@ class SignRemoteModules {
                 out.writeInt(0x50384231);out.writeInt(sig.length);out.write(sig);out.write(payload);
             }
             System.out.println("Signed module envelope verified with permanent certificate.");
-        } finally {Arrays.fill(password,'\\0');}
+        } finally {Arrays.fill(password,(char)0);}
     }
 }
