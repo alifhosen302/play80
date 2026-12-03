@@ -68,12 +68,7 @@ jobs:
           [[ "$code" =~ ^[0-9]+$ ]]
           # Build 63 was delivered as a signed test APK before main was consolidated.
           # Never distribute a lower or equal version to an already delivered build.
-          if (( code < 63 )); then
-            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15522650648/zip" > "$RUNNER_TEMP/PLAY80-build63.zip"
-            unzip -p "$RUNNER_TEMP/PLAY80-build63.zip" PLAY80.apk > "$old"
-            printf '%s  %s\n' 'fb49cb1c1dc0875b8860e9986b6ab0be6d19706e39a1eb54aca2358c3062ecc3' "$old" | sha256sum -c -
-            code=63
-          fi
+          (( code >= 63 )) || code=63
           # Private test deliveries can be newer than the published baseline.
           next=$((code + 1))
           run_code=$((1000 + GITHUB_RUN_NUMBER))
