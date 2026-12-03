@@ -2440,8 +2440,8 @@ v2RenderProfile();v2RenderReward();v21RenderSupport();v21RefreshCatalog();
 let ludoSfxEnabled=true;try{ludoSfxEnabled=localStorage.getItem('play80.ludo.sound')!=='off'}catch(e){}
 let ludoAudioCtx=null;
 const play80DiceRollAudio=new Audio('dice_roll.wav');
-play80DiceRollAudio.preload='auto';play80DiceRollAudio.volume=.65;
-const play80CaptureAudio=new Audio('capture_return.wav');play80CaptureAudio.preload='auto';play80CaptureAudio.volume=.52;
+play80DiceRollAudio.preload='auto';play80DiceRollAudio.volume=1;
+const play80CaptureAudio=new Audio('capture_return.wav');play80CaptureAudio.preload='auto';play80CaptureAudio.volume=1;
 function ludoSfx(kind){
  if(!ludoSfxEnabled)return;
  if(kind==='capture'){
@@ -2462,7 +2462,7 @@ function ludoSfx(kind){
   osc.type=kind==='roll'?'triangle':'sine';
   osc.frequency.setValueAtTime(kind==='step'?220:190,t);
   if(kind==='roll')osc.frequency.exponentialRampToValueAtTime(105,t+.18);
-  gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(.021,t+.012);gain.gain.exponentialRampToValueAtTime(.001,t+.105);
+  gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(.18,t+.012);gain.gain.exponentialRampToValueAtTime(.001,t+.105);
   osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+(kind==='roll'?.25:.1));
  }catch(e){}
 }
@@ -2973,5 +2973,6 @@ window.Play80LudoView={
 <script src="play80_practice_2048.js"></script>
 <script src="play80_bet_arena.js"></script>
 <script src="play80_rules_gate.js"></script>
+<script src="play80_game_music.js"></script>
 </body>
 </html>

@@ -106,6 +106,7 @@ function createCupTable(host) {
       if(mouth[16][1]<mouth[48][1]) path(mouth,'#472612','#f6c56f',2);
     }
   }
+  let swirl = 0;
   function render() {
     const pixelWidth=Math.max(540,Math.min(1080,Math.round(stage.clientWidth*(window.devicePixelRatio||1))));
     if(canvas.width!==pixelWidth){canvas.width=pixelWidth;canvas.height=Math.round(pixelWidth*345/540);}
@@ -123,6 +124,12 @@ function createCupTable(host) {
       c.button.style.top=((y-37)/345*100)+'%';
       c.button.dataset.slot=String(slots.indexOf(c.x));
       c.button.setAttribute('aria-label','Cup '+(Math.max(0,slots.indexOf(c.x))+1));
+    }
+    if (swirl) {
+      for (let i=0;i<42;i++) {
+        const a=i*2.4+swirl*13, radius=55+(i%11)*13;
+        ellipse(270+Math.cos(a)*radius,218+Math.sin(a)*21-(i%7)*5,4+i%6,2+i%3,'#edc99160');
+      }
     }
   }
   function animate(ms,valid,frame) {
@@ -145,23 +152,24 @@ function createCupTable(host) {
       const roundId=++generation;
       const active=()=>roundId===generation&&valid();
       phase='shuffling';
-      ball=id;cups.forEach(c=>{c.x=slots[c.id];c.z=0;c.lift=c.id===ball?49:0;c.button.disabled=true;});
+      swirl=0;ball=id;cups.forEach(c=>{c.x=slots[c.id];c.z=0;c.lift=c.id===ball?49:0;c.button.disabled=true;});
       render();
       const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      const duration=options.freePractice===true&&!reducedMotion?280:560;
-      if(!await animate(860,active,()=>{}))return false;
-      if(!await animate(340,active,t=>{cups[ball].lift=49*(1-t);}))return false;
+      const duration=reducedMotion?220:120;
+      if(!await animate(470,active,()=>{}))return false;
+      if(!await animate(180,active,t=>{cups[ball].lift=49*(1-t);}))return false;
       for(let round=0;round<6;round++) {
         const a=pick(3),b=(a+1+pick(2))%3;
         const first=cups[a],second=cups[b],x=first.x,end=second.x;
         if(!await animate(duration,active,t=>{
+          swirl=reducedMotion?0:round+t;
           first.x=x+(end-x)*t;second.x=end+(x-end)*t;
           first.z=66*Math.sin(Math.PI*t);second.z=-first.z;
         }))return false;
         first.x=end;second.x=x;first.z=second.z=0;
       }
       if(!active())return false;
-      phase='ready';cups.forEach(c=>{c.button.disabled=false;});render();return true;
+      swirl=0;phase='ready';cups.forEach(c=>{c.button.disabled=false;});render();return true;
     },
     reveal(guess,valid) {
       if(phase!=='ready'||!valid()||!Number.isInteger(guess)||guess<0||guess>=cups.length)return null;

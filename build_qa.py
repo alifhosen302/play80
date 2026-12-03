@@ -129,6 +129,33 @@ def compile_activity(android_jar, d8):
                         '--output', temp, *classes], check=True)
         return (classes_dir / 'classes.dex').read_bytes()
 
+def normalized_audio(path):
+    import array
+    import io
+    import math
+    import sys
+    import wave
+
+    with wave.open(str(path), 'rb') as source:
+        params = source.getparams()
+        if params.sampwidth != 2 or params.comptype != 'NONE':
+            return path.read_bytes()
+        samples = array.array('h', source.readframes(params.nframes))
+    if sys.byteorder != 'little':
+        samples.byteswap()
+    rms = math.sqrt(sum(value * value for value in samples) / max(1, len(samples)))
+    if not rms:
+        return path.read_bytes()
+    gain = max(1, min(16, 5200 / rms))
+    samples = array.array('h', (round(31000 * math.tanh(value * gain / 31000)) for value in samples))
+    if sys.byteorder != 'little':
+        samples.byteswap()
+    output = io.BytesIO()
+    with wave.open(output, 'wb') as dest:
+        dest.setparams(params)
+        dest.writeframes(samples.tobytes())
+    return output.getvalue()
+
 def main():
     ROOT.mkdir(parents=True,exist_ok=True)
     sdk=Path(os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT') or '')
@@ -161,6 +188,8 @@ def main():
                 code = str(int(os.environ.get('PLAY80_VERSION_CODE', '44')))
                 page = f.read_text(encoding='utf-8').replace('__PLAY80_BUILD_CODE__', code)
                 z.writestr('assets/index.html', page, compress_type=zipfile.ZIP_DEFLATED)
+            elif f.suffix.lower() == '.wav':
+                z.writestr('assets/'+f.name, normalized_audio(f), compress_type=zipfile.ZIP_DEFLATED)
             else:
                 z.write(f,'assets/'+f.name,compress_type=zipfile.ZIP_DEFLATED)
         z.writestr('resources.arsc',launcher_resource_table(),compress_type=zipfile.ZIP_STORED)

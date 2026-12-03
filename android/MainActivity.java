@@ -25,7 +25,9 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         webView = new WebView(this);
+        webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         // The document picker returns temporary read grants for content URIs.
