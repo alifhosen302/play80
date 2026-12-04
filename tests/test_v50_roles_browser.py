@@ -419,7 +419,7 @@ try:
   page.route('**/rest/v1/rpc/play80_claim_referral_bonus',capture_referral)
   page.get_by_role('button',name='রেফার বোনাস',exact=True).click()
   page.get_by_text('সফল রেফার ২টি').wait_for()
-  assert page.get_by_label('PLAY80 আমন্ত্রণ লিংক').input_value().endswith('?ref=example_player')
+  # Even a stale server response containing a code must never expose a link.
   assert page.get_by_text('রেফারেল লিংক',exact=True).is_visible()
   assert page.locator('[aria-label="PLAY80 আমন্ত্রণ লিংক"]').count()==0
   assert page.get_by_role('button',name='লিংক কপি করুন',exact=True).count()==0
