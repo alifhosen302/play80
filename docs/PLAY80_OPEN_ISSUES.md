@@ -2,13 +2,16 @@
 
 **সর্বশেষ পর্যালোচনা: ৪ ডিসেম্বর ২০২৬।** এই নথি বর্তমান কাজের একক Issue Register। কোনো আইটেম সম্পন্ন হলে তার প্রমাণসহ স্ট্যাটাস বদলাতে হবে; পুরোনো resolved issue-কে আবার open হিসেবে গণনা করা যাবে না। কাজ হবে `main`-এ, একই অ্যাপ ও একই Supabase project-এ।
 
-## ডাউনলোড হস্তান্তর — এই চ্যাটে সমাধান, Storage upload অপেক্ষমাণ
+## ডাউনলোড হস্তান্তর — এই চ্যাটে সমাধান, Storage upload সম্পন্ন, delivery verification অপেক্ষমাণ
 
 - আগের GitHub Actions Artifact link সরাসরি ফাইল ছিল না; সেটি GitHub Artifact page-এ নিয়ে যেত।
 - সঠিক signed envelope: `current.p8b`, 29,286 bytes, SHA-256 `32e90cda1de73975261574a15528f06c8f356936b46035a34899462ad1da0c16`.
 - নির্দিষ্ট Supabase target: private bucket `play80-game-bundles`, object path `releases/current.p8b`.
-- Bucket-এর সর্বশেষ যাচাইয়ে object count 0; upload/activation এখনো হয়নি।
+- Bucket-এ নির্দিষ্ট object `releases/current.p8b` (29,286 bytes) আছে; upload সম্পন্ন, HTTP content hash ও Android activation যাচাই বাকি।
 - ChatGPT sandbox download path কথোপকথনভিত্তিক; ভবিষ্যৎ চ্যাটে পুরোনো sandbox path পুনর্ব্যবহার করা যাবে না। Artifact থেকে ফাইল নতুন করে সংগ্রহ ও hash যাচাই করতে হবে।
+
+## Referral সাময়িক বিরতি
+- Server referral code ও new attribution বন্ধ; UI source-এ URL, copy/share, signup input সরানো হয়েছে; পুরোনো claim ও daily bonus অক্ষত। নতুন APK-তে দৃশ্যমান UI regression পরীক্ষা এবং release বাকি।
 
 ## P0 — নিরাপত্তা ও গেম-ফল
 
@@ -16,7 +19,7 @@
 - Edge Function `play80-game-bundle` active v1; নির্দিষ্ট signed object read-only সরবরাহের জন্য।
 - Android signature verifier, compatibility check, replay guard, cache ও packaged fallback main-এ আছে।
 - Source/database, mobile browser, 17 verifier tests, Android 14 clean install/in-place upgrade এবং নয়টি allowlisted module request CI-তে পাস।
-- বাকি: signed bundle private Storage-এ upload; authorized GET/ETag/304 পরীক্ষা; Android-এ সত্যিকারের remote fetch, cache, restart, offline fallback, tamper rejection এবং rollback পরীক্ষা।
+- বাকি: uploaded signed bundle-এর authorized GET/ETag/304 পরীক্ষা; Android-এ সত্যিকারের remote fetch, cache, restart, offline fallback, tamper rejection এবং rollback পরীক্ষা।
 
 ### P0-2. Server-authoritative game result ও Plinko
 - আগের Plinko payout/turnover glitch-এর জন্য legacy RPC blocked; নতুন timed-table path পূর্ণাঙ্গভাবে যাচাই হয়নি।
