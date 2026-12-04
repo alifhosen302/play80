@@ -53,3 +53,7 @@ Remote delivery scope: versioned, integrity-verified game assets on Storage; a t
 - `scripts/pack_remote_modules.py` creates the exact-shell payload. `scripts/SignRemoteModules.java` signs it in CI with the existing permanent certificate; no private key is distributed. `.github/workflows/stage-remote-modules.yml` prepares future signed modules without building an APK.
 - The private `play80-game-bundles` bucket holds only the signed current module envelope at `releases/current.p8b`. The fixed read-only Edge endpoint `play80-game-bundle` cannot upload or select arbitrary paths. Storage upload is a distinct approval/testing step; never upload unsigned files as active modules.
 - See the **first section** of [PLAY80_RELEASE_STATUS.md](PLAY80_RELEASE_STATUS.md) for verified current deployment and test status. Source integration, server deployment, storage contents, device verification and distribution are different release gates.
+
+## Live notice integration
+
+Migration: `supabase/migrations/20261204080214_play80_live_notice.sql`. Client: `assets/play80_online.js`. Owner dashboard publishes a plain-text announcement and expiry; authenticated clients refresh on database change, visibility, reconnect and bounded polling. This is not a game-stop switch. Verify owner/non-owner authorization and Android/browser UI before release. Existing signed remote modules remain limited to the allowlist; full game and refresh activation remain separate work.

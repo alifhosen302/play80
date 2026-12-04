@@ -208,3 +208,8 @@ V5.2 বিল্ড 54 একই GitHub Release-এ প্রকাশিত।
 - মালিককে কী সংরক্ষণ করতে হবে তা সময়মতো জানাতে হবে। পাসওয়ার্ড বা ব্যক্তিগত চাবি চ্যাট, এই নথি, কোড বা লগে লেখা যাবে না।
 
 [কোড পরিবর্তন](https://github.com/alifhosen302/play80/pull/1) · [ব্রাউজার পরীক্ষা](https://github.com/alifhosen302/play80/actions/runs/45663583739)
+
+### Global notice implementation (4 December 2026)
+
+- Existing live Supabase migration `20261204080214_play80_live_notice` applied; singleton initially inactive, RLS enabled, Realtime publication confirmed, anonymous read/write denied. No existing account, game, wallet or notice message changed.
+- Main client source adds Owner publication and cancellation confirmation, plain-text global notice, server-time countdown, foreground/reconnect read and periodic fallback. Realtime uses the existing authenticated socket. Source and live DB schema are not evidence of client delivery; Android/browser regression and authenticated event delivery remain to be verified. No production maintenance enforcement or all-game remote modularization claimed. Full backup was not verified; the database change was additive, separate from existing game/wallet tables.

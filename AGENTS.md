@@ -105,3 +105,9 @@
 
 - Before changing or packaging game assets, read [asset inventory](docs/PLAY80_ASSET_INVENTORY.md) and regenerate it from the current Git tree when asset contents change. Inventory is not proof of deployment. The uploaded pilot is restricted to shell 1194; new shell versions require separately verified compatible signed bundles.
 - Preserve impartial published game rules; no player-specific outcome manipulation or forced initial losses. Audit legitimate and defective results separately. Do not treat real-money payments or cash redemption as demo coins; no changes to real-money withdrawal eligibility or new wagering requirements.
+
+## Live notices and remote-update policy — 4 December 2026
+
+- Live notice migration `20261204080214_play80_live_notice.sql` applied to the existing PLAY80 project. Authenticated users read the singleton; only Owner writes, checked by RLS and an invoker RPC. Expiry is server-timed. The notice is informational, not a server-side maintenance lock. No live announcement has been published during implementation.
+- The Android shell must be installed once before clients can use new shell functionality. Signed compatible allowlisted modules only; no arbitrary remote code, no live replacement during a round. The existing pilot still stages for next launch. Refresh-time activation and remaining games require separate integration and testing. Never equate a Git push with a live deployment. Preserve wallet data and nonredeemable points; no real-money functionality.
+- Release only after regression tests, security review and Android signed install/upgrade/remote activation evidence. Main is the only branch; keep historical audit records and do not delete files. See [release status](docs/PLAY80_RELEASE_STATUS.md) and `docs/DEVELOPMENT.md`.

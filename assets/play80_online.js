@@ -104,6 +104,7 @@
     show('p8CreateAdmin',on&&isOwner());
     if(!on||!isOwner()&&staffCreateForm.dataset.role==='admin')hideStaffForm();
     syncWalletWatch();
+    if(menuReady)void refreshLiveNotice();
   }
   let accountLoadVersion=0, firstCreditEligible=false, firstBonusRow=null;
   let walletReadVersion=0,walletOwner=null,walletRefreshBusy=false;
@@ -129,7 +130,7 @@
       w.deadline=setTimeout(()=>{if(walletWatch===w)stopWalletWatch();},12000);
       ws.onopen=()=>{
         if(!current()){if(walletWatch===w)stopWalletWatch();return;}
-        send(topic,'phx_join',{access_token:jwt,config:{postgres_changes:[{event:'UPDATE',schema:'public',table:'demo_wallets',filter:'user_id=eq.'+user}]}});
+        send(topic,'phx_join',{access_token:jwt,config:{postgres_changes:[{event:'UPDATE',schema:'public',table:'demo_wallets',filter:'user_id=eq.'+user},{event:'UPDATE',schema:'public',table:'play80_live_notice'}]}});
         w.heartbeat=setInterval(()=>{if(current()&&ws.readyState===1)send('phoenix','heartbeat',{});else if(walletWatch===w)stopWalletWatch();},25000);
       };
       ws.onmessage=e=>{
@@ -138,8 +139,8 @@
         if(m.topic!==topic)return;
         if(m.event==='phx_reply'&&m.ref==='1'){
           if(m.payload?.status!=='ok'){stopWalletWatch();return;}
-          clearTimeout(w.deadline);void refreshServerWallet();
-        }else if(m.event==='postgres_changes'){void refreshServerWallet();}
+          clearTimeout(w.deadline);void refreshServerWallet();void refreshLiveNotice();
+        }else if(m.event==='postgres_changes'){if(m.payload?.data?.table==='play80_live_notice')void refreshLiveNotice();else void refreshServerWallet();}
         else if(m.event==='phx_error'||m.event==='phx_close'){stopWalletWatch();}
       };
       ws.onerror=ws.onclose=()=>{if(walletWatch===w)stopWalletWatch();};
@@ -1785,6 +1786,67 @@
       }else if(document.activeElement!==$('p8InboxSearch'))await loadOwnerInbox();
     }catch(_){}finally{ownerPollPending=false;}
   },5000);
+  // Global notice is plain text, never executable remote markup. Server time drives expiry.
+  const liveNotice=document.createElement('section');
+  liveNotice.id='p8LiveNotice';liveNotice.hidden=true;liveNotice.setAttribute('role','status');
+  liveNotice.style.cssText='position:relative;z-index:5;background:#302517;color:#ffdf96;padding:8px 12px;border-bottom:1px solid #9f793d;text-align:center;overflow-wrap:anywhere;font-size:14px';
+  const liveMessage=createText('div',''),liveClock=createText('strong','');
+  liveNotice.append(liveMessage,liveClock);
+  document.querySelector('header.top')?.after(liveNotice);
+  const liveOwner=document.createElement('form');liveOwner.id='p8LiveNoticeOwner';liveOwner.hidden=true;
+  liveOwner.className='cloudRequestItem';
+  const liveLabel=createText('label','সকল প্লেয়ারের লাইভ নোটিশ');
+  const liveInput=document.createElement('textarea');liveInput.maxLength=500;liveInput.required=true;liveInput.rows=3;liveInput.id='p8LiveNoticeText';liveLabel.htmlFor=liveInput.id;
+  const minutesLabel=createText('label','সময় (মিনিট)');
+  const liveMinutes=document.createElement('input');liveMinutes.type='number';liveMinutes.min='1';liveMinutes.max='10080';liveMinutes.value='60';liveMinutes.required=true;liveMinutes.id='p8LiveNoticeMinutes';minutesLabel.htmlFor=liveMinutes.id;
+  const publishNotice=createText('button','নোটিশ প্রকাশ করুন','action');publishNotice.type='submit';
+  const stopNotice=createText('button','নোটিশ বন্ধ করুন','action secondary');stopNotice.type='button';
+  const liveFeedback=createText('p','');liveFeedback.setAttribute('role','status');
+  liveOwner.append(liveLabel,liveInput,minutesLabel,liveMinutes,publishNotice,stopNotice,liveFeedback);
+  $('cloudStaffTab-stats')?.append(liveOwner);
+  let noticeSession=null,noticeEnd=0,noticeServer=0,noticeReceived=0,noticePending=false,noticeAgain=false;
+  function renderLiveNotice(){
+    const remaining=Math.max(0,Math.ceil((noticeEnd-noticeServer-(performance.now()-noticeReceived))/1000));
+    liveNotice.hidden=!verifiedAuth||!remaining||!liveMessage.textContent;
+    liveClock.textContent=liveNotice.hidden?'':[
+      Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60
+    ].map(n=>String(n).padStart(2,'0')).join(':');
+    liveOwner.hidden=!verifiedAuth||!isOwner();
+  }
+  async function refreshLiveNotice(){
+    const user=verifiedAuth?session?.user?.id:null;
+    if(user!==noticeSession){noticeSession=user;noticeEnd=0;liveMessage.textContent='';renderLiveNotice();}
+    liveOwner.hidden=!user||!isOwner();
+    if(!user||document.hidden)return;
+    if(noticePending){noticeAgain=true;return;}
+    noticePending=true;
+    try{
+      const [row]=await db('rpc/play80_read_live_notice','POST',{});
+      if(!verifiedAuth||session?.user?.id!==user)return;
+      const server=Date.parse(row?.server_now),end=Date.parse(row?.ends_at);
+      noticeServer=Number.isFinite(server)?server:0;
+      noticeEnd=Number.isFinite(server)&&Number.isFinite(end)?end:0;
+      noticeReceived=performance.now();liveMessage.textContent=String(row?.message||'');renderLiveNotice();
+    }catch(_){renderLiveNotice();}finally{
+      noticePending=false;if(noticeAgain){noticeAgain=false;void refreshLiveNotice();}
+    }
+  }
+  async function saveLiveNotice(message,minutes){
+    if(!verifiedAuth||!isOwner())return;
+    if(!window.confirm(minutes?'এই বার্তাটি সকল প্লেয়ারের জন্য প্রকাশ করবেন?':'লাইভ নোটিশ বন্ধ করবেন?'))return;
+    publishNotice.disabled=stopNotice.disabled=true;
+    try{
+      await db('rpc/play80_set_live_notice','POST',{p_message:message,p_minutes:minutes});
+      liveFeedback.textContent='সার্ভারে সেভ হয়েছে।';await refreshLiveNotice();
+    }catch(e){liveFeedback.textContent=e.message||'সেভ করা যায়নি।';}
+    finally{publishNotice.disabled=stopNotice.disabled=false;}
+  }
+  liveOwner.addEventListener('submit',e=>{e.preventDefault();if(liveOwner.reportValidity())void saveLiveNotice(liveInput.value.trim(),Number(liveMinutes.value));});
+  stopNotice.onclick=()=>void saveLiveNotice('',0);
+  setInterval(renderLiveNotice,1000);
+  setInterval(()=>{if(!document.hidden)void refreshLiveNotice();},20000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshLiveNotice();});
+  window.addEventListener('online',()=>void refreshLiveNotice());
   menuReady=true;
   async function verifySavedSession(){
     if(!session)return;
