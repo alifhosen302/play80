@@ -1,0 +1,91 @@
+# PLAY80 — বর্তমান খোলা সমস্যা ও সমাধান তালিকা
+
+**সর্বশেষ পর্যালোচনা: ৪ ডিসেম্বর ২০২৬।** এই নথি বর্তমান কাজের একক Issue Register। কোনো আইটেম সম্পন্ন হলে তার প্রমাণসহ স্ট্যাটাস বদলাতে হবে; পুরোনো resolved issue-কে আবার open হিসেবে গণনা করা যাবে না। কাজ হবে `main`-এ, একই অ্যাপ ও একই Supabase project-এ।
+
+## ডাউনলোড হস্তান্তর — এই চ্যাটে সমাধান, Storage upload অপেক্ষমাণ
+
+- আগের GitHub Actions Artifact link সরাসরি ফাইল ছিল না; সেটি GitHub Artifact page-এ নিয়ে যেত।
+- সঠিক signed envelope: `current.p8b`, 29,286 bytes, SHA-256 `32e90cda1de73975261574a15528f06c8f356936b46035a34899462ad1da0c16`.
+- নির্দিষ্ট Supabase target: private bucket `play80-game-bundles`, object path `releases/current.p8b`.
+- Bucket-এর সর্বশেষ যাচাইয়ে object count 0; upload/activation এখনো হয়নি।
+- ChatGPT sandbox download path কথোপকথনভিত্তিক; ভবিষ্যৎ চ্যাটে পুরোনো sandbox path পুনর্ব্যবহার করা যাবে না। Artifact থেকে ফাইল নতুন করে সংগ্রহ ও hash যাচাই করতে হবে।
+
+## P0 — নিরাপত্তা ও গেম-ফল
+
+### P0-1. Remote bundle delivery end-to-end
+- Edge Function `play80-game-bundle` active v1; নির্দিষ্ট signed object read-only সরবরাহের জন্য।
+- Android signature verifier, compatibility check, replay guard, cache ও packaged fallback main-এ আছে।
+- Source/database, mobile browser, 17 verifier tests, Android 14 clean install/in-place upgrade এবং নয়টি allowlisted module request CI-তে পাস।
+- বাকি: signed bundle private Storage-এ upload; authorized GET/ETag/304 পরীক্ষা; Android-এ সত্যিকারের remote fetch, cache, restart, offline fallback, tamper rejection এবং rollback পরীক্ষা।
+
+### P0-2. Server-authoritative game result ও Plinko
+- আগের Plinko payout/turnover glitch-এর জন্য legacy RPC blocked; নতুন timed-table path পূর্ণাঙ্গভাবে যাচাই হয়নি।
+- প্রতিটি game-এ server-validated start/round/result/settlement, idempotency, replay protection, balance delta, turnover allocation ও audit history পরীক্ষা বাকি।
+- Client-side score বা result-কে coin credit-এর authority করা যাবে না।
+
+### P0-3. Withdrawal/turnover guard
+- Source-specific turnover logic আছে, কিন্তু global withdrawal guard এখনও staged/disabled; সব wallet-affecting game server-authoritative না হওয়ায় end-to-end guard validation অসম্পূর্ণ।
+- অসম্পূর্ণ turnover থাকলে নতুন virtual withdrawal request তৈরি/অনুমোদন আটকে দেওয়া, completed source allowance ও pending reservation atomically হিসাব করা, rejection-এ held balance ফেরত দেওয়া এবং duplicate review আটকানো পরীক্ষা বাকি।
+- PLAY80 project rules অনুযায়ী coins non-redeemable demo currency; বাস্তব টাকা/ক্যাশ আউট নয়।
+
+## P1 — গেম ও অনলাইন আর্কিটেকচার
+
+### P1-4. সব গেম remote-updateable নয়
+- Allowlist-এ ৯টি JavaScript module: block rules, bubble deluxe, candy match, chess, game music, Ludo reference, practice 2048, runner rules, skill preview।
+- এইগুলো ৯টি সম্পূর্ণ game নয়; কিছু shared rule/preview/asset-support module।
+- `current.p8b`-এ metadata ও এই ৯টি JavaScript module আছে; images, audio, animation/3D assets নেই। তাই এটি full game asset library নয়।
+- বাকি game logic-কে ছোট versioned module-এ ভাগ, manifest/hash/signature, immutable asset version, cache ও next-launch update-এর আওতায় আনতে হবে। Login, Wallet, Owner ও native shell remote code দিয়ে বদলানো যাবে না।
+
+### P1-5. Game catalog ও completion matrix-এর অমিল
+- Completion matrix-এ ২৪টি game; live catalog-এ ২১টি row, ১৬টি enabled।
+- Disabled catalog codes: `blockpuzzle`, `bubbles`, `game2048`, `match3`, `sudoku`.
+- Matrix ও catalog-এর naming/coverage মিলিয়ে canonical mapping তৈরি করা, অনুপস্থিত game entry শনাক্ত করা এবং মালিকের অনুমতি ছাড়া disabled game চালু না করা।
+- ৫৬টি অতিরিক্ত প্রস্তাবিত game এখনো backlog; এগুলোকে তৈরি/সম্পন্ন game হিসেবে দেখানো যাবে না।
+
+### P1-6. Game-specific completion
+- Temple Trail, Metro Dash, Coin Quest ও Candy Match-এর score local; server score/ranking/settlement বাকি।
+- 2048 ও Block Puzzle-এর score verification/ranking বাকি; Bubble Shooter preview পর্যায়ে।
+- Memory tournament-এর পূর্ণ flow ও reconnect পরীক্ষা বাকি।
+- Color Ludo-এর board/move validation/live arena, Chess live arena/reconnect, Cup Shuffle animation/result, Avatar Dice, Spin, Sky Flight, Crazy Show, Carnival, Apple Tree, Slots, Roulette, Blackjack, Plinko, Mines, Keno ও Scratch Cards-এর authoritative result/coin settlement পৃথকভাবে পরীক্ষা বাকি।
+- প্রতিটি game-এর rule, collision/physics, touch, animation, sound, pause/resume, reconnect, result integrity ও regression evidence দরকার।
+
+### P1-7. Realtime
+- Wallet publication এবং authenticated client listener source/browser checks পাস করেছে।
+- বাস্তব authenticated device-এ balance event delivery, reconnect, duplicate/missed event ও concurrent wallet update এখনো আলাদাভাবে প্রমাণিত নয়।
+
+## P1 — নিরাপত্তা
+
+### P1-8. SECURITY DEFINER ও RLS পর্যালোচনা
+- বর্তমান Security Advisor: ২৬টি RLS-enabled/no-policy informational finding; ২টি anon এবং ৬৪টি authenticated SECURITY DEFINER execution warning।
+- ২৬টি finding private schema-র table-এ; এগুলো স্বয়ংক্রিয়ভাবে public vulnerability নয়। Schema exposure, grants, caller path ও intended access যাচাই করতে হবে।
+- ২টি anon function public tournament summary/leaderboard reader হিসেবে দেখা হয়েছে; intended public access নিশ্চিত করতে হবে।
+- ৬৪টি authenticated function একে একে owner/player/staff authorization, `auth.uid()`, PIN/session validation, argument validation ও data scope দিয়ে পরীক্ষা করতে হবে। অন্ধভাবে সব EXECUTE revoke বা SECURITY INVOKER করা যাবে না।
+- Leaked Password Protection disabled; Supabase Auth settings-এ উপলভ্যতা ও প্রভাব যাচাই করে চালু করতে হবে।
+
+## P2 — পারফরম্যান্স ও স্থিতিশীলতা
+
+### P2-9. Database Advisor
+- ইতিমধ্যে সম্পন্ন: ২টি duplicate index অপসারণ, ২৭টি FK index, ৬টি RLS initplan normalization; বর্তমানে missing FK index 0, duplicate index 0, RLS initplan warning 0।
+- বর্তমান Performance Advisor: ৩৪টি unused-index INFO এবং `play80_campaigns`-এ authenticated SELECT-এর ১টি multiple-permissive-policy warning।
+- Unused index কেবল Advisor count দেখে drop করা যাবে না; query plans, write overhead, constraints ও production usage যাচাই দরকার।
+- `campaign_current` ও `campaign_owner` policy-র semantics না হারিয়ে একত্র করা সম্ভব কি না পরীক্ষা করতে হবে।
+
+### P2-10. Real-device ও load performance
+- বর্তমান 0.756–6.309 ms query sample single-query DB execution time; এটি FPS, network p95 বা concurrency benchmark নয়।
+- Representative Android device-এ FPS/frame time, memory, network request count, cold/warm load, cache hit, p95 latency, reconnect এবং concurrent-user load test বাকি। 50,000 concurrent user লক্ষ্য এখনো প্রমাণিত নয়।
+
+### P2-11. UI regression retest
+- আগে রিপোর্ট করা: game entry-তে dashboard/game screen mismatch, game-এর ভিতরে casino banner, scroll করলে coin header হারানো, support button session list না দেখিয়ে সরাসরি chat খোলা, campaign image upload/popup issue।
+- এগুলোকে current confirmed defect বলা হচ্ছে না; সর্বশেষ APK-তে প্রতিটি flow পুনরায় regression test করে pass/fail নথিভুক্ত করতে হবে।
+
+## P0 — প্রকাশ
+
+### P0-12. Single APK release
+- Candidate versionCode 1194: permanent signing, Android 14 clean install ও in-place update CI-তে পাস।
+- Candidate এখনো GitHub Release-এ প্রকাশিত নয়; বর্তমান Release asset build 60।
+- Remote delivery, game/wallet/security gates এবং release regression শেষ হলে একই package ID/signing key দিয়ে একটিমাত্র `PLAY80.apk` প্রকাশ করতে হবে। পুরোনো release বা signing identity বদলানো যাবে না।
+
+## স্থায়ী নীতি
+- Animation, rendering ও touch local device-এ; authoritative result, balance, turnover ও transaction server-side।
+- Free-tier সীমার মধ্যে কাজ; নতুন paid service নয়।
+- আগে backup/recovery point, তারপর পরিবর্তন; destructive action-এ explicit owner approval; প্রতিটি পরিবর্তনের পরে test ও status update।
