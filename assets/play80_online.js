@@ -1783,7 +1783,7 @@
     root.replaceChildren();quick.replaceChildren();
     const add=(label,action,panel,area=root)=>{
       const button=makeButton(label,action,true,navigationStatus);
-      const icon=createText('span',menuIcons[label],'p8-menu-icon');icon.setAttribute('aria-hidden','true');
+      const icon=createText('span',menuIcons[label]||(label===window.Play80Presentation?.menuUpdateLabel?'↻':''),'p8-menu-icon');icon.setAttribute('aria-hidden','true');
       button.replaceChildren(icon,createText('span',label,'p8-menu-label'));
       if(panel){button.dataset.panel=panel;button.classList.add('p8-menu-item');}
       area.append(button);
@@ -1818,14 +1818,19 @@
       add('রিকোয়েস্টের ইতিহাস',account('history'));
       add('টার্নওভার',account('turnover'));
     }
-    if(location.protocol==='file:')add('গেম আপডেট',async()=>{
+    if(location.protocol==='file:')add(window.Play80Presentation?.menuUpdateLabel||'গেম আপডেট',async()=>{
       if(verifiedAuth&&document.body.dataset.play80Screen==='menu'&&window.confirm('গেম আপডেটের জন্য অ্যাপের পেজ রিফ্রেশ করবেন? চলমান খেলা আগে শেষ করুন।'))location.href='play80-refresh://modules';
     });
     add('লগআউট',async()=>$('cloudSignOut').click());
     setMenuCounts(pendingRequests,unreadSupport);updateRewardDots();
   }
   document.querySelectorAll('[data-staff-tab="wallet"],[data-staff-tab="inbox"]').forEach(el=>el.classList.add('p8-menu-item'));
-  $('p8MenuButton').addEventListener('click',()=>{renderMenu();renderIdentity();void loadAccount();});
+  const updateReadyBanner=createText('p',window.Play80Presentation?.updateReadyLabel||'নতুন আপডেট প্রস্তুত');
+  updateReadyBanner.hidden=true;updateReadyBanner.style.cssText='color:var(--p8-remote-accent,#e5c57b);padding:8px';
+  $('p8MenuItems').before(updateReadyBanner);
+  function showUpdateReady(){updateReadyBanner.hidden=document.body.dataset.play80UpdateReady!=='true';}
+  new MutationObserver(showUpdateReady).observe(document.body,{attributes:true,attributeFilter:['data-play80-update-ready']});
+  $('p8MenuButton').addEventListener('click',()=>{renderMenu();showUpdateReady();renderIdentity();void loadAccount();});
   document.addEventListener('visibilitychange',()=>{syncWalletWatch();if(!document.hidden){void refreshMenuCounts();void refreshServerWallet();}});
   setInterval(()=>{if(!document.hidden)void refreshMenuCounts();},20000);
   setInterval(()=>{syncWalletWatch();if(!document.hidden&&verifiedAuth){void refreshServerWallet();if(document.body.dataset.play80Screen==='account'&&signedIn.dataset.section==='turnover')void refreshTurnover();if(document.body.dataset.play80Screen==='account'&&signedIn.dataset.section==='bonus'&&firstCreditEligible)void loadAccount();}},10000);

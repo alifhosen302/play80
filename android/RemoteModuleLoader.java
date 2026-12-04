@@ -32,6 +32,11 @@ final class RemoteModuleLoader {
     private final long shellVersion;
     private final RemoteGameBundle active;
     private final String activeDigest;
+    private volatile boolean checking;
+
+    boolean hasStagedUpdate() {
+        return !activeDigest.equals(state.getString("digest", "")) && state.getLong("cached_shell",0)==shellVersion;
+    }
 
     RemoteModuleLoader(Context context) {
         app=context.getApplicationContext();
@@ -93,13 +98,14 @@ final class RemoteModuleLoader {
     }
 
     void refreshForNextLaunch() {
-        if (signer==null || allowed.isEmpty()) return;
+        if (signer==null || allowed.isEmpty() || checking) return;
         synchronized(CACHE_LOCK) {
             long now=System.currentTimeMillis(),last=state.getLong("last_check",0);
             if (!RemoteGameBundle.shouldCheck(now,last,CHECK_INTERVAL,shellVersion,state.getLong("last_check_shell",0))) return;
+            checking=true;
             state.edit().putLong("last_check",now).putLong("last_check_shell",shellVersion).apply();
         }
-        new Thread(()->{synchronized(DOWNLOAD_LOCK){download();}},"play80-module-update").start();
+        new Thread(()->{try{synchronized(DOWNLOAD_LOCK){download();}}finally{checking=false;}},"play80-module-update").start();
     }
 
     // Explicit refresh is serialized with the background check. The current page keeps its
@@ -149,7 +155,7 @@ final class RemoteModuleLoader {
                     throw e;
                 }
                 String nextTag=connection.getHeaderField("ETag");
-                state.edit().putLong("sequence",candidate.sequence).putString("digest",hash)
+                state.edit().putLong("sequence",candidate.sequence).putString("digest",hash).putLong("cached_shell",shellVersion)
                     .putString("etag",nextTag!=null&&nextTag.length()<200?nextTag:"")
                     .putString("etag_digest",hash).apply();
             }

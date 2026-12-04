@@ -7,3 +7,6 @@ play80_ludo_reference.js
 play80_practice_2048.js
 play80_runner_rules.js
 play80_skill_preview.js
+play80_cup_table.js
+play80_tournament_menu.js
+play80_presentation.js

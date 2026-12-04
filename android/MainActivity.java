@@ -21,6 +21,16 @@ public final class MainActivity extends Activity {
     private WebView webView;
     private volatile RemoteModuleLoader remoteModules;
     private boolean refreshingModules;
+    private final android.os.Handler updateHandler=new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable updateTick=new Runnable(){
+        @Override public void run(){
+            if(isFinishing()||isDestroyed()||remoteModules==null)return;
+            remoteModules.refreshForNextLaunch();
+            if(remoteModules.hasStagedUpdate()&&APP_PAGE.equals(webView.getUrl()))
+                webView.evaluateJavascript("document.body.dataset.play80UpdateReady='true'",null);
+            updateHandler.postDelayed(this,30000L);
+        }
+    };
     private ValueCallback<Uri[]> posterSelection;
 
     @Override
@@ -80,6 +90,16 @@ public final class MainActivity extends Activity {
         remoteModules.refreshForNextLaunch();
     }
 
+    @Override protected void onResume(){
+        super.onResume();updateHandler.removeCallbacks(updateTick);updateHandler.post(updateTick);
+    }
+    @Override protected void onPause(){
+        updateHandler.removeCallbacks(updateTick);super.onPause();
+    }
+    @Override protected void onDestroy(){
+        updateHandler.removeCallbacks(updateTick);super.onDestroy();
+    }
+
     private void refreshModules() {
         if(refreshingModules || isFinishing() || isDestroyed())return;
         refreshingModules=true;
@@ -90,9 +110,13 @@ public final class MainActivity extends Activity {
             if(isFinishing()||isDestroyed())return;
             refreshingModules=false;
             progress.dismiss();
-            remoteModules=new RemoteModuleLoader(this);
-            webView.stopLoading();
-            webView.loadUrl(APP_PAGE);
+            if(remoteModules.hasStagedUpdate()) {
+                remoteModules=new RemoteModuleLoader(this);
+                webView.stopLoading();
+                webView.loadUrl(APP_PAGE);
+            } else {
+                android.widget.Toast.makeText(this,"নতুন যাচাইকৃত আপডেট পাওয়া যায়নি।",android.widget.Toast.LENGTH_SHORT).show();
+            }
         }));
     }
 
