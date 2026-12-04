@@ -144,3 +144,7 @@ Only task 1 is active. Do not start task 2 until task 1 is accepted with evidenc
 - [ ] 15. Performance and 50,000 concurrent-user capacity
 
 Task 1 initial implementation: signed presentation module supports reviewed self-contained free-game registry entries, isolated iframe with no wallet/score API, validation and cleanup. Empty production registry; no new game released. CI browser fixture tests the upload registration, launch, isolation and cleanup. Task 1 is not accepted until browser verification and a real compatible Android signed bundle fetch/launch are proven; current Storage delivery remains a blocker. No database or existing gameplay changes.
+
+### Task 1 verification update
+
+Source run 47326598025, mobile-browser run 47326598310 and remote-only stage run 47326598354 all passed. Artifact 15837193923 is the exact-shell 1206 signed envelope (42,584 bytes, SHA-256 `49151cbe1efbe78f84c0af715856fbc857d36ffc56c74cac2644db7879fa7675`). Independently verified its signature against the installed candidate APK's signing certificate; only the presentation module differs from the APK. The production registry is empty; test fixture exercised dynamic launch without publishing a game. No live object was replaced; no direct Storage upload connector or real Android remote activation evidence is available. Task 1 remains open; do not advance to task 2. The existing 1194 object must be preserved before any approved activation of the 1206 package.
