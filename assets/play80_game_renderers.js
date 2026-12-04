@@ -75,6 +75,20 @@ function stackLudoPawns(cells){
    pawns.forEach((pawn,index)=>{pawn.classList.add('stack-'+size,'stack-index-'+Math.min(3,index));});
  });
 }
-const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished,ludoBoardPosition,renderCardHands,makeLudoPawn,stackLudoPawns});
+function animateLudoDie(b,p,n,turns,pipPositions){
+ const faceLabel=b.querySelector('.dieResultFace');
+ faceLabel.dataset.special=n>6?String(n):'';
+ if(n>6){b.classList.remove('rolling');b.classList.add('hasResult');return;}
+ const cube=b.querySelector('.ludoCube');
+ const orientation={1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
+ turns[p]+=720;const [x,y]=orientation[n];
+ const face=b.querySelector('.dieResultFace');
+ face.querySelectorAll('[data-point]').forEach(el=>el.classList.toggle('cubePip',pipPositions[n].includes(Number(el.dataset.point))));
+ b.classList.remove('hasResult');b.classList.add('rolling');
+ cube.style.transform='rotateX('+(turns[p]+x)+'deg) rotateY('+(turns[p]+y)+'deg)';
+ if(b.resultTimer)clearTimeout(b.resultTimer);
+ b.resultTimer=setTimeout(()=>{b.classList.remove('rolling');b.classList.add('hasResult');},690);
+}
+const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished,ludoBoardPosition,renderCardHands,makeLudoPawn,stackLudoPawns,animateLudoDie});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.Play80GameRenderers=api;
 })(globalThis);

@@ -54,3 +54,8 @@ play80_flight_show_styles.js
 play80_ludo_turn_styles.js
 play80_support_bubbles_styles.js
 play80_account_summary_styles.js
+play80_account_spacing_styles.js
+play80_dice_face_styles.js
+play80_tournament_detail_styles.js
+play80_menu_chat_styles.js
+play80_profile_metrics_styles.js

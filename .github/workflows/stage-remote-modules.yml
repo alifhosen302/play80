@@ -61,6 +61,11 @@ on:
       - 'assets/play80_ludo_turn_styles.js'
       - 'assets/play80_support_bubbles_styles.js'
       - 'assets/play80_account_summary_styles.js'
+      - 'assets/play80_account_spacing_styles.js'
+      - 'assets/play80_dice_face_styles.js'
+      - 'assets/play80_tournament_detail_styles.js'
+      - 'assets/play80_menu_chat_styles.js'
+      - 'assets/play80_profile_metrics_styles.js'
   workflow_dispatch:
     inputs:
       shell_version:

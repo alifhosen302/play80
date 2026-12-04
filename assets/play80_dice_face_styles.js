@@ -1,0 +1,2 @@
+/* Signed presentation styles; original cascade slot retained. */
+(function(){'use strict';const anchor=document.currentScript;const style=document.createElement('style');style.textContent=".dieResultFace[data-special]:not([data-special=\"\"]) span{visibility:hidden}.dieResultFace[data-special]:not([data-special=\"\"])::after{content:attr(data-special);position:absolute;inset:0;display:grid;place-items:center;color:#341b56;font-weight:bold}";anchor.parentNode.insertBefore(style,anchor);})();
