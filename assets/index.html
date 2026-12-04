@@ -1658,17 +1658,10 @@ function ludoDraw(){ludoPaint();renderLudoFinished();ludoCells.forEach(cell=>cel
  renderLudoBaseFrames();
  for(const p of ludo.players)for(let i=0;i<4;i++){
  if(ludo.pawns[p][i]===56)continue;
- const [r,c]=ludoPos(p,i),el=ludoCells[r*15+c];const pawn=document.createElement('button');pawn.className='ludoPawn p'+p;pawn.type='button';pawn.textContent=i+1;pawn.dataset.player=p;pawn.dataset.pawn=i;const ring=document.createElement('span');ring.className='pawnReadyRing';ring.setAttribute('aria-hidden','true');pawn.append(ring);
- const pigment=ludoColor(p);pawn.style.setProperty('--p',pigment.hex);pawn.style.setProperty('--pLight',pigment.light);pawn.style.setProperty('--pDark',pigment.dark);
- if(!ludo.complete&&turnPlayer()===p&& !ludo.moving&&ludoLegal(ludo.pawns[p][i],ludo.die,p))pawn.classList.add('legal');
- pawn.setAttribute('aria-label',ludoLabel(p)+' token '+(i+1));el.append(pawn);
+ const [r,c]=ludoPos(p,i),el=ludoCells[r*15+c];const pawn=window.Play80GameRenderers.makeLudoPawn(p,i,ludoColor(p),ludoLabel(p),!ludo.complete&&turnPlayer()===p&&!ludo.moving&&ludoLegal(ludo.pawns[p][i],ludo.die,p));el.append(pawn);
  }
  // Each cell is a self-contained stack: 2, 3 or 4 pawns shrink and remain inside the same square.
- ludoCells.forEach(cell=>{
-   const pawns=Array.from(cell.querySelectorAll('.ludoPawn'));
-   const size=Math.max(1,Math.min(4,pawns.length));
-   pawns.forEach((pawn,index)=>{pawn.classList.add('stack-'+size,'stack-index-'+Math.min(3,index));});
- });
+ window.Play80GameRenderers.stackLudoPawns(ludoCells);
  // Power-mode disclosure stays in setup and is accessible from Rules during match.
  if(ludo.complete){renderLudoPlayerStrip();updateLudoDice();return;}
  const player=turnPlayer(),isBot=ludo.mode==='bot'&&player===2;

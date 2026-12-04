@@ -61,6 +61,20 @@ function renderCardHands(dealer,player,scores,dealerFaces,playerFaces,scoreText)
  }
  scores.textContent=scoreText;
 }
-const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished,ludoBoardPosition,renderCardHands});
+function makeLudoPawn(p,i,pigment,label,legal){
+ const pawn=document.createElement('button');pawn.className='ludoPawn p'+p;pawn.type='button';pawn.textContent=i+1;pawn.dataset.player=p;pawn.dataset.pawn=i;
+ const ring=document.createElement('span');ring.className='pawnReadyRing';ring.setAttribute('aria-hidden','true');pawn.append(ring);
+ pawn.style.setProperty('--p',pigment.hex);pawn.style.setProperty('--pLight',pigment.light);pawn.style.setProperty('--pDark',pigment.dark);
+ if(legal)pawn.classList.add('legal');
+ pawn.setAttribute('aria-label',label+' token '+(i+1));return pawn;
+}
+function stackLudoPawns(cells){
+ cells.forEach(cell=>{
+   const pawns=Array.from(cell.querySelectorAll('.ludoPawn'));
+   const size=Math.max(1,Math.min(4,pawns.length));
+   pawns.forEach((pawn,index)=>{pawn.classList.add('stack-'+size,'stack-index-'+Math.min(3,index));});
+ });
+}
+const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished,ludoBoardPosition,renderCardHands,makeLudoPawn,stackLudoPawns});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.Play80GameRenderers=api;
 })(globalThis);

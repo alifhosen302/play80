@@ -20,3 +20,10 @@ const board=element();board.querySelectorAll=()=>[];api.renderLudoFrames(board,c
 
 const track=Array.from({length:52},(_,i)=>[i,0]),home=[[ [1,2] ]],lanes=[[ [6,7] ]],offsets=[13];assert.deepEqual(api.ludoBoardPosition(0,0,-1,home,track,lanes,offsets),[1,2]);assert.deepEqual(api.ludoBoardPosition(0,0,50,home,track,lanes,offsets),[11,0]);assert.deepEqual(api.ludoBoardPosition(0,0,51,home,track,lanes,offsets),[6,7]);assert.deepEqual(api.ludoBoardPosition(0,0,56,home,track,lanes,offsets),[7,7]);
 const dealer=element(),player=element(),score=element();api.renderCardHands(dealer,player,score,['A♠','🂠'],['K♠'],'Player 10 • Dealer ?');assert.deepEqual(dealer.children.map(c=>c.textContent),['A♠','🂠']);assert.equal(score.textContent,'Player 10 • Dealer ?');
+
+// Pawn presentation receives the legal flag; the bundled engine computes it.
+global.document.createElement=()=>{const e=element();e.classes=new Set();e.classList={add(...names){names.forEach(n=>e.classes.add(n))}};e.style.setProperty=(k,v)=>{e.style[k]=v};return e;};
+const pigment={hex:'#fff',light:'#eee',dark:'#111'};
+const pawnA=api.makeLudoPawn(0,1,pigment,'Player',true),pawnB=api.makeLudoPawn(2,3,pigment,'Other',false);
+assert.equal(pawnA['aria-label'],'Player token 2');assert.equal(pawnA.dataset.pawn,1);assert.equal(pawnA.classes.has('legal'),true);assert.equal(pawnB.classes.has('legal'),false);
+api.stackLudoPawns([{querySelectorAll:()=>[pawnA,pawnB]}]);assert.equal(pawnA.classes.has('stack-2'),true);assert.equal(pawnB.classes.has('stack-index-1'),true);
