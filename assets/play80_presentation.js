@@ -81,16 +81,15 @@ function mount(){
   if(!games.length)return;
   const section=document.createElement('section');section.id='p8DynamicFreeGames';
   section.className='play80Surface';
-  const heading=document.createElement('h3');heading.textContent='অনলাইন আপডেটের ফ্রি গেম';
-  const disclosure=document.createElement('p');disclosure.textContent='কোনো কয়েন, বেট, পুরস্কার বা ওয়ালেট সংযোগ নেই।';
-  section.append(heading,disclosure);
+  section.style.cssText='display:flex;flex-wrap:wrap;gap:8px;justify-content:center';
+  const disclosure=document.createElement('p');disclosure.textContent='Free play only. No coins, wallet or rewards.';
   const dialog=document.createElement('dialog');dialog.id='p8DynamicGameDialog';
   dialog.style.cssText='width:min(96vw,540px);max-width:96vw;max-height:90vh;padding:10px;background:#261b3d;color:white;border:1px solid #e5c57b;border-radius:12px';
   const bar=document.createElement('div');bar.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px';
   const name=document.createElement('strong');name.id='p8DynamicGameTitle';
   const close=document.createElement('button');close.type='button';close.textContent='বন্ধ করুন';close.className='play80SecondaryBtn';
   const frameHost=document.createElement('div');
-  dialog.setAttribute('aria-labelledby',name.id);bar.append(name,close);dialog.append(bar,frameHost);
+  dialog.setAttribute('aria-labelledby',name.id);bar.append(name,close);dialog.append(bar,disclosure,frameHost);
   document.body.append(dialog);
   function cleanup(){frameHost.replaceChildren();}
   function stop(){if(dialog.open)dialog.close();cleanup();}
@@ -99,12 +98,14 @@ function mount(){
   document.addEventListener('play80:before-back',e=>{if(dialog.open){e.preventDefault();stop();}});
   for(const game of games){
     const button=document.createElement('button');button.type='button';button.className='play80SecondaryBtn';
-    button.dataset.dynamicGame=game.id;button.textContent=game.title;
-    const row=document.createElement('div');const desc=document.createElement('p');desc.textContent=game.description;row.append(button,desc);section.append(row);
+    button.dataset.dynamicGame=game.id;button.setAttribute('aria-label',game.title);button.title=game.title;
+    button.style.cssText='width:64px;height:64px;display:grid;place-items:center;min-height:44px';
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('width','40');svg.setAttribute('height','40');svg.setAttribute('aria-hidden','true');
+    const icon=document.createElementNS('http://www.w3.org/2000/svg','path');icon.setAttribute('d','M11 5L27 16 11 27Z');icon.setAttribute('fill','#ffe0a0');svg.append(icon);button.append(svg);section.append(button);
     button.addEventListener('click',()=>{
       if(catalog.closest('.screen')?.classList.contains('hidden')||catalog.classList.contains('hidden'))return;
       if(dialog.open)return;
-      name.textContent=game.title;
+      name.textContent=game.title;disclosure.textContent=game.description+' Free play only. No coins, wallet or rewards.';
       const frame=document.createElement('iframe');frame.title=game.title;
       frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');
       frame.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; clipboard-read 'none'; clipboard-write 'none'");

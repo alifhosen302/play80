@@ -61,7 +61,8 @@ jobs:
           test "$GITHUB_RUN_ID" -gt 47326598355
           python "$RUNNER_TEMP/task01-shell/scripts/pack_remote_modules.py" --output "$RUNNER_TEMP/task01-rollback.zip" --sequence "$GITHUB_RUN_ID" --min-shell 1206 --max-shell 1206
           # Only the reviewed presentation module differs; all other modules remain APK-identical.
-          git show c326a14f5c39583b99ea583d9192e2e3a83dcfc7:assets/play80_presentation.js > "$RUNNER_TEMP/task01-shell/assets/play80_presentation.js"
+          test "$(git hash-object assets/play80_presentation.js)" = "1e0fb4444dc427b1b02ec7a92e6b44d05bfbd8c9"
+          cp assets/play80_presentation.js "$RUNNER_TEMP/task01-shell/assets/play80_presentation.js"
           cmp assets/play80_presentation.js "$RUNNER_TEMP/task01-shell/assets/play80_presentation.js"
           node --check "$RUNNER_TEMP/task01-shell/assets/play80_presentation.js"
           python "$RUNNER_TEMP/task01-shell/scripts/pack_remote_modules.py" --output "$RUNNER_TEMP/task01-test.zip" --sequence "$((GITHUB_RUN_ID-1))" --min-shell 1206 --max-shell 1206
