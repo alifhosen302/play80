@@ -125,10 +125,10 @@ Outstanding:
 
 ## Sequential master checklist — 4 December 2026
 
-Only task 1 is active. Do not start task 2 until task 1 is accepted with evidence. The 56 proposed new games remain deferred. No automatic checkmarks.
+Task 1 functional scope accepted by owner on 4 December 2026; Task 2 is active. Residual security/release gates remain open. The 56 proposed new games remain deferred. No automatic checkmarks.
 
-- [ ] 1. Dynamic Game Upload System — IN PROGRESS
-- [ ] 2. All games, menus and UI remotely updateable
+- [x] 1. Dynamic Game Upload System — FUNCTIONAL SCOPE ACCEPTED BY OWNER; residual security/release checks tracked separately
+- [ ] 2. All games, menus and UI remotely updateable — IN PROGRESS (inventory and architecture)
 - [ ] 3. Automatic package publication and rollback
 - [ ] 4. In-flight game and tournament version pinning
 - [ ] 5. Server maintenance and feature control
@@ -180,3 +180,9 @@ Source run 47326598025, mobile-browser run 47326598310 and remote-only stage run
 - Production function restored to releases/current.p8b, verified ACTIVE v4 by function metadata and source readback. Deployment initially reported an internal error but subsequent readback confirmed success. No Storage object deleted or overwritten.
 - Existing CI signature, compatibility, sandbox and verifier evidence remains valid; physical-device offline fallback, tamper rejection and cold restart have not independently been demonstrated. Fresh HTTP hash/ETag verification after restoration is pending. The original production object is shell 1194 only; shell 1206 uses its verified cached rollback or packaged fallback. General per-shell publication remains pending.
 - Dynamic free-game add/launch/remove and rollback functional demonstration passed. Formal Task 01 acceptance remains open pending residual checks; Task 02 not started. This does not establish remote modularization of all games, native shell or arbitrary assets.
+
+## Task 01 functional acceptance and Task 02 authorization — 4 December 2026
+
+Owner explicitly accepted Task 01 functional scope and authorized Task 02. Additional physical-phone screenshot shows successful offline cold launch to sign-in with connection-error message and no visible crash or unauthorized access. This proves offline launch/error handling, not cached game execution. Earlier real-device add/launch/remove and rollback evidence remains recorded above. Task 01 is closed for its owner-accepted functional scope only; this supersedes earlier sequencing restrictions. Physical cached-game fallback, tampered-envelope rejection, independent install-history verification and post-restoration HTTP hash/ETag checks remain open under P0-1 and release gates; do not represent them as passed. No live deployment or database changes in this documentation step.
+
+Task 02 begins with a read-only inventory and architecture phase. Keep the native trust root, authentication, authorization, wallet and settlement outside remote presentation modules. Use signed versioned manifests, bounded assets, exact shell compatibility, immutable snapshots and higher-sequence rollback. Preserve existing UI and gameplay; no new games or production activation in this phase. Start by reconciling the current asset inventory and mapping presentation-only modules to the existing 12-module allowlist; distinguish bundled inline HTML, CSS, images/audio and privileged code. Acceptance requires representative device regression, safe activation and rollback evidence; no claim that all UI is remotely updateable yet.
