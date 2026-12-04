@@ -13,6 +13,11 @@ on:
         required: true
         type: boolean
         default: false
+      task02_test:
+        description: 'Build an isolated same-app APK targeting the Task 02 test endpoint'
+        required: true
+        type: boolean
+        default: false
 
 concurrency:
   group: play80-release-${{ github.ref_name }}
@@ -74,6 +79,14 @@ jobs:
           run_code=$((1000 + GITHUB_RUN_NUMBER))
           (( next >= run_code )) || next=$run_code
           echo "PLAY80_VERSION_CODE=$next" >> "$GITHUB_ENV"
+      - name: Reject public publishing for isolated Task 02 test builds
+        if: inputs.task02_test && inputs.publish
+        run: |
+          echo 'Task 02 test builds must never publish the public APK.'
+          exit 1
+      - name: Point this build at the isolated Task 02 test endpoint
+        if: inputs.task02_test
+        run: python scripts/set_task02_test_endpoint.py
       - name: Verify permanent key against the release, then build and sign
         shell: bash
         env:
@@ -185,10 +198,10 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || !inputs.publish
         uses: actions/upload-artifact@v4
         with:
-          name: PLAY80
+          name: ${{ inputs.task02_test && 'PLAY80-task02-test' || 'PLAY80' }}
           path: dist/PLAY80.apk
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
           overwrite: true
       - name: Store signed remote game module bundle (private, not activated)
         uses: actions/upload-artifact@v4
@@ -206,7 +219,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Replace the single existing PLAY80 release asset
-        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish && !inputs.task02_test
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
