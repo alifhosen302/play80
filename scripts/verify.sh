@@ -13,6 +13,7 @@ source_checks() {
   node tests/test_candy_match.js
   node tests/test_show_rules.js
   node tests/test_remote_game_styles.js
+  node tests/test_game_renderers.js
   python tests/test_remote_assets.py
   node tests/test_skill_score.mjs
   python -m compileall -q build_qa.py release_check.py scripts/pack_remote_modules.py

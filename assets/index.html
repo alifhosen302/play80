@@ -1421,6 +1421,7 @@ body[data-play80-screen="owner-wallet"] .top{display:none}
  </nav>
 </div>
 
+<script src="play80_game_renderers.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1447,7 +1448,8 @@ for(const name of localPracticeScreens){const view=$('screen-'+name);if(view){co
 function toast(message){const el=document.createElement('div');el.className='notice';el.textContent=message;document.body.appendChild(el);setTimeout(()=>el.remove(),2000)}
 function addGameEntry(points,title){state.entries.unshift({points,title,date:new Date().toISOString()});state.entries=state.entries.slice(0,100);save()}
 function debitCoins(amount,title){if(!Number.isSafeInteger(amount)||amount<1||available()<amount)return false;state.points-=amount;addGameEntry(-amount,title);return true}
-function drawWheel(){const canvas=$('wheelCanvas'),ctx=canvas.getContext('2d'),w=canvas.width,c=w/2,r=c-3;ctx.clearRect(0,0,w,w);const step=Math.PI*2/wheelValues.length;ctx.textAlign='center';ctx.textBaseline='middle';wheelValues.forEach((v,i)=>{const start=-Math.PI/2+i*step,end=start+step;ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,start,end);ctx.closePath();ctx.fillStyle=wheelColors[i];ctx.fill();ctx.strokeStyle='#f8edffc7';ctx.lineWidth=4;ctx.stroke();ctx.save();ctx.translate(c,c);ctx.rotate(start+step/2);ctx.fillStyle='#fff';ctx.font='900 '+(wheelStake>=1000?'27':'32')+'px system-ui';ctx.shadowColor='#000b';ctx.shadowBlur=3;ctx.fillText(v===0?'💣':Number(v*wheelStake).toLocaleString('en-US'),r*.67,0);ctx.restore()});ctx.beginPath();ctx.arc(c,c,r,0,7);ctx.strokeStyle='#f7d8ff';ctx.lineWidth=10;ctx.stroke()}
+function drawWheel(){window.Play80GameRenderers.drawWheel($('wheelCanvas'),wheelValues,wheelColors,wheelStake)}
+
 function setWheelStake(stake){if(spinning||![1,5,50,1000].includes(stake))return;wheelStake=stake;document.querySelectorAll('[data-stake]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.stake)===stake));$('spinBtn').textContent='SPIN — '+stake.toLocaleString('en-US')+' COIN'+(stake===1?'':'S');drawWheel();$('wheelResult').className='result';$('wheelResult').textContent='Win '+(5*stake).toLocaleString('en-US')+', '+stake.toLocaleString('en-US')+' or Bomb (0).';}
 // Spin Time uses the authenticated demo wallet, never the local practice wallet.
 let pendingDemoSpin=null;
@@ -1639,19 +1641,12 @@ $('adminRequests').addEventListener('click',e=>{
 
 // Render true CSS 3D white dice with purple pips.
 const pipPositions={1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],4:[[27,27],[73,27],[27,73],[73,73]],5:[[27,27],[73,27],[50,50],[27,73],[73,73]],6:[[27,23],[73,23],[27,50],[73,50],[27,77],[73,77]]};
-function createDice(el){
- const faces3=[['front',1],['back',6],['right',3],['left',4],['top',2],['bottom',5]];
- faces3.forEach(([side,n])=>{const face=document.createElement('div');face.className='diceFace '+side;pipPositions[n].forEach(([x,y])=>{const dot=document.createElement('span');dot.className='pip';dot.style.left='calc('+x+'% - 8.5px)';dot.style.top='calc('+y+'% - 8.5px)';face.append(dot)});el.append(face)});
-}
+function createDice(el){window.Play80GameRenderers.createDice(el,pipPositions)}
+
 createDice($('dieOne'));createDice($('dieTwo'));
 let cubeTwist=[0,0];
-function show3dDice(i,value){
- const orientations={1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
- const [x,y]=orientations[value],cube=$(['dieOne','dieTwo'][i]);
- cubeTwist[i]+=720;
- cube.style.transform='rotateX(-17deg) rotateY(-18deg) rotateX('+(cubeTwist[i]+x)+'deg) rotateY('+(cubeTwist[i]+y)+'deg)';
- cube.dataset.face=String(value);
-}
+function show3dDice(i,value){cubeTwist[i]+=720;window.Play80GameRenderers.show3dDice($(['dieOne','dieTwo'][i]),cubeTwist[i],value)}
+
 show3dDice(0,5);show3dDice(1,2);
 // Sky Flight v2.2: offline simulation using non-redeemable demo coins.
 // Crash multipliers are independent of participant spending and account balances.
@@ -1669,9 +1664,8 @@ show3dDice(0,5);show3dDice(1,2);
   try{localStorage.setItem(historyKey,JSON.stringify(recent));}catch{}
   drawHistory();
  }
- function drawHistory(){
-  $('flightHistory').replaceChildren(...recent.map(x=>{const b=document.createElement('span');b.textContent=(x.cents/100).toFixed(2)+'×';return b;}));
- }
+ function drawHistory(){window.Play80GameRenderers.drawHistory($('flightHistory'),recent)}
+
  drawHistory();
  function animateFlight(){
   if(!visible)return;
@@ -1683,7 +1677,8 @@ show3dDice(0,5);show3dDice(1,2);
   }
   frame=requestAnimationFrame(animateFlight);
  }
- function flightDraw(p){const plane=$('planeIcon');plane.style.left=(10+65*p)+'%';plane.style.bottom=(22+54*p*p)+'%';const x=12+315*p,y=248-205*p*p;const path='M12 248 Q'+(35+80*p)+' '+(245-30*p)+' '+x.toFixed(1)+' '+y.toFixed(1);$('flightCurve').setAttribute('d',path)}
+ function flightDraw(p){window.Play80GameRenderers.flightDraw($('planeIcon'),$('flightCurve'),p)}
+
  function status(message){$('flightStatus').hidden=!message;$('flightStatus').textContent=message;}
  function coins(){
    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -2398,8 +2393,8 @@ renderLudoSound();
 const LUDO_DICE_PIP_POS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
 const LUDO_DICE_FACES=[['front',1],['back',6],['right',3],['left',4],['top',2],['bottom',5]];
 const LUDO_DICE_TURNS=[0,0,0,0];
-function makeLudoCubeFace(name,num){const face=document.createElement('div');face.className='cubeFace '+name;
- for(let r=1;r<=9;r++){const slot=document.createElement('span');if(LUDO_DICE_PIP_POS[num].includes(r))slot.className='cubePip';face.appendChild(slot);}return face;}
+function makeLudoCubeFace(name,num){return window.Play80GameRenderers.makeLudoCubeFace(name,num,LUDO_DICE_PIP_POS)}
+
 function renderLudoDice(){const dock=$('playerDiceDock');dock.replaceChildren();
  for(let p=0;p<4;p++){
   const button=document.createElement('button');button.type='button';button.className='playerDice d'+p;button.dataset.ludoDice=String(p);

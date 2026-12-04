@@ -28,3 +28,4 @@ capture_return.wav
 crazy_wheel_spin.wav
 crazy_show_loop.wav
 sky_flight_loop.wav
+play80_game_renderers.js
