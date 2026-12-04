@@ -93,7 +93,7 @@
       firstCreditEligible=false;showFirstCreditOffer();
       dailyStatus.textContent='';referralStatus.textContent='';nextRewardCheck=0;renderDailyClaim();renderReferralClaims();
       $('p8MyMessages').replaceChildren();$('p8OwnerInboxList').replaceChildren();
-      $('p8SupportText').value='';supportReceipt.hidden=true;
+      $('p8SupportText').value='';supportScreenshot.input.value='';depositScreenshot.input.value='';supportReceipt.hidden=true;
       supportSignature='';activeOwnerThread=null;showCustomerSupportThread(false);$('p8SupportSessionList').replaceChildren();
     }
     if(on){$('cloudEmail').textContent=session.user?.email||'Signed in';$('cloudRole').textContent=isOwner()?'Owner':(isStaff()?'Admin':isDsr()?'DSR':'Player');}
@@ -410,7 +410,10 @@
     let instantCredit=false;
     try{
       if(type==='demo_credit'){
-        const result=await db('rpc/play80_submit_demo_credit','POST',{p_amount:amount,p_reference:reference});
+        const selectedProvider=provider,selectedMethod=method,viewer=session?.user?.id;
+        const picture=await screenshotPayload(depositScreenshot.input.files[0]);
+        if(!verifiedAuth||session?.user?.id!==viewer)return;
+        const result=await db('rpc/play80_submit_demo_credit_details','POST',{p_amount:amount,p_reference:reference,p_provider:selectedProvider,p_method:selectedMethod,p_image:picture});
         requirePinSuccess(result);instantCredit=result?.instant_credited===true;
       }else{
         const destination=withdrawNumber.value.trim().replace(/[০-৯]/g,d=>String('০১২৩৪৫৬৭৮৯'.indexOf(d)));
@@ -426,7 +429,7 @@
       showWithdrawalNotice('আপনার টার্নওভার এখনো পূর্ণ হয়নি। টার্নওভারে গিয়ে চেক করুন।');
       return;
     }
-    $('cloudNote').value='';if(type==='demo_debit')withdrawNumber.value='';await loadAccount();
+    $('cloudNote').value='';depositScreenshot.input.value='';if(type==='demo_debit')withdrawNumber.value='';await loadAccount();
     showWalletResponse(instantCredit?'কয়েন যোগ হয়েছে। যাচাইয়ে বাতিল হলে কয়েন ফেরত কাটা হবে।':type==='demo_debit'?'কয়েন সংরক্ষিত হয়েছে। উইথড্র রিকোয়েস্ট অপেক্ষমাণ।':'রিকোয়েস্ট পাঠানো হয়েছে। সিদ্ধান্ত রিকোয়েস্টের ইতিহাসে দেখাবে।');
   },showWalletResponse));
   $('cloudRefresh').addEventListener('click',e=>busy(e.currentTarget,loadAccount));
@@ -487,6 +490,46 @@
   }
   let walletPage=0, walletLoadVersion=0;
   const walletMoney=value=>Number(value||0).toLocaleString('bn-BD');
+  // Optional simulated-app screenshots only: downscale, strip metadata and bound the JPEG payload.
+  function screenshotField(id,label){
+    const box=document.createElement('div'),input=document.createElement('input'),caption=createText('label',label);
+    input.id=id;input.type='file';input.accept='image/png,image/jpeg,image/webp';caption.htmlFor=id;
+    box.append(caption,input,createText('small','শুধু অ্যাপের ডেমো স্ক্রিনশট; PIN, OTP, আসল পেমেন্ট বা ব্যক্তিগত তথ্য নয়।'));
+    return {box,input};
+  }
+  async function screenshotPayload(file){
+    if(!file)return null;
+    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('PNG, JPEG বা WebP ছবি (সর্বোচ্চ ৮ MB) নির্বাচন করুন।');
+    const url=URL.createObjectURL(file);
+    try{
+      const img=new Image();img.src=url;await img.decode();
+      if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>30000000)throw Error('ছবির আকার অতিরিক্ত বড়।');
+      const canvas=document.createElement('canvas');
+      let scale=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
+      for(let attempt=0;attempt<6;attempt++){
+        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        const data=canvas.toDataURL('image/jpeg',.72);
+        if(data.startsWith('data:image/jpeg;base64,')&&data.length<=333330)return data.split(',')[1];
+        scale*=.72;
+      }
+      throw Error('ছবিটি ছোট করে আবার চেষ্টা করুন।');
+    }finally{URL.revokeObjectURL(url);}
+  }
+  function screenshotButton(kind,id){
+    const button=createText('button','সংযুক্ত ছবি দেখুন','smallAction');button.type='button';
+    button.onclick=async()=>{
+      const user=session?.user?.id;button.disabled=true;
+      try{
+        const data=await db('rpc/play80_read_private_screenshot','POST',{p_kind:kind,p_id:id});
+        if(!verifiedAuth||session?.user?.id!==user||!button.isConnected)return;
+        if(typeof data!=='string'||!data){button.textContent='ছবি পাওয়া যায়নি';return;}
+        const image=document.createElement('img');image.alt='সংযুক্ত ডেমো স্ক্রিনশট';image.style.cssText='display:block;max-width:100%;height:auto;border-radius:8px';image.src='data:image/jpeg;base64,'+data.replace(/\s/g,'');button.after(image);button.remove();
+      }catch(e){button.textContent='ছবি লোড হয়নি, আবার চেষ্টা করুন';}
+      finally{button.disabled=false;}
+    };
+    return button;
+  }
   function makeOwnerItem(r){
     const el=createText('article','','p8-wallet-entry');
     const kind=r.request_kind==='demo_credit'?'ডিপোজিট':'উইথড্র';
@@ -496,6 +539,11 @@
     header.append(createText('h3',kind+' · '+walletMoney(r.amount)+' কয়েন'),badge);
     const player=r.username||r.email||r.user_id;
     el.append(header,createText('strong',player),createText('small',escDate(r.created_at)));
+    if(r.request_kind==='demo_credit'){
+      const d=r.demo_details;
+      el.append(createText('p',d?'ডেমো মাধ্যম: '+({bkash:'বিকাশ',nagad:'নগদ'})[d.provider]+' · '+({send:'সেন্ড মানি',cashout:'ক্যাশ আউট'})[d.method]:'ডেমো মাধ্যম: সংরক্ষিত নেই'));
+      if(d?.has_image)el.append(screenshotButton('demo',r.id));
+    }
     if(r.user_note)el.append(createText('p',r.user_note));
     if(r.status!=='pending'){
       if(r.reviewed_at)el.append(createText('small','সিদ্ধান্ত: '+escDate(r.reviewed_at)));
@@ -536,7 +584,12 @@
       $('play80'+id+'Count').textContent=walletMoney(summary[key+'_count'])+'টি রিকোয়েস্ট';
     }
     const list=$('cloudOwnerRequests');
-    list.replaceChildren(...rows.slice(0,30).map(makeOwnerItem));
+    let details=[];
+    const ids=rows.slice(0,30).filter(r=>r.request_kind==='demo_credit').map(r=>r.id);
+    if(ids.length){try{details=await db('rpc/play80_demo_request_details','POST',{p_ids:ids});}catch(_){}}
+    if(version!==walletLoadVersion||!walletOpen())return;
+    const detailMap=new Map((Array.isArray(details)?details:[]).map(d=>[d.id,d]));
+    list.replaceChildren(...rows.slice(0,30).map(r=>makeOwnerItem({...r,demo_details:detailMap.get(r.id)})));
     if(!rows.length)list.append(createText('p',view==='pending'?'এই ফিল্টারে অপেক্ষমাণ রিকোয়েস্ট নেই।':'এই ফিল্টারে কোনো রিকোয়েস্টের ইতিহাস নেই।','p8-wallet-empty'));
     const pager=$('play80WalletPager');pager.replaceChildren();
     if(walletPage)pager.append(makeButton('আগের পাতা',async()=>{walletPage--;await loadOwnerRequests();},true));
@@ -851,9 +904,12 @@
   $('p8SupportListRefresh').addEventListener('click',e=>busy(e.currentTarget,loadMyMessages));
   renderCustomerSupportList([]);
   const supportReceipt=$('p8SupportReceipt');
-  function supportMessage(sender,at,body,outgoing=false){
+  const supportScreenshot=screenshotField('p8SupportScreenshot','স্ক্রিনশট সংযুক্ত করুন (ঐচ্ছিক)');
+  $('p8ChatForm').before(supportScreenshot.box);
+  function supportMessage(sender,at,body,outgoing=false,id=null){
     const card=document.createElement('div');card.className='p8-chat-bubble'+(outgoing?' p8-chat-outgoing':'');
     card.append(createText('small',sender+' · '+escDate(at)),createText('p',body,'p8-support-body'));
+    if(id&&String(body).startsWith('[স্ক্রিনশট সংযুক্ত] '))card.append(screenshotButton('support',id));
     return card;
   }
   async function sendChatMessage(body){
@@ -862,12 +918,18 @@
     const field=$('p8SupportText');
     const button=$('p8SendMessage');
     body=String(body).trim();
-    if(!body)return;
+    const file=supportScreenshot.input.files[0];
+    if(!body&&!file)return;
     supportSending=true;button.disabled=true;supportReceipt.hidden=true;
     try{
-      await db('rpc/play80_send_support_message','POST',{p_body:body,p_category:'general'});
+      if(file){
+        const picture=await screenshotPayload(file);
+        if(!verifiedAuth||session?.user?.id!==viewer)return;
+        await db('rpc/play80_send_support_screenshot','POST',{p_body:body,p_image:picture});
+      }else await db('rpc/play80_send_support_message','POST',{p_body:body,p_category:'general'});
       if(!verifiedAuth||session?.user?.id!==viewer)return;
       if(field.value.trim()===body)field.value='';
+      if(supportScreenshot.input.files[0]===file)supportScreenshot.input.value='';
       supportSignature='';
       await loadMyMessages();
     }catch(e){supportReceipt.textContent=e.message;supportReceipt.hidden=false;}
@@ -891,7 +953,7 @@
       list.replaceChildren();
       if(!ordered.length)list.append(createText('p','হ্যালো বা যেকোনো মেসেজ লিখে কথোপকথন শুরু করুন।'));
       for(const r of ordered){
-        const bubble=supportMessage(r.sender==='owner'?(r.automatic_step?'ওনার · স্বয়ংক্রিয় উত্তর':'ওনার'):'আপনি',r.at,r.body,r.sender==='player');
+        const bubble=supportMessage(r.sender==='owner'?(r.automatic_step?'ওনার · স্বয়ংক্রিয় উত্তর':'ওনার'):'আপনি',r.at,r.body,r.sender==='player',r.id);
         if(r===ordered.at(-1)&&r.automatic_step==='choose'){
           const options=createText('div','','p8-chat-options');
           for(const topic of ['ডিপোজিট সমস্যা','উইথড্র সমস্যা']){
@@ -964,7 +1026,7 @@
     back.setAttribute('aria-label','ইউজার তালিকায় ফিরুন');
     threadHeader.append(back,createText('h4',username?'@'+username:'ইউজার','p8-thread-name'));list.append(threadHeader);
     const chat=createText('div','','p8-chat-log');chat.id='p8OwnerChatLog';
-    for(const r of messages)chat.append(supportMessage(r.sender_role==='owner'?(r.automatic_step?'ওনার · স্বয়ংক্রিয় উত্তর':'ওনার'):'প্লেয়ার',r.created_at,r.body,r.sender_role==='owner'));
+    for(const r of messages)chat.append(supportMessage(r.sender_role==='owner'?(r.automatic_step?'ওনার · স্বয়ংক্রিয় উত্তর':'ওনার'):'প্লেয়ার',r.created_at,r.body,r.sender_role==='owner',r.id));
     chat.dataset.signature=JSON.stringify(messages);
     list.append(chat);
     const reply=document.createElement('textarea');reply.maxLength=1000;reply.rows=2;
@@ -1181,6 +1243,7 @@
   const amountInput=$('cloudAmount');
   const referenceField=$('play80DemoReferenceField');
   const referenceInput=$('cloudNote');
+  const depositScreenshot=screenshotField('p8DepositScreenshot','ডেমো স্ক্রিনশট সংযুক্ত করুন (ঐচ্ছিক)');
   const kindField=$('cloudRequestKind');
   const methods={send:'সেন্ড মানি',cashout:'ক্যাশ আউট'};
   const providers={bkash:'বিকাশ',nagad:'নগদ'};
@@ -1296,6 +1359,7 @@
   ownWallet.append(walletHeading,walletBalanceCard,createText("p","কয়েনের কোনো আর্থিক মূল্য নেই এবং নগদে বদলানো যায় না। কোনো আসল পেমেন্ট পাঠাবেন না।","p8-coin-terms"),requestToolbar,walletControls,paymentMethod,withdrawalFields,firstCreditOffer,...requestFields);
   walletBalanceCard.hidden=true;
   for(const field of requestFields)if(field.classList.contains('sectionTitle'))field.hidden=true;
+  ownWallet.querySelector('#cloudSubmit').before(depositScreenshot.box);
   ownWallet.querySelector('#cloudSubmit').after(walletResponse);
   const historyPage=document.createElement('section');
   $('cloudRefresh').textContent='ইতিহাস রিফ্রেশ';
@@ -1320,7 +1384,7 @@
     withdrawNumber.required=debit;
     requestToolbar.hidden=debit;paymentMethod.hidden=debit;drawNumber();
     showWalletResponse('');
-    referenceField.hidden=debit;
+    referenceField.hidden=debit;depositScreenshot.box.hidden=debit;if(debit)depositScreenshot.input.value='';
     referenceInput.required=!debit;
     showFirstCreditOffer();
     amountHint.textContent=walletMoney(amountInput.min)+' থেকে '+walletMoney(amountInput.max)+' ভার্চুয়াল কয়েন';
@@ -1780,7 +1844,7 @@
         const signature=JSON.stringify(messages);
         if(chat.dataset.signature!==signature){
           const nearBottom=chat.scrollHeight-chat.scrollTop-chat.clientHeight<80;
-          chat.replaceChildren(...messages.map(r=>supportMessage(r.sender_role==='owner'?(r.automatic_step?'ওনার · স্বয়ংক্রিয় উত্তর':'ওনার'):'প্লেয়ার',r.created_at,r.body,r.sender_role==='owner')));
+          chat.replaceChildren(...messages.map(r=>supportMessage(r.sender_role==='owner'?(r.automatic_step?'ওনার · স্বয়ংক্রিয় উত্তর':'ওনার'):'প্লেয়ার',r.created_at,r.body,r.sender_role==='owner',r.id)));
           chat.dataset.signature=signature;if(nearBottom)chat.scrollTop=chat.scrollHeight;
         }
       }else if(document.activeElement!==$('p8InboxSearch'))await loadOwnerInbox();

@@ -57,3 +57,7 @@ Remote delivery scope: versioned, integrity-verified game assets on Storage; a t
 ## Live notice integration
 
 Migration: `supabase/migrations/20261204080214_play80_live_notice.sql`. Client: `assets/play80_online.js`. Owner dashboard publishes a plain-text announcement and expiry; authenticated clients refresh on database change, visibility, reconnect and bounded polling. This is not a game-stop switch. Verify owner/non-owner authorization and Android/browser UI before release. Existing signed remote modules remain limited to the allowlist; full game and refresh activation remain separate work.
+
+### Demo request metadata and support screenshot work (4 December 2026)
+
+- Live additive migration `20261204081809_play80_demo_metadata_and_support_screenshots` creates isolated private tables and scoped RPCs, leaving existing wallet requests and ledger unchanged. New simulated requests record the chosen demo provider and method independently of the original reference. Historical requests have no known provider; do not infer it. Optional screenshots are bounded JPEGs, available only to the requester or verified staff; no real payment evidence, PIN or OTP is requested. Support player screenshot messages are atomic with the attachment; staff can open images. Full database backup not independently verified. Security, file picker, browser and signed Android regression tests remain required before distribution. All-game remote refresh and server maintenance gating are not completed by this change.
