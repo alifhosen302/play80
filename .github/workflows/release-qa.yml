@@ -80,12 +80,12 @@ jobs:
           (( next >= run_code )) || next=$run_code
           echo "PLAY80_VERSION_CODE=$next" >> "$GITHUB_ENV"
       - name: Reject public publishing for isolated Task 02 test builds
-        if: inputs.task02_test && inputs.publish
+        if: (inputs.task02_test || hashFiles('android/task02_test_build.flag') != '') && inputs.publish
         run: |
           echo 'Task 02 test builds must never publish the public APK.'
           exit 1
       - name: Point this build at the isolated Task 02 test endpoint
-        if: inputs.task02_test
+        if: inputs.task02_test || hashFiles('android/task02_test_build.flag') != ''
         run: python scripts/set_task02_test_endpoint.py
       - name: Verify permanent key against the release, then build and sign
         shell: bash
@@ -198,7 +198,7 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || !inputs.publish
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.task02_test && 'PLAY80-task02-test' || 'PLAY80' }}
+          name: ${{ (inputs.task02_test || hashFiles('android/task02_test_build.flag') != '') && 'PLAY80-task02-test' || 'PLAY80' }}
           path: dist/PLAY80.apk
           if-no-files-found: error
           retention-days: 7
@@ -219,7 +219,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Replace the single existing PLAY80 release asset
-        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish && !inputs.task02_test
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish && !inputs.task02_test && hashFiles('android/task02_test_build.flag') == ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
