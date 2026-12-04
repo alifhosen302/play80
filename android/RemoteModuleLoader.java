@@ -89,6 +89,7 @@ final class RemoteModuleLoader {
             headers.put("Access-Control-Allow-Origin","*");
             Log.i(TAG,(remote==null?"bundled ":"verified ")+name);
             String mime=RemoteGameBundle.mimeType(name);
+            if("image/svg+xml".equals(mime))headers.put("Content-Security-Policy","sandbox; default-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
             if(mime.startsWith("audio/")) {
                 byte[] data;
                 try(InputStream audio=content){data=RemoteGameBundle.readLimited(audio,RemoteGameBundle.MAX_AUDIO);}

@@ -170,7 +170,7 @@ def main():
                         raise RuntimeError('Missing remote module: '+name)
                 page = route_text(page, remote_names, html=True)
                 z.writestr('assets/index.html', page, compress_type=zipfile.ZIP_DEFLATED)
-            elif f.suffix.lower() in {'.js', '.css'}:
+            elif f.suffix.lower() in {'.js', '.css'} or (f.suffix.lower()=='.svg' and f.name in remote_names):
                 z.writestr('assets/'+f.name, resource_bytes(f, remote_names), compress_type=zipfile.ZIP_DEFLATED)
             elif f.suffix.lower() == '.wav':
                 z.writestr('assets/'+f.name, normalized_audio(f), compress_type=zipfile.ZIP_DEFLATED)

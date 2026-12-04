@@ -30,3 +30,14 @@ crazy_show_loop.wav
 sky_flight_loop.wav
 play80_game_renderers.js
 play80_ui_layout.js
+ludo-reference.css
+bkash-demo-mark.webp
+play80_crazyshow_premium.svg
+tournament_block_premium.svg
+tournament_bubble_premium.svg
+tournament_candy_original.svg
+tournament_coinrun_original.svg
+tournament_memory_premium.svg
+tournament_puzzle_premium.svg
+tournament_subway_original.svg
+tournament_temple_original.svg

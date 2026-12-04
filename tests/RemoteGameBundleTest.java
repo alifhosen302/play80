@@ -63,7 +63,8 @@ public class RemoteGameBundleTest {
         ok(RemoteGameBundle.mimeType("play80_logo_mark.png").equals("image/png"));
         ok(RemoteGameBundle.verify(envelope(zip(meta,"play80_royal.css","ludo-reference.webp","play80_logo_mark.png"),signer),signer.getPublic(),150,visual).files.size()==3);
         rejected(()->RemoteGameBundle.allowlist(new ByteArrayInputStream("index.html\n".getBytes(StandardCharsets.US_ASCII))));
-        rejected(()->RemoteGameBundle.allowlist(new ByteArrayInputStream("icon.svg\n".getBytes(StandardCharsets.US_ASCII))));
+        ok(RemoteGameBundle.mimeType("tournament_block_premium.svg").equals("image/svg+xml"));
+        rejected(()->RemoteGameBundle.allowlist(new ByteArrayInputStream("icon.html\n".getBytes(StandardCharsets.US_ASCII))));
         rejected(()->RemoteGameBundle.allowlist(new ByteArrayInputStream("../icon.png\n".getBytes(StandardCharsets.US_ASCII))));
         ok(RemoteGameBundle.mimeType("dice_roll.wav").equals("audio/wav"));
         ok(Arrays.equals(RemoteGameBundle.byteRange("bytes=0-9",100),new int[]{0,9}));

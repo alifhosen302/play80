@@ -35,10 +35,10 @@ final class RemoteGameBundle {
         String text = new String(readLimited(input, 4096), StandardCharsets.US_ASCII);
         Set<String> names = new LinkedHashSet<>();
         for (String line : text.split("\\r?\\n")) {
-            if (!line.matches("(?:play80_[a-z0-9_]+\\.js|play80_royal\\.css|[a-z0-9_-]+\\.(?:png|webp|wav))") || !names.add(line))
+            if (!line.matches("(?:play80_[a-z0-9_]+\\.js|(?:play80_royal|ludo-reference)\\.css|[a-z0-9_-]+\\.(?:png|webp|wav|svg))") || !names.add(line))
                 throw new IOException("Invalid trusted module name");
         }
-        if (names.isEmpty() || names.size() > 32) throw new IOException("Invalid module count");
+        if (names.isEmpty() || names.size() > 64) throw new IOException("Invalid module count");
         return Collections.unmodifiableSet(names);
     }
 
@@ -48,6 +48,7 @@ final class RemoteGameBundle {
         if(name.endsWith(".png")) return "image/png";
         if(name.endsWith(".webp")) return "image/webp";
         if(name.endsWith(".wav")) return "audio/wav";
+        if(name.endsWith(".svg")) return "image/svg+xml";
         throw new IllegalArgumentException("Unsupported presentation resource");
     }
 
