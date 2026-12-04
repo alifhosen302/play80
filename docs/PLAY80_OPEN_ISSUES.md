@@ -148,3 +148,15 @@ Task 1 initial implementation: signed presentation module supports reviewed self
 ### Task 1 verification update
 
 Source run 47326598025, mobile-browser run 47326598310 and remote-only stage run 47326598354 all passed. Artifact 15837193923 is the exact-shell 1206 signed envelope (42,584 bytes, SHA-256 `49151cbe1efbe78f84c0af715856fbc857d36ffc56c74cac2644db7879fa7675`). Independently verified its signature against the installed candidate APK's signing certificate; only the presentation module differs from the APK. The production registry is empty; test fixture exercised dynamic launch without publishing a game. No live object was replaced; no direct Storage upload connector or real Android remote activation evidence is available. Task 1 remains open; do not advance to task 2. The existing 1194 object must be preserved before any approved activation of the 1206 package.
+
+## Task 01 staging evidence — 4 December 2026
+
+- Workflow run [47355930869](https://github.com/alifhosen302/play80/actions/runs/47355930869) completed successfully on main commit 7083e825266d48fabdf2be4f1c44f19e84fb9a89.
+- The reviewed Tap Three sandbox fixture, exact shell-1206 APK (SHA-256 `0ad2656769be0aebfedf60045c4fbe38b0b66e29d05252d866d20458fc9116ef`), and all 12 APK-allowlisted module bytes passed verification.
+- Permanent signing identity was recovered from the existing owner backup using its pinned archive hash; both envelopes were signed and verified. Private artifact 15852681662 contains:
+  - Test package: 43,028 bytes, SHA-256 `47f7b374708ce32c31963afab29d3ca9473fba043551e6243293ff75843b0dab`.
+  - Rollback package: 40,645 bytes, SHA-256 `b735535b5a08b5a4d7b02e51d7da5971b23825a2c95e02fc6176f3d8d006deba`.
+- The test package differs from rollback only in the reviewed presentation module and includes a sandboxed free-play Tap Three fixture; it is not approved for production activation.
+- Live private Storage object remains unchanged at `play80-game-bundles/releases/current.p8b` (29,286 bytes, last observed 2026-12-04 06:03 UTC). It is the older shell-1194 pilot, not compatible with shell 1206.
+- Remaining for Task 01 acceptance: upload the shell-1206 test/rollback packages to versioned staging Storage paths without replacing production current; verify the deployed Edge Function returns the staged shell-1206 package in a controlled test; run real Android shell-1206 fetch/cache/restart/offline/tamper/rollback tests. No direct Storage object upload action is available through the current connected Supabase tools, and no real Android device is attached to this session.
+- Task 01 remains IN PROGRESS. Do not mark complete or start Task 02 until these acceptance checks pass.
