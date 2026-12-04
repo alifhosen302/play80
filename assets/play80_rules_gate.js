@@ -25,15 +25,17 @@ style.textContent=[
 ].join('\n');
 document.head.append(style);
 function icon(name){const p=atlas[name];if(!p&&name!=='crazyshow')return null;const x=document.createElement('span');x.className='p8PremiumIcon';x.setAttribute('aria-hidden','true');if(name==='crazyshow'){x.style.backgroundImage="url('play80_crazyshow_premium.svg')";x.style.backgroundSize='100% 100%';x.style.backgroundPosition='center';}else{x.style.backgroundPosition=(p[0]*100/3)+'% '+(p[1]*100/3)+'%';}return x;}
-function txt(parent,tag,value){const x=document.createElement(tag);x.textContent=value;parent.append(x);return x;}
+const translated=value=>window.Play80UILayout?.translate(value)||value;
+function txt(parent,tag,value){const x=document.createElement(tag);x.textContent=translated(value);parent.append(x);return x;}
 const overlay=document.createElement('div');overlay.id='p8RulesOverlay';overlay.lang='en';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','p8RulesTitle');
 overlay.innerHTML='<div id="p8RulesSheet"><header id="p8RulesHead"><div id="p8RulesIcon"></div><div><h2 id="p8RulesTitle">Game Rules</h2><small>PLAY80 · BEFORE YOU PLAY</small></div></header><div id="p8RulesBody" tabindex="0"></div><footer id="p8RulesFoot"><button type="button" id="p8RulesBack">BACK</button><button type="button" id="p8RulesAccept">OK, PLAY</button></footer></div>';
 document.body.append(overlay);
+if(window.Play80UILayout){overlay.lang=window.Play80UILayout.language;for(const node of [overlay.querySelector('#p8RulesHead small'),overlay.querySelector('#p8RulesBack'),overlay.querySelector('#p8RulesAccept')])if(node)node.textContent=translated(node.textContent);}
 let pending=null,ignore=false,priorFocus=null;
 function close(){overlay.classList.remove('open');document.body.style.removeProperty('overflow');pending=null;priorFocus?.focus?.();priorFocus=null;}
 function show(game,target){
 const r=rules[game];if(!r)return;pending=target;priorFocus=document.activeElement;
-document.getElementById('p8RulesTitle').textContent=r[0];
+document.getElementById('p8RulesTitle').textContent=translated(r[0]);
 const image=document.getElementById('p8RulesIcon');image.replaceChildren();const a=icon(r[1]);if(a)image.append(a);
 const b=document.getElementById('p8RulesBody');b.replaceChildren();
 txt(b,'h3','How to Play');txt(b,'p',r[2]);

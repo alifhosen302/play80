@@ -1822,6 +1822,7 @@
       if(verifiedAuth&&document.body.dataset.play80Screen==='menu'&&window.confirm('গেম আপডেটের জন্য অ্যাপের পেজ রিফ্রেশ করবেন? চলমান খেলা আগে শেষ করুন।'))location.href='play80-refresh://modules';
     });
     add('লগআউট',async()=>$('cloudSignOut').click());
+    window.Play80UILayout?.applyMenu(root,quick);
     setMenuCounts(pendingRequests,unreadSupport);updateRewardDots();
   }
   document.querySelectorAll('[data-staff-tab="wallet"],[data-staff-tab="inbox"]').forEach(el=>el.classList.add('p8-menu-item'));
