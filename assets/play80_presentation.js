@@ -9,3 +9,67 @@ const presentation=Object.freeze({
 window.Play80Presentation=presentation;
 document.documentElement.style.setProperty('--p8-remote-accent',presentation.accent);
 })();
+
+/* Dynamic free-game upload registry, delivered ONLY as part of the signed module.
+ * Add reviewed, self-contained entries here through GitHub; never accept player-supplied code.
+ * No game is published by this initial change. No wallet, rewards, or tournament entry API.
+ */
+(function(){
+'use strict';
+const gameUploads = [];
+const validId=/^[a-z][a-z0-9_]{2,39}$/;
+const allowedKeys=new Set(['id','title','description','html']);
+function mount(){
+  const catalog=document.getElementById('p8TournamentCatalog');
+  if(!catalog)return;
+  const games=[];
+  const ids=new Set(['bubble','block','memory','2048','temple','candy','subway','coinrun','chess','ludo']);
+  for(const entry of gameUploads.slice(0,80)){
+    if(!entry||typeof entry!=='object'||Object.keys(entry).some(k=>!allowedKeys.has(k))||
+      typeof entry.id!=='string'||!validId.test(entry.id)||ids.has(entry.id)||
+      typeof entry.title!=='string'||!entry.title.trim()||entry.title.length>80||
+      typeof entry.description!=='string'||entry.description.length>240||
+      typeof entry.html!=='string'||!entry.html.trim()||entry.html.length>100000)continue;
+    ids.add(entry.id);games.push(Object.freeze({...entry}));
+  }
+  if(!games.length)return;
+  const section=document.createElement('section');section.id='p8DynamicFreeGames';
+  section.className='play80Surface';
+  const heading=document.createElement('h3');heading.textContent='অনলাইন আপডেটের ফ্রি গেম';
+  const disclosure=document.createElement('p');disclosure.textContent='কোনো কয়েন, বেট, পুরস্কার বা ওয়ালেট সংযোগ নেই।';
+  section.append(heading,disclosure);
+  const dialog=document.createElement('dialog');dialog.id='p8DynamicGameDialog';
+  dialog.style.cssText='width:min(96vw,540px);max-width:96vw;max-height:90vh;padding:10px;background:#261b3d;color:white;border:1px solid #e5c57b;border-radius:12px';
+  const bar=document.createElement('div');bar.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px';
+  const name=document.createElement('strong');name.id='p8DynamicGameTitle';
+  const close=document.createElement('button');close.type='button';close.textContent='বন্ধ করুন';close.className='play80SecondaryBtn';
+  const frameHost=document.createElement('div');
+  dialog.setAttribute('aria-labelledby',name.id);bar.append(name,close);dialog.append(bar,frameHost);
+  document.body.append(dialog);
+  function cleanup(){frameHost.replaceChildren();}
+  function stop(){if(dialog.open)dialog.close();cleanup();}
+  close.addEventListener('click',stop);dialog.addEventListener('close',cleanup);
+  document.addEventListener('play80:screen-changed',e=>{if(e.detail!=='tournament')stop();});
+  document.addEventListener('play80:before-back',e=>{if(dialog.open){e.preventDefault();stop();}});
+  for(const game of games){
+    const button=document.createElement('button');button.type='button';button.className='play80SecondaryBtn';
+    button.dataset.dynamicGame=game.id;button.textContent=game.title;
+    const row=document.createElement('div');const desc=document.createElement('p');desc.textContent=game.description;row.append(button,desc);section.append(row);
+    button.addEventListener('click',()=>{
+      if(catalog.closest('.screen')?.classList.contains('hidden')||catalog.classList.contains('hidden'))return;
+      if(dialog.open)return;
+      name.textContent=game.title;
+      const frame=document.createElement('iframe');frame.title=game.title;
+      frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');
+      frame.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; payment 'none'; clipboard-read 'none'; clipboard-write 'none'");
+      frame.style.cssText='display:block;width:100%;height:65vh;border:0;background:white;margin-top:8px';
+      // A separate opaque origin, no same-origin/storage bridge, no forms, no popups.
+      // CSP blocks resource network requests. Only reviewed signed code is admitted.
+      frame.srcdoc="<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta http-equiv='Content-Security-Policy' content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; connect-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'\"></head><body>"+game.html+"</body></html>";
+      frameHost.replaceChildren(frame);dialog.showModal();
+    });
+  }
+  catalog.append(section);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();

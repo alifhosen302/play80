@@ -63,6 +63,7 @@ database_checks() (
 )
 browser_checks() {
   python tests/test_campaign_dialog.py
+  python tests/test_dynamic_game_upload.py
   local file
   for file in tests/test_v47_mobile_browser.py tests/test_v50_roles_browser.py tests/test_v51_signup_feedback.py tests/test_account_recovery.py; do python "$file"; done
   if [[ -f tests/test_cup_table.py ]]; then python tests/test_cup_table.py; fi

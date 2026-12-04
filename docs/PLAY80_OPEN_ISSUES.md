@@ -122,3 +122,25 @@ Outstanding:
 - [ ] Non-interrupting session and tournament version pinning, server maintenance enforcement; validate in-flight rounds and reconnect.
 - [ ] Full database backup/recovery and existing data/security/real-device regression verification.
 - [ ] Publish a single verified compatible APK and validate player update path.
+
+## Sequential master checklist — 4 December 2026
+
+Only task 1 is active. Do not start task 2 until task 1 is accepted with evidence. The 56 proposed new games remain deferred. No automatic checkmarks.
+
+- [ ] 1. Dynamic Game Upload System — IN PROGRESS
+- [ ] 2. All games, menus and UI remotely updateable
+- [ ] 3. Automatic package publication and rollback
+- [ ] 4. In-flight game and tournament version pinning
+- [ ] 5. Server maintenance and feature control
+- [ ] 6. Full database backup and security review
+- [ ] 7. Whole-app tests and final APK distribution
+- [ ] 8. Validate every existing game rule, score and result
+- [ ] 9. Plinko defect regression
+- [ ] 10. Verify and activate nine disabled catalog games
+- [ ] 11. Demo wallet and ledger integrity
+- [ ] 12. Realtime multiplayer, ranking and reconnect
+- [ ] 13. Animation, sound and touch controls
+- [ ] 14. Deposit, support, image and UI regression
+- [ ] 15. Performance and 50,000 concurrent-user capacity
+
+Task 1 initial implementation: signed presentation module supports reviewed self-contained free-game registry entries, isolated iframe with no wallet/score API, validation and cleanup. Empty production registry; no new game released. CI browser fixture tests the upload registration, launch, isolation and cleanup. Task 1 is not accepted until browser verification and a real compatible Android signed bundle fetch/launch are proven; current Storage delivery remains a blocker. No database or existing gameplay changes.
