@@ -1,0 +1,113 @@
+name: Stage Task 01 isolated Android test and rollback (no deployment)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/stage-task01-isolated.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify actual reviewed game and sandbox fixture
+        run: |
+          node --check assets/play80_presentation.js
+          pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+          python tests/test_dynamic_game_upload.py
+      - name: Verify exact existing APK and prepare isolated baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BASE=2887e688053c9aed00a415cdb87d836f59b97bac
+          git merge-base --is-ancestor "$BASE" HEAD
+          git worktree add --detach "$RUNNER_TEMP/task01-shell" "$BASE"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15823268651/zip" > "$RUNNER_TEMP/task01-apk.zip"
+          python - <<'PY'
+          import hashlib, io, json, os, pathlib, zipfile
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          baseline=root/'task01-shell'
+          cfg=json.loads(pathlib.Path('android/remote_release_baseline.json').read_text())
+          assert cfg['shell_version']==1206 and cfg['source_commit']=='2887e688053c9aed00a415cdb87d836f59b97bac'
+          with zipfile.ZipFile(root/'task01-apk.zip') as outer:
+              names=[n for n in outer.namelist() if n.rsplit('/',1)[-1].lower().endswith('.apk')]
+              assert len(names)==1
+              apk=outer.read(names[0])
+          assert hashlib.sha256(apk).hexdigest()=='0ad2656769be0aebfedf60045c4fbe38b0b66e29d05252d866d20458fc9116ef'
+          allowed=(baseline/'android/remote_modules.txt').read_text().splitlines()
+          assert len(allowed)==12 and 'play80_presentation.js' in allowed
+          with zipfile.ZipFile(io.BytesIO(apk)) as z:
+              assert z.read('assets/play80_remote_modules.txt').decode('ascii').splitlines()==allowed
+              for n in allowed:
+                  assert z.read('assets/'+n)==(baseline/'assets'/n).read_bytes(), n
+          print('Exact APK hash and all twelve baseline module bytes verified.')
+          PY
+          mkdir -p dist/task01
+          # Rollback restores exactly the APK's verified original modules.
+          test "$GITHUB_RUN_ID" -gt 47326598355
+          python "$RUNNER_TEMP/task01-shell/scripts/pack_remote_modules.py" --output "$RUNNER_TEMP/task01-rollback.zip" --sequence "$GITHUB_RUN_ID" --min-shell 1206 --max-shell 1206
+          # Only the reviewed presentation module differs; all other modules remain APK-identical.
+          git show c326a14f5c39583b99ea583d9192e2e3a83dcfc7:assets/play80_presentation.js > "$RUNNER_TEMP/task01-shell/assets/play80_presentation.js"
+          cmp assets/play80_presentation.js "$RUNNER_TEMP/task01-shell/assets/play80_presentation.js"
+          node --check "$RUNNER_TEMP/task01-shell/assets/play80_presentation.js"
+          python "$RUNNER_TEMP/task01-shell/scripts/pack_remote_modules.py" --output "$RUNNER_TEMP/task01-test.zip" --sequence "$((GITHUB_RUN_ID-1))" --min-shell 1206 --max-shell 1206
+      - name: Sign both isolated bundles using permanent CI identity
+        env:
+          KEYSTORE_B64: ${{ secrets.PLAY80_SIGNING_KEYSTORE_B64 }}
+          PLAY80_SIGNING_PASSWORD: ${{ secrets.PLAY80_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [[ -n "$KEYSTORE_B64" && -n "$PLAY80_SIGNING_PASSWORD" ]] || { echo 'Permanent signing secrets unavailable; no artifact produced.'; exit 1; }
+          umask 077
+          export PLAY80_SIGNING_KEYSTORE="$RUNNER_TEMP/task01-signing.p12"
+          trap 'rm -f -- "$PLAY80_SIGNING_KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$PLAY80_SIGNING_KEYSTORE"
+          keytool -exportcert -alias play80 -storetype PKCS12 -keystore "$PLAY80_SIGNING_KEYSTORE" -storepass:env PLAY80_SIGNING_PASSWORD > "$RUNNER_TEMP/task01-cert.der"
+          [[ "$(sha256sum "$RUNNER_TEMP/task01-cert.der" | cut -d' ' -f1)" == "f12ff7399065778b45539ac30d319a85c413472e992b9157414b84e71ea57dd2" ]]
+          java "$RUNNER_TEMP/task01-shell/scripts/SignRemoteModules.java" "$RUNNER_TEMP/task01-test.zip" dist/task01/test-game.p8b
+          java "$RUNNER_TEMP/task01-shell/scripts/SignRemoteModules.java" "$RUNNER_TEMP/task01-rollback.zip" dist/task01/rollback.p8b
+          openssl x509 -inform DER -in "$RUNNER_TEMP/task01-cert.der" -pubkey -noout > "$RUNNER_TEMP/task01-public.pem"
+          python - <<'PY'
+          import hashlib, io, os, pathlib, struct, subprocess, zipfile
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          seq=int(os.environ['GITHUB_RUN_ID'])
+          baseline=root/'task01-shell'
+          allowed=(baseline/'android/remote_modules.txt').read_text().splitlines()
+          bundles={}
+          for name,expected in [('test-game',seq-1),('rollback',seq)]:
+              data=pathlib.Path('dist/task01',name+'.p8b').read_bytes()
+              magic,n=struct.unpack('>II',data[:8])
+              assert magic==0x50384231 and 32<=n<=8192 and len(data)<4*1024*1024
+              (root/'task01-signature').write_bytes(data[8:8+n])
+              (root/'task01-payload').write_bytes(data[8+n:])
+              subprocess.run(['openssl','dgst','-sha256','-verify',str(root/'task01-public.pem'),'-signature',str(root/'task01-signature'),str(root/'task01-payload')],check=True)
+              with zipfile.ZipFile(io.BytesIO(data[8+n:])) as z:
+                  assert len(z.namelist())==len(allowed)+1 and set(z.namelist())==set(allowed)|{'metadata.txt'}
+                  assert z.read('metadata.txt').decode('ascii').splitlines()==['PLAY80-REMOTE-1',str(expected),'1206','1206']
+                  bundles[name]={n:z.read(n) for n in allowed}
+              print(name,expected,len(data),hashlib.sha256(data).hexdigest())
+          assert [n for n in allowed if bundles['test-game'][n]!=bundles['rollback'][n]]==['play80_presentation.js']
+          assert b'Tap Three Test' in bundles['test-game']['play80_presentation.js']
+          assert b'Tap Three Test' not in bundles['rollback']['play80_presentation.js']
+          PY
+          sha256sum dist/task01/*.p8b > dist/task01/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PLAY80-task01-isolated-test-and-rollback
+          path: dist/task01/
+          if-no-files-found: error
+          retention-days: 7
