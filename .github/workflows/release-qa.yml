@@ -68,7 +68,7 @@ jobs:
           [[ "$code" =~ ^[0-9]+$ ]]
           # Build 63 was delivered as a signed test APK before main was consolidated.
           # Never distribute a lower or equal version to an already delivered build.
-          (( code >= 63 )) || code=63
+          (( code >= 1206 )) || code=1206
           # Private test deliveries can be newer than the published baseline.
           next=$((code + 1))
           run_code=$((1000 + GITHUB_RUN_NUMBER))
