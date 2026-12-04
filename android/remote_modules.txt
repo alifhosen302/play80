@@ -14,3 +14,12 @@ play80_game_interior_styles.js
 play80_game_scene_styles.js
 play80_main_menu_styles.js
 play80_tournament_catalog_styles.js
+play80_royal.css
+play80_brand_premium.webp
+play80_logo_mark.png
+ludo_icon.png
+play80_chess_logo_premium.webp
+crazy_host_mira.webp
+forest_wallpaper.webp
+play80_premium_game_icons_atlas.webp
+ludo-reference.webp

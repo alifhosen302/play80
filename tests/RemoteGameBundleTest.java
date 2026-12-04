@@ -56,6 +56,15 @@ public class RemoteGameBundleTest {
         ok(RemoteGameBundle.shouldCheck(1900,1000,900,1195,1195));
         ok(RemoteGameBundle.shouldCheck(999,1000,900,1195,1195));
         ok(RemoteGameBundle.shouldCheck(1000,0,900,1195,1195));
+        Set<String> visual=RemoteGameBundle.allowlist(new ByteArrayInputStream("play80_royal.css\nludo-reference.webp\nplay80_logo_mark.png\n".getBytes(StandardCharsets.US_ASCII)));
+        ok(visual.size()==3);
+        ok(RemoteGameBundle.mimeType("play80_royal.css").equals("text/css"));
+        ok(RemoteGameBundle.mimeType("ludo-reference.webp").equals("image/webp"));
+        ok(RemoteGameBundle.mimeType("play80_logo_mark.png").equals("image/png"));
+        ok(RemoteGameBundle.verify(envelope(zip(meta,"play80_royal.css","ludo-reference.webp","play80_logo_mark.png"),signer),signer.getPublic(),150,visual).files.size()==3);
+        rejected(()->RemoteGameBundle.allowlist(new ByteArrayInputStream("index.html\n".getBytes(StandardCharsets.US_ASCII))));
+        rejected(()->RemoteGameBundle.allowlist(new ByteArrayInputStream("icon.svg\n".getBytes(StandardCharsets.US_ASCII))));
+        rejected(()->RemoteGameBundle.allowlist(new ByteArrayInputStream("../icon.png\n".getBytes(StandardCharsets.US_ASCII))));
         KeyPairGenerator ec=KeyPairGenerator.getInstance("EC");ec.initialize(256);
         KeyPair eck=ec.generateKeyPair();ok(RemoteGameBundle.verify(envelope(zip(meta,"play80_test.js","play80_second.js"),eck),eck.getPublic(),150,allowed).sequence==10);
         System.out.println(checks+" signed remote module verifier checks passed");

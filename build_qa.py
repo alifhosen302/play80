@@ -3,6 +3,7 @@
 """
 from pathlib import Path
 import os, struct, hashlib, zipfile, subprocess, tempfile
+from scripts.remote_assets import route_text, resource_bytes
 ROOT=Path(__file__).resolve().parent
 APP_PACKAGE='com.play80.arcade.master.tournamentv41qa'
 APP_ACTIVITY=APP_PACKAGE+'.MainActivity'
@@ -192,11 +193,12 @@ def main():
                 code = str(int(os.environ.get('PLAY80_VERSION_CODE', '44')))
                 page = f.read_text(encoding='utf-8').replace('__PLAY80_BUILD_CODE__', code)
                 for name in remote_names:
-                    old = '<script src="'+name+'">'
-                    if page.count(old) != 1 or not (ROOT/'assets'/name).is_file():
-                        raise RuntimeError('Missing or ambiguous remote module: '+name)
-                    page = page.replace(old, '<script src="https://appassets.androidplatform.net/play80-modules/'+name+'">')
+                    if not (ROOT/'assets'/name).is_file():
+                        raise RuntimeError('Missing remote module: '+name)
+                page = route_text(page, remote_names, html=True)
                 z.writestr('assets/index.html', page, compress_type=zipfile.ZIP_DEFLATED)
+            elif f.suffix.lower() in {'.js', '.css'}:
+                z.writestr('assets/'+f.name, resource_bytes(f, remote_names), compress_type=zipfile.ZIP_DEFLATED)
             elif f.suffix.lower() == '.wav':
                 z.writestr('assets/'+f.name, normalized_audio(f), compress_type=zipfile.ZIP_DEFLATED)
             else:

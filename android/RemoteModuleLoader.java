@@ -88,7 +88,8 @@ final class RemoteModuleLoader {
             headers.put("X-Content-Type-Options","nosniff");
             headers.put("Access-Control-Allow-Origin","*");
             Log.i(TAG,(remote==null?"bundled ":"verified ")+name);
-            return new WebResourceResponse("application/javascript","UTF-8",200,"OK",headers,content);
+            String mime=RemoteGameBundle.mimeType(name);
+            return new WebResourceResponse(mime,mime.startsWith("image/")?null:"UTF-8",200,"OK",headers,content);
         } catch (IOException ignored) { return missing(); }
     }
 

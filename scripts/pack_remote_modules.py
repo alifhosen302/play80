@@ -4,12 +4,13 @@ import argparse
 from pathlib import Path
 import re
 import zipfile
+from remote_assets import resource_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 
 def modules():
     names = (ROOT / "android/remote_modules.txt").read_text(encoding="ascii").splitlines()
-    if not names or len(names) > 32 or len(set(names)) != len(names) or any(not re.fullmatch(r"play80_[a-z0-9_]+\.js", n) for n in names):
+    if not names or len(names) > 32 or len(set(names)) != len(names) or any(not re.fullmatch(r"(?:play80_[a-z0-9_]+\.js|play80_royal\.css|[a-z0-9_-]+\.(?:png|webp))", n) for n in names):
         raise ValueError("Invalid module allowlist")
     return names
 
@@ -23,7 +24,7 @@ def build(output, sequence, minimum, maximum):
             path = ROOT / "assets" / name
             if path.is_symlink() or not path.is_file():
                 raise ValueError("Missing or non-regular module")
-            data = path.read_bytes()
+            data = resource_bytes(path, modules())
             if not 0 < len(data) <= 512 * 1024:
                 raise ValueError("Module exceeds size budget")
             entries.append((name, data))

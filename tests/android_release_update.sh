@@ -13,11 +13,13 @@ verify_module_requests() {
   adb logcat -d -s Play80Remote:I > "$log"
   while IFS= read -r module; do
     test -n "$module" || continue
+    # Images can be lazy or only requested after entering a specific game.
+    case "$module" in *.js|*.css) ;; *) continue ;; esac
     grep -F "bundled $module" "$log" >/dev/null || grep -F "verified $module" "$log" >/dev/null || {
       echo "Missing Android module request: $module"; exit 1;
     }
   done < android/remote_modules.txt
-  echo "All allowlisted modules were requested through Android verified loader/fallback"
+  echo "All eager JS and CSS modules were requested through Android verified loader/fallback"
 }
 adb install "$candidate"
 adb logcat -c

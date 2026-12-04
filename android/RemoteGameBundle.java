@@ -34,11 +34,19 @@ final class RemoteGameBundle {
         String text = new String(readLimited(input, 4096), StandardCharsets.US_ASCII);
         Set<String> names = new LinkedHashSet<>();
         for (String line : text.split("\\r?\\n")) {
-            if (!line.matches("play80_[a-z0-9_]+\\.js") || !names.add(line))
+            if (!line.matches("(?:play80_[a-z0-9_]+\\.js|play80_royal\\.css|[a-z0-9_-]+\\.(?:png|webp))") || !names.add(line))
                 throw new IOException("Invalid trusted module name");
         }
         if (names.isEmpty() || names.size() > 32) throw new IOException("Invalid module count");
         return Collections.unmodifiableSet(names);
+    }
+
+    static String mimeType(String name) {
+        if(name.endsWith(".js")) return "application/javascript";
+        if(name.endsWith(".css")) return "text/css";
+        if(name.endsWith(".png")) return "image/png";
+        if(name.endsWith(".webp")) return "image/webp";
+        throw new IllegalArgumentException("Unsupported presentation resource");
     }
 
     static String signatureAlgorithm(Key key) throws GeneralSecurityException {
