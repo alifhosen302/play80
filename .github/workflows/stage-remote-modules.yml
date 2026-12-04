@@ -1,5 +1,22 @@
 name: Stage signed PLAY80 game modules (no APK build)
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stage-remote-modules.yml'
+      - 'android/remote_release_baseline.json'
+      - 'assets/play80_block_rules.js'
+      - 'assets/play80_bubble_deluxe.js'
+      - 'assets/play80_candy_match.js'
+      - 'assets/play80_chess.js'
+      - 'assets/play80_game_music.js'
+      - 'assets/play80_ludo_reference.js'
+      - 'assets/play80_practice_2048.js'
+      - 'assets/play80_runner_rules.js'
+      - 'assets/play80_skill_preview.js'
+      - 'assets/play80_cup_table.js'
+      - 'assets/play80_tournament_menu.js'
+      - 'assets/play80_presentation.js'
   workflow_dispatch:
     inputs:
       shell_version:
@@ -16,12 +33,39 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify the installed shell compatibility baseline
+        env:
+          REQUESTED_SHELL: ${{ inputs.shell_version }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, re, subprocess
+          root = pathlib.Path('.')
+          cfg = json.loads((root/'android/remote_release_baseline.json').read_text())
+          baseline, shell = cfg['source_commit'], str(cfg['shell_version'])
+          assert re.fullmatch('[0-9a-f]{40}', baseline)
+          assert re.fullmatch('[1-9][0-9]{0,9}', shell)
+          if os.environ.get('REQUESTED_SHELL') and os.environ['REQUESTED_SHELL'] != shell:
+              raise SystemExit('Requested shell has no tested compatibility baseline')
+          subprocess.run(['git','merge-base','--is-ancestor',baseline,'HEAD'],check=True)
+          allowed = {'assets/'+n for n in (root/'android/remote_modules.txt').read_text().splitlines()}
+          changed = subprocess.check_output(['git','diff','--name-only','-z',baseline,'HEAD']).decode().split('\0')
+          unsafe = [p for p in changed if p and p not in allowed and (
+              p.startswith(('assets/','android/','supabase/')) or p in ('build_qa.py','release_check.py')) and
+              p != 'android/remote_release_baseline.json']
+          if unsafe:
+              raise SystemExit('A shell/API change requires a new tested baseline: '+', '.join(unsafe))
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              f.write('SHELL_VERSION='+shell+'\n')
+          print('Compatible shell '+shell+'; only allowlisted runtime modules may differ.')
+          PY
       - name: Verify source, database and browser
         run: |
           bash scripts/verify.sh source
@@ -34,7 +78,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           KEYSTORE_B64: ${{ secrets.PLAY80_SIGNING_KEYSTORE_B64 }}
           PLAY80_SIGNING_PASSWORD: ${{ secrets.PLAY80_SIGNING_PASSWORD }}
-          SHELL_VERSION: ${{ inputs.shell_version }}
         run: |
           set -euo pipefail
           [[ "$SHELL_VERSION" =~ ^[1-9][0-9]{0,9}$ ]]
@@ -49,6 +92,8 @@ jobs:
             echo '239e24f73d777b851d2a8c1891a91c5576afad7163bb85c6bcf02121de0174cc  '"$RUNNER_TEMP/owner-remote.zip" | sha256sum -c -
             unzip -p "$RUNNER_TEMP/owner-remote.zip" PLAY80-permanent.p12 > "$PLAY80_SIGNING_KEYSTORE"
           fi
+          candidate="$(keytool -exportcert -alias play80 -storetype PKCS12 -keystore "$PLAY80_SIGNING_KEYSTORE" -storepass:env PLAY80_SIGNING_PASSWORD | sha256sum | cut -d' ' -f1)"
+          [[ "$candidate" == "f12ff7399065778b45539ac30d319a85c413472e992b9157414b84e71ea57dd2" ]] || { echo "Unexpected signing certificate"; exit 1; }
           mkdir -p dist/remote
           python scripts/pack_remote_modules.py --output "$RUNNER_TEMP/modules.zip" --sequence "$GITHUB_RUN_ID" --min-shell "$SHELL_VERSION" --max-shell "$SHELL_VERSION"
           java scripts/SignRemoteModules.java "$RUNNER_TEMP/modules.zip" dist/remote/current.p8b

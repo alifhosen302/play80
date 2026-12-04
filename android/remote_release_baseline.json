@@ -1,0 +1,8 @@
+{
+  "shell_version": 1206,
+  "source_commit": "2887e688053c9aed00a415cdb87d836f59b97bac",
+  "verified_build_run": 47300258772,
+  "apk_sha256": "0ad2656769be0aebfedf60045c4fbe38b0b66e29d05252d866d20458fc9116ef",
+  "remote_bundle_sha256": "d5d2ba317eefa00f9a10a76f40c111a6cf91de68cc898e9e6c2a6d8c9268324a",
+  "status": "signed_private_candidate_not_publicly_distributed"
+}

@@ -109,3 +109,16 @@
 - Use signed immutable releases and a compatible shell. Download and verify updates while the foreground app is in use; never replace executing modules, reload a live round, or change the terms of an existing tournament or session. Apply a verified snapshot on the next cold launch, or an explicit confirmed safe menu refresh. Native changes still require an APK. No promise of arbitrary live interface replacement.
 - Code commit 2887e688053c9aed00a415cdb87d836f59b97bac expands the signed allowlist from 9 to 12 modules (cup rendering, tournament selection UI and presentation-only module added), adds foreground polling with the existing 15-minute fetch throttle, a staged-update indicator, and avoids reloading when no new verified update exists. Login, wallet, Owner permissions, inline game logic and core HTML remain bundled. Tournament/game terms must not be altered mid-session; future configuration changes require versioned server contracts and independent fairness/compatibility tests.
 - Future work: migrate remaining inline game/UI code and static assets, versioned compatible UI/asset manifests, publish and rollback workflow, per-shell compatible delivery, server maintenance gating, version-pinned tournament state, authenticated end-to-end device tests. A signed bundle for the new allowlist/shell must be published before remote activation; current Storage pilot is not compatible. No production database or balance change in this step. Do not declare all online or publish an unverified APK.
+
+## Remaining-work checklist and remote staging — 4 December 2026
+
+The owner requests a short outstanding-only checklist after each work session. Mark an item complete only after its acceptance evidence is recorded; an owner request to tick a task triggers evidence review, not a fabricated completion. Defer the 56 new games.
+
+Verified candidate shell 1206, CI run 47300258772, APK SHA-256 `0ad2656769be0aebfedf60045c4fbe38b0b66e29d05252d866d20458fc9116ef`; bundle SHA-256 `d5d2ba317eefa00f9a10a76f40c111a6cf91de68cc898e9e6c2a6d8c9268324a`, 40,645 bytes, exact shell 1206. Signature and all twelve JS bytes independently matched to the permanent APK certificate and APK contents. Private candidate only; legacy live Storage object remains unchanged. Automatic remote-only staging triggers on changes to allowlisted modules, verifies compatibility against the recorded tested shell, runs tests and validates permanent signing identity. It stages a private artifact, not a live publication. No storage upload action or verified scoped CI upload credential is available in this session. Do not overwrite the old live object until recovery and compatibility are confirmed.
+
+Outstanding:
+- [ ] Versioned Storage delivery and secure automatic publication/rollback of signed bundles (including shell compatibility and device fetch/activation).
+- [ ] Remaining game/UI modularization, dynamic game registration and versioned assets.
+- [ ] Non-interrupting session and tournament version pinning, server maintenance enforcement; validate in-flight rounds and reconnect.
+- [ ] Full database backup/recovery and existing data/security/real-device regression verification.
+- [ ] Publish a single verified compatible APK and validate player update path.
