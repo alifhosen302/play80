@@ -2767,7 +2767,7 @@ function timedTable(view){
    if(!active()||epoch!==null&&r.epoch<epoch)return;
    if(epoch!==r.epoch){show(r.prior);if(r.prior?.stake!=null)void window.Play80Cloud.reloadAccount().catch(()=>{});}
    epoch=r.epoch;deadline=started+Number(r.ms);booked=r.stake!=null;
-   arHelp(booked?'এই রাউন্ডে বেট · '+r.stake+' কয়েন':plinko?'হারের সম্ভাবনা ৭০% · জয়ের সম্ভাবনা ৩০%':'নম্বর বেছে বেট দিন · মিললে ৩৬×');
+   arHelp(booked?'এই রাউন্ডে বেট · '+r.stake+' কয়েন':'');
    if(bet)void window.Play80Cloud.reloadAccount().catch(()=>{});
   }catch(err){if(active()){arHelp(err.message||'সংযোগ যাচাই হচ্ছে');deadline=0;retry=performance.now()+1000;}}
   finally{if(!bet)busy=false;if(active())button();}
@@ -2828,7 +2828,7 @@ else if(g==='roulette'){
  arSetActions(spin);arHelp('০–৩৬ থেকে একটি নম্বর বাছুন।');
 }
 else if(g==='blackjack'){arMarkup('<div class="bjArena"><small>প্রতি ১০০ রাউন্ডে ১০ বার আপনার শুরুর হাত ১৮–২০, বাকি ৯০ বার ডিলারের।</small><div class="bjSeat">🎩 DEALER HAND</div><div class="arcadeCardsRow" id="bjDealer"><span class="arcadeCardFace">🂠</span></div><div class="arcadeMoney" id="bjScores">Get as close to 21 as you can</div><div class="bjSeat">🧑 YOUR HAND</div><div class="arcadeCardsRow" id="bjPlayer"><span class="arcadeCardFace">🂠</span></div></div>');arHelp('Hit for a card; Stand for the dealer to finish.');arSetActions(arButton('বেট দিয়ে কার্ড নিন','start'))}
-else if(g==='plinko'){arc.stake=arc.stake||10;arMarkup('<div class="arcadePlinko" id="plinkoPegs"><i id="fallingPegBall"></i>'+Array.from({length:49},(_,i)=>'<div class="arcadePeg">•</div>').join('')+'</div><div class="arcadePlinko" id="plinkoBins">'+[5,0,2,0,3,0,2].map(x=>'<div class="arcadePrize">'+x+'×</div>').join('')+'</div><div id="plinkoBall" style="font-size:30px;min-height:36px">🔵</div>');arHelp('Drop a ball and see which prize bin it lands in.');arSetActions(arButton('বল ছাড়ুন','start'))}
+else if(g==='plinko'){arc.stake=arc.stake||10;arMarkup('<div class="arcadePlinko" id="plinkoPegs"><i id="fallingPegBall"></i>'+Array.from({length:49},(_,i)=>'<div class="arcadePeg">•</div>').join('')+'</div><div class="arcadePlinko" id="plinkoBins">'+[5,0,2,0,3,0,2].map(x=>'<div class="arcadePrize">'+x+'×</div>').join('')+'</div><div id="plinkoBall" style="font-size:30px;min-height:36px">🔵</div>');arHelp('');arSetActions(arButton('বল ছাড়ুন','start'))}
 else if(g==='mines'){arMarkup('<div class="arcadeGrid" style="grid-template-columns:repeat(3,1fr)" id="minesGrid">'+Array.from({length:9},(_,i)=>'<button type="button" data-mine="'+i+'" disabled>❔</button>').join('')+'</div>');arHelp('Reveal gems. After one safe tile, cash out or keep searching.');arSetActions(arButton('START MINES • 10 COINS','start'))}
 else if(g==='keno'){arc.selected=[];arMarkup('<div class="arcadePick" id="kenoGrid">'+Array.from({length:20},(_,i)=>'<button type="button" data-keno="'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div><div class="arcadeMoney" id="kenoResult">Choose 4 numbers to begin</div>');arHelp('Choose 4 numbers, then draw 6 random results.');arSetActions(arButton('ড্র করুন','draw',false,true))}
 else if(g==='scratch'){arMarkup('<div class="arcadeGrid" style="grid-template-columns:repeat(3,1fr)" id="scratchGrid">'+Array.from({length:9},(_,i)=>'<button type="button" data-scratch="'+i+'" disabled>❔</button>').join('')+'</div>');arHelp('Start and tap each covered card. Three or more of one fruit wins.');arSetActions(arButton('NEW CARD • 10 COINS','start'))}}
@@ -3184,6 +3184,14 @@ window.Play80LudoView={
 <script src="play80_bubble_deluxe.js"></script>
 <script src="play80_practice_2048.js"></script>
 <script src="play80_bet_arena.js"></script>
+<style>
+#screen-arcade[data-table="plinko"] #arcadeStatus:empty,#screen-arcade[data-table="roulette"] #arcadeStatus:empty{display:none!important}
+#screen-arcade[data-table="plinko"] #arcadeHelp,#screen-arcade[data-table="plinko"] .gameHint{display:none!important}
+#screen-arcade[data-table="plinko"] #arcadeStatus:not(:empty){min-height:0;padding:5px 8px;margin:4px 0;background:transparent;border:0;box-shadow:none}
+#screen-arcade[data-table="plinko"] #plinkoPegs{min-height:clamp(185px,40dvh,300px);}
+#screen-arcade[data-table="plinko"] #tableStake{margin:6px 0;padding:8px;}
+#screen-arcade[data-table="plinko"] #arcadeActions{margin:6px 0;}
+</style>
 <script src="play80_rules_gate.js"></script>
 <script src="play80_game_music.js"></script>
 </body>

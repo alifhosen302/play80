@@ -29,3 +29,9 @@ assert.equal(validate(sample).remaining,30);assert.equal(validate(sample).items.
 for(const bad of [{...sample,withdrawable_coins:undefined},{...sample,withdrawable_coins:'0'},{...sample,items:[{source:'deposit',required:-1,completed:0}]},{...sample,items:[{source:'deposit',required:1,completed:2}]},{...sample,items:[null]}])assert.equal(validate(bad),null);
 assert(online.includes('version===turnoverReadVersion'),'Reject stale read results');
 console.log('PASS server snapshot validation and stale-response guard');
+
+// Entry disclosures remain English; live game status must not duplicate static odds.
+assert(!/[\u0980-\u09ff]/.test(src),'Rules gate must be English');
+assert(src.includes('30% win chance and 70% loss chance'),'Plinko odds disclosure retained before play');
+assert(!html.includes('হারের সম্ভাবনা ৭০% · জয়ের সম্ভাবনা ৩০%'),'No duplicate Plinko probability status');
+assert(html.includes('#screen-arcade[data-table="plinko"] #arcadeStatus:empty'),'Empty Plinko status must not occupy space');
