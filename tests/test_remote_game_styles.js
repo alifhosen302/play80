@@ -3,7 +3,7 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync('assets/index.html','utf8');
 const allow=fs.readFileSync('android/remote_modules.txt','utf8').trim().split(/\r?\n/);
-for(const [name,count,ids] of [['play80_game_interior_styles.js',3,['cwStudioUpdate','p8GameInteriorDesign','p8GamePerformance']],['play80_game_scene_styles.js',17,[]]]){
+for(const [name,count,ids] of [['play80_game_interior_styles.js',3,['cwStudioUpdate','p8GameInteriorDesign','p8GamePerformance']],['play80_game_scene_styles.js',17,[]],['play80_main_menu_styles.js',1,[]],['play80_tournament_catalog_styles.js',1,[]]]){
  assert.equal(allow.filter(n=>n===name).length,1);
  assert.equal(html.split('<script src="'+name+'"></script>').length,2);
  const rendered=[]; const anchor={parentNode:{insertBefore(node,reference){assert.equal(reference,anchor);rendered.push(node);}}};

@@ -12,3 +12,5 @@ play80_tournament_menu.js
 play80_presentation.js
 play80_game_interior_styles.js
 play80_game_scene_styles.js
+play80_main_menu_styles.js
+play80_tournament_catalog_styles.js
