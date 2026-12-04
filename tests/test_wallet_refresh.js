@@ -22,3 +22,11 @@ vm.createContext(context);vm.runInContext(src.slice(start,end),context);
  assert.equal(reads.length,3,'No new authenticated reads after sign-out');assert.deepEqual(applied,[100,150]);
  console.log('Wallet refresh coalescing, no-cache reads and sign-out regression passed');
 })().catch(err=>{console.error(err);process.exitCode=1});
+
+const html=fs.readFileSync('assets/index.html','utf8');
+const receiptStart=html.indexOf('function formatSpinReceipt('),receiptEnd=html.indexOf('async function spin(){',receiptStart);
+assert.ok(receiptStart>=0&&receiptEnd>receiptStart);
+const receipt=vm.runInNewContext(html.slice(receiptStart,receiptEnd)+';formatSpinReceipt');
+assert.equal(receipt(1000,1000),'কর্তন: ১,০০০ · জমা: ১,০০০ · নিট পরিবর্তন: ০ কয়েন');
+assert.equal(receipt(1000,5000),'কর্তন: ১,০০০ · জমা: ৫,০০০ · নিট পরিবর্তন: +৪,০০০ কয়েন');
+assert.equal(receipt(1000,0),'কর্তন: ১,০০০ · জমা: ০ · নিট পরিবর্তন: −১,০০০ কয়েন');

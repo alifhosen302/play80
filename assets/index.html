@@ -1151,6 +1151,11 @@ function newDemoRoundId(){
  const h=Array.from(b,n=>n.toString(16).padStart(2,'0')).join('');
  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
 }
+function formatSpinReceipt(stake,reward){
+ const fmt=n=>n.toLocaleString('bn-BD');
+ const net=reward-stake;
+ return 'কর্তন: '+fmt(stake)+' · জমা: '+fmt(reward)+' · নিট পরিবর্তন: '+(net>0?'+':net<0?'−':'')+fmt(Math.abs(net))+' কয়েন';
+}
 async function spin(){
  if(spinning)return;
  const account=window.Play80Cloud?.user?.();
@@ -1177,10 +1182,11 @@ async function spin(){
    const sector=360/wheelValues.length,current=((turn%360)+360)%360,target=(360-((landing+.5)*sector)%360)%360;
    turn+=6*360+(target-current+360)%360;
    const rot=$('wheelRot');rot.style.transition='transform 4s cubic-bezier(.12,.66,.08,1)';rot.style.transform='rotate('+turn+'deg)';
+   result.textContent='সার্ভারে হিসাব সম্পন্ন। উপরের ব্যালেন্সে কর্তন ও জমা উভয়ই অন্তর্ভুক্ত। ফলাফল প্রদর্শিত হচ্ছে…';
    void window.Play80Cloud.reloadAccount().catch(()=>{});
    await new Promise(resolve=>setTimeout(resolve,4100));
    if(window.Play80Cloud.user()?.id!==round.user)return;
-   result.textContent=reward?'🎉 '+wheelValues[index]+'× — '+reward.toLocaleString('en-US')+' coins awarded!':'💣 বোমা';
+   result.textContent=formatSpinReceipt(stake,reward);
    result.className=reward?'result win':'result';
  }catch(error){
    // An uncertain transport failure retains the operation ID for an idempotent retry.
