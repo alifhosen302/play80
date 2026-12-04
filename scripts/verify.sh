@@ -17,7 +17,7 @@ source_checks() {
   node tests/test_ui_layout.js
   python tests/test_remote_assets.py
   node tests/test_skill_score.mjs
-  python -m compileall -q build_qa.py release_check.py scripts/pack_remote_modules.py
+  python -m compileall -q build_qa.py release_check.py scripts/pack_remote_modules.py scripts/remote_assets.py scripts/prepare_task02_qa.py
   (
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT

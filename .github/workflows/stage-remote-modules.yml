@@ -17,6 +17,37 @@ on:
       - 'assets/play80_cup_table.js'
       - 'assets/play80_tournament_menu.js'
       - 'assets/play80_presentation.js'
+      - 'assets/play80_game_interior_styles.js'
+      - 'assets/play80_game_scene_styles.js'
+      - 'assets/play80_main_menu_styles.js'
+      - 'assets/play80_tournament_catalog_styles.js'
+      - 'assets/play80_royal.css'
+      - 'assets/play80_brand_premium.webp'
+      - 'assets/play80_logo_mark.png'
+      - 'assets/ludo_icon.png'
+      - 'assets/play80_chess_logo_premium.webp'
+      - 'assets/crazy_host_mira.webp'
+      - 'assets/forest_wallpaper.webp'
+      - 'assets/play80_premium_game_icons_atlas.webp'
+      - 'assets/ludo-reference.webp'
+      - 'assets/dice_roll.wav'
+      - 'assets/capture_return.wav'
+      - 'assets/crazy_wheel_spin.wav'
+      - 'assets/crazy_show_loop.wav'
+      - 'assets/sky_flight_loop.wav'
+      - 'assets/play80_game_renderers.js'
+      - 'assets/play80_ui_layout.js'
+      - 'assets/ludo-reference.css'
+      - 'assets/bkash-demo-mark.webp'
+      - 'assets/play80_crazyshow_premium.svg'
+      - 'assets/tournament_block_premium.svg'
+      - 'assets/tournament_bubble_premium.svg'
+      - 'assets/tournament_candy_original.svg'
+      - 'assets/tournament_coinrun_original.svg'
+      - 'assets/tournament_memory_premium.svg'
+      - 'assets/tournament_puzzle_premium.svg'
+      - 'assets/tournament_subway_original.svg'
+      - 'assets/tournament_temple_original.svg'
   workflow_dispatch:
     inputs:
       shell_version:
@@ -58,7 +89,7 @@ jobs:
           allowed = {'assets/'+n for n in (root/'android/remote_modules.txt').read_text().splitlines()}
           changed = subprocess.check_output(['git','diff','--name-only','-z',baseline,'HEAD']).decode().split('\0')
           unsafe = [p for p in changed if p and p not in allowed and (
-              p.startswith(('assets/','android/','supabase/')) or p in ('build_qa.py','release_check.py')) and
+              p.startswith(('assets/','android/','supabase/')) or p in ('build_qa.py','release_check.py','scripts/remote_assets.py','scripts/pack_remote_modules.py','scripts/SignRemoteModules.java')) and
               p != 'android/remote_release_baseline.json']
           if unsafe:
               raise SystemExit('A shell/API change requires a new tested baseline: '+', '.join(unsafe))
@@ -95,7 +126,7 @@ jobs:
           candidate="$(keytool -exportcert -alias play80 -storetype PKCS12 -keystore "$PLAY80_SIGNING_KEYSTORE" -storepass:env PLAY80_SIGNING_PASSWORD | sha256sum | cut -d' ' -f1)"
           [[ "$candidate" == "f12ff7399065778b45539ac30d319a85c413472e992b9157414b84e71ea57dd2" ]] || { echo "Unexpected signing certificate"; exit 1; }
           mkdir -p dist/remote
-          python scripts/pack_remote_modules.py --output "$RUNNER_TEMP/modules.zip" --sequence "$GITHUB_RUN_ID" --min-shell "$SHELL_VERSION" --max-shell "$SHELL_VERSION"
+          python scripts/pack_remote_modules.py --output "$RUNNER_TEMP/modules.zip" --sequence "$((GITHUB_RUN_ID * 10))" --min-shell "$SHELL_VERSION" --max-shell "$SHELL_VERSION"
           java scripts/SignRemoteModules.java "$RUNNER_TEMP/modules.zip" dist/remote/current.p8b
           sha256sum dist/remote/current.p8b
       - uses: actions/upload-artifact@v4

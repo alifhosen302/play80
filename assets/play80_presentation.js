@@ -26,7 +26,8 @@ for(const [name,value] of Object.entries(visualTokens)){
  */
 (function(){
 'use strict';
-const gameUploads = [{
+// Preserved Task 01 QA fixture; deliberately not included in the live registry.
+const task01TestFixture = [{
   id: 'tap_three_test',
   title: 'Tap Three Test',
   description: 'Free test game. No coins, wallet or rewards.',
@@ -73,6 +74,7 @@ const gameUploads = [{
     </script>
   `
 }];
+const gameUploads = [];
 const validId=/^[a-z][a-z0-9_]{2,39}$/;
 const allowedKeys=new Set(['id','title','description','html']);
 function mount(){

@@ -110,7 +110,7 @@ jobs:
           fi
           PLAY80_SIGNING_PASSWORD="$KEYSTORE_PASSWORD" python build_qa.py
           mkdir -p dist/remote
-          python scripts/pack_remote_modules.py --output "$RUNNER_TEMP/play80-modules.zip" --sequence "$GITHUB_RUN_ID" --min-shell "$PLAY80_VERSION_CODE" --max-shell "$PLAY80_VERSION_CODE"
+          python scripts/pack_remote_modules.py --output "$RUNNER_TEMP/play80-modules.zip" --sequence "$((GITHUB_RUN_ID * 10))" --min-shell "$PLAY80_VERSION_CODE" --max-shell "$PLAY80_VERSION_CODE"
           PLAY80_SIGNING_PASSWORD="$KEYSTORE_PASSWORD" java scripts/SignRemoteModules.java "$RUNNER_TEMP/play80-modules.zip" dist/remote/current.p8b
           TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           "$TOOLS/aapt" dump badging ../PLAY80_V4_1_Practice_QA.apk
@@ -139,6 +139,14 @@ jobs:
           mkdir -p dist
           cp ../PLAY80_V4_1_Practice_QA.apk dist/PLAY80.apk
           sha256sum dist/PLAY80.apk
+          # Private test and higher-sequence rollback; live Storage remains untouched.
+          mkdir -p dist/task02
+          keytool -exportcert -alias play80 -storetype PKCS12 -keystore "$PLAY80_SIGNING_KEYSTORE" -storepass:env KEYSTORE_PASSWORD > "$RUNNER_TEMP/task02-cert.der"
+          common=(--apk dist/PLAY80.apk --bundle dist/remote/current.p8b --certificate "$RUNNER_TEMP/task02-cert.der" --sequence "$((GITHUB_RUN_ID * 10))" --shell "$PLAY80_VERSION_CODE" --temp "$RUNNER_TEMP/task02" --output dist/task02)
+          python scripts/prepare_task02_qa.py prepare "${common[@]}"
+          PLAY80_SIGNING_PASSWORD="$KEYSTORE_PASSWORD" java scripts/SignRemoteModules.java "$RUNNER_TEMP/task02/test.zip" dist/task02/test.p8b
+          PLAY80_SIGNING_PASSWORD="$KEYSTORE_PASSWORD" java scripts/SignRemoteModules.java "$RUNNER_TEMP/task02/rollback.zip" dist/task02/rollback.p8b
+          python scripts/prepare_task02_qa.py verify "${common[@]}"
       - name: Verify signing identity against the released APK
         shell: bash
         run: |
@@ -187,6 +195,14 @@ jobs:
         with:
           name: PLAY80-remote-modules
           path: dist/remote/current.p8b
+          if-no-files-found: error
+          retention-days: 7
+      - name: Store isolated Task 02 test and rollback envelopes (private)
+        if: github.event_name != 'workflow_dispatch' || !inputs.publish
+        uses: actions/upload-artifact@v4
+        with:
+          name: PLAY80-task02-isolated-test-and-rollback
+          path: dist/task02/
           if-no-files-found: error
           retention-days: 7
       - name: Replace the single existing PLAY80 release asset
