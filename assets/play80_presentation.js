@@ -8,6 +8,16 @@ const presentation=Object.freeze({
 });
 window.Play80Presentation=presentation;
 document.documentElement.style.setProperty('--p8-remote-accent',presentation.accent);
+// Task 02: bounded, signed visual tokens only. Defaults preserve bundled appearance.
+// No arbitrary CSS, selectors, URLs, HTML, account controls or game-result changes.
+const visualTokens=Object.freeze({});
+const allowedTokens=new Set(['--royal-black','--royal-purple','--royal-gold','--royal-magenta','--royal-white','--royal-muted','--royal-border']);
+for(const [name,value] of Object.entries(visualTokens)){
+  if(allowedTokens.has(name)&&typeof value==='string'&&/^#[0-9a-fA-F]{6}$/.test(value)){
+    document.documentElement.style.setProperty(name,value);
+  }
+}
+
 })();
 
 /* Dynamic free-game upload registry, delivered ONLY as part of the signed module.
