@@ -8,19 +8,19 @@
 |---|---|
 | Repository / branch | `alifhosen302/play80`, একমাত্র main; নতুন branch নেই |
 | Supabase | `suhpmjqrcqkzaslptpca`, Free plan; database size approximately 40 MB |
-| Performance Advisor | missing FK indexes 0, duplicate indexes 0, RLS initplan warnings 0; 37 unused-index notices, 1 overlapping campaign SELECT warning |
+| Performance Advisor | missing FK indexes 0, duplicate indexes 0, RLS initplan warnings 0; 34 unused-index INFO notices, 1 overlapping campaign SELECT warning |
 | Storage | private `play80-game-bundles` তৈরি ও যাচাই; object count 0 at latest inspection |
 | Edge Functions | 5 active including new `play80-game-bundle` v1; fixed read-only delivery of `releases/current.p8b`; end-to-end HTTP delivery not yet tested |
 | Realtime | wallet publication + authenticated client listener in main; source/browser checks passed; live authenticated event delivery not separately verified |
 | Game catalog | 21 rows, 16 enabled. Five disabled: blockpuzzle, bubbles, game2048, match3, sudoku. Catalog rows are not equivalent to complete or online games. |
 | Remote module code | Nine game/skill modules, signed envelope verifier, exact shell compatibility, replay guard, cache, packaged fallback and Android integration in main. Pilot only; inline games not yet migrated. |
-| Storage upload/activation | Not done; private bucket empty. No remote modules active. |
+| Storage upload/activation | Not done; private bucket empty (0 objects), private access. No remote modules active. Verified downloadable `current.p8b` package: 29,286 bytes, SHA-256 `32e90cda1de73975261574a15528f06c8f356936b46035a34899462ad1da0c16`; ZIP contains nine allowlisted JavaScript modules and metadata only, not the full image/audio/game asset library. |
 | Distribution APK | Existing single release asset still build 60 digest `8922c680427f43e3d826a48db17319673907868259733f858327cc2b12175232`, 4,882,126 bytes. [Existing release](https://github.com/alifhosen302/play80/releases/tag/qa-v5.2-unified-login-20261125). Do not claim new publication. |
 
 ### Verified code and database changes
 
 - Live migrations `20261203192743_play80_fk_indexes_and_rls_initplan` (27 valid indexes), `20261203193548_play80_remove_two_verified_duplicate_indexes` (both redundant indexes removed, retained uniqueness verified), and `20261203194254_play80_rls_canonical_jwt_initplan` (six equivalent policy expressions, seven synthetic JWT equivalence checks passed). Exact inverse SQL in [performance record](PERFORMANCE_CHANGE_20261204.md). No additional player data changed; no full backup independently verified. Unused index notices do not justify deletion. Campaign owner/current SELECT policies intentionally differ; do not remove without equivalent authorization tests.
-- Security Advisor still reports 26 RLS-no-policy informational findings, 2 anon and 64 authenticated SECURITY DEFINER execution warnings, and leaked-password protection warning. Two anon functions were inspected as public tournament summary/leaderboard readers. The other warnings require individual authorization review; do not claim a full security audit or revoke RPC privileges indiscriminately.
+- Current Security Advisor: 26 RLS-enabled/no-policy informational findings, 2 anon and 64 authenticated SECURITY DEFINER execution warnings, and 1 leaked-password protection warning. Private-schema no-policy findings require access-path review, not automatic policy creation. Current Performance Advisor: 34 unused-index informational notices and 1 overlapping `play80_campaigns` authenticated SELECT policy warning. Unused indexes are not safe to drop without workload/query-plan review. Two anon functions were inspected as public tournament summary/leaderboard readers. The other warnings require individual authorization review; do not claim a full security audit or revoke RPC privileges indiscriminately.
 - Read-only sample query execution times: active catalog 6.177 ms, wallet lookup 0.756 ms, wallet history (25 rows) 6.309 ms. These are single database execution measurements, not network latency, device FPS, concurrency benchmarks or proof of improvement.
 - Legacy defective Plinko RPC blocked; newer timed-table path not fully validated. Prior individual virtual-wallet correction and support notice remain auditable; turnover reconstruction not performed.
 - Both authorized obsolete instruction files removed from main; Git historical recovery at `b070db025da2864e0718c8142bc1c4485b57e4a7`. Current AGENTS.md, README.md, DEVELOPMENT.md and approved design references retained.
