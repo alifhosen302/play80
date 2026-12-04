@@ -16,7 +16,54 @@ document.documentElement.style.setProperty('--p8-remote-accent',presentation.acc
  */
 (function(){
 'use strict';
-const gameUploads = [];
+const gameUploads = [{
+  id: 'tap_three_test',
+  title: 'Tap Three Test',
+  description: 'Free test game. No coins, wallet or rewards.',
+  html: `
+    <style>
+      body {
+        background:#17122a;
+        color:white;
+        text-align:center;
+        font-family:Arial;
+        padding:25px;
+      }
+      button {
+        padding:16px 28px;
+        margin:8px;
+        border:0;
+        border-radius:12px;
+        font-size:20px;
+      }
+    </style>
+    <h2>Tap Three</h2>
+    <p id="p8msg">Tap the button three times.</p>
+    <button id="p8tap">TAP</button>
+    <button id="p8reset">RESET</button>
+    <script>
+      (function(){
+        var count=0;
+        var tap=document.getElementById('p8tap');
+        var msg=document.getElementById('p8msg');
+        tap.onclick=function(){
+          count++;
+          msg.textContent='Taps: '+count+'/3';
+          if(count>=3){
+            msg.textContent='Test complete!';
+            tap.disabled=true;
+          }
+        };
+        document.getElementById('p8reset').onclick=function(){
+          count=0;
+          tap.disabled=false;
+          msg.textContent='Tap the button three times.';
+        };
+      })();
+    </script>
+  `
+}];
+    ];
 const validId=/^[a-z][a-z0-9_]{2,39}$/;
 const allowedKeys=new Set(['id','title','description','html']);
 function mount(){
