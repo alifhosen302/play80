@@ -160,3 +160,14 @@ Source run 47326598025, mobile-browser run 47326598310 and remote-only stage run
 - Live private Storage object remains unchanged at `play80-game-bundles/releases/current.p8b` (29,286 bytes, last observed 2026-12-04 06:03 UTC). It is the older shell-1194 pilot, not compatible with shell 1206.
 - Remaining for Task 01 acceptance: upload the shell-1206 test/rollback packages to versioned staging Storage paths without replacing production current; verify the deployed Edge Function returns the staged shell-1206 package in a controlled test; run real Android shell-1206 fetch/cache/restart/offline/tamper/rollback tests. No direct Storage object upload action is available through the current connected Supabase tools, and no real Android device is attached to this session.
 - Task 01 remains IN PROGRESS. Do not mark complete or start Task 02 until these acceptance checks pass.
+
+## Task 01 deployment preparation — 4 December 2026
+
+- Confirmed Supabase project `suhpmjqrcqkzaslptpca` is ACTIVE_HEALTHY.
+- Confirmed private bucket `play80-game-bundles` exists. Only observed object remains `releases/current.p8b` (29,286 bytes, shell 1194); no storage object was changed.
+- Recovered the exact previous live pilot package from GitHub artifact 15768355957; SHA-256 `32e90cda1de73975261574a15528f06c8f356936b46035a34899462ad1da0c16`, metadata shell 1194. This provides a verified local backup.
+- Test package `test-game.p8b`: 43,028 bytes, SHA-256 `47f7b374708ce32c31963afab29d3ca9473fba043551e6243293ff75843b0dab`, shell 1206 only, sequence 47355930868.
+- Rollback package `rollback.p8b`: 40,645 bytes, SHA-256 `b735535b5a08b5a4d7b02e51d7da5971b23825a2c95e02fc6176f3d8d006deba`, shell 1206 only, sequence 47355930869. It restores all 12 original shell-1206 modules and removes the Tap Three test entry.
+- Deployment kit prepared with APK shell 1206 and exact SHA-256, both packages, the recovered old pilot backup, and instructions.
+- Safe test plan: upload the two signed packages to unique paths `releases/task01-test-1206.p8b` and `releases/task01-rollback-1206.p8b`; keep `releases/current.p8b` untouched. Temporarily configure the existing Edge Function to serve the test path, run the real-device update and Tap Three check, then serve the rollback path and verify removal. Restore the Edge Function to `releases/current.p8b` afterwards.
+- Current connected Supabase tools have no Storage object-upload operation, and no physical Android device/ADB connection is available in this session. Owner must upload the two files in Supabase Dashboard and run the device taps; assistant can then perform the temporary Edge Function switches and inspect delivery verification. Task 01 remains IN PROGRESS.
