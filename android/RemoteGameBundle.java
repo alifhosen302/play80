@@ -9,6 +9,7 @@ import java.util.zip.*;
 /** The APK trusts only its installed signing certificate and bundled module allowlist. */
 final class RemoteGameBundle {
     static final int MAX_MODULE = 512 * 1024;
+    static final int MAX_AUDIO = 1024 * 1024;
     static final int MAX_ENVELOPE = 4 * 1024 * 1024;
     static final int MAX_EXPANDED = 4 * 1024 * 1024;
     static final int MAGIC = 0x50384231; // P8B1
@@ -34,7 +35,7 @@ final class RemoteGameBundle {
         String text = new String(readLimited(input, 4096), StandardCharsets.US_ASCII);
         Set<String> names = new LinkedHashSet<>();
         for (String line : text.split("\\r?\\n")) {
-            if (!line.matches("(?:play80_[a-z0-9_]+\\.js|play80_royal\\.css|[a-z0-9_-]+\\.(?:png|webp))") || !names.add(line))
+            if (!line.matches("(?:play80_[a-z0-9_]+\\.js|play80_royal\\.css|[a-z0-9_-]+\\.(?:png|webp|wav))") || !names.add(line))
                 throw new IOException("Invalid trusted module name");
         }
         if (names.isEmpty() || names.size() > 32) throw new IOException("Invalid module count");
@@ -46,7 +47,26 @@ final class RemoteGameBundle {
         if(name.endsWith(".css")) return "text/css";
         if(name.endsWith(".png")) return "image/png";
         if(name.endsWith(".webp")) return "image/webp";
+        if(name.endsWith(".wav")) return "audio/wav";
         throw new IllegalArgumentException("Unsupported presentation resource");
+    }
+
+    // Return an inclusive, single HTTP byte range, or null for malformed/unsatisfiable ranges.
+    static int[] byteRange(String header,int length) {
+        if(header==null||length<=0||!header.matches("bytes=[0-9]{0,18}-[0-9]{0,18}")) return null;
+        String[] parts=header.substring(6).split("-", -1);
+        if(parts[0].isEmpty()&&parts[1].isEmpty())return null;
+        try {
+            long start,end;
+            if(parts[0].isEmpty()) {
+                long count=Long.parseLong(parts[1]);if(count<=0)return null;
+                start=Math.max(0,length-count);end=length-1;
+            } else {
+                start=Long.parseLong(parts[0]);end=parts[1].isEmpty()?length-1:Math.min(length-1,Long.parseLong(parts[1]));
+            }
+            if(start>=length||end<start)return null;
+            return new int[]{(int)start,(int)end};
+        } catch(NumberFormatException ignored){return null;}
     }
 
     static String signatureAlgorithm(Key key) throws GeneralSecurityException {
@@ -83,7 +103,7 @@ final class RemoteGameBundle {
                 } else {
                     if (!allowed.contains(name) || modules.containsKey(name))
                         throw new IOException("Unknown or duplicate module");
-                    byte[] data = readLimited(zip, MAX_MODULE);
+                    byte[] data = readLimited(zip, name.endsWith(".wav")?MAX_AUDIO:MAX_MODULE);
                     if (data.length == 0) throw new IOException("Empty module");
                     total += data.length; modules.put(name, data);
                 }

@@ -3,7 +3,7 @@
 """
 from pathlib import Path
 import os, struct, hashlib, zipfile, subprocess, tempfile
-from scripts.remote_assets import route_text, resource_bytes
+from scripts.remote_assets import route_text, resource_bytes, normalized_audio
 ROOT=Path(__file__).resolve().parent
 APP_PACKAGE='com.play80.arcade.master.tournamentv41qa'
 APP_ACTIVITY=APP_PACKAGE+'.MainActivity'
@@ -129,33 +129,6 @@ def compile_activity(android_jar, d8):
         subprocess.run([str(d8), '--lib', str(android_jar), '--min-api', '28',
                         '--output', temp, *classes], check=True)
         return (classes_dir / 'classes.dex').read_bytes()
-
-def normalized_audio(path):
-    import array
-    import io
-    import math
-    import sys
-    import wave
-
-    with wave.open(str(path), 'rb') as source:
-        params = source.getparams()
-        if params.sampwidth != 2 or params.comptype != 'NONE':
-            return path.read_bytes()
-        samples = array.array('h', source.readframes(params.nframes))
-    if sys.byteorder != 'little':
-        samples.byteswap()
-    rms = math.sqrt(sum(value * value for value in samples) / max(1, len(samples)))
-    if not rms:
-        return path.read_bytes()
-    gain = max(1, min(16, 5200 / rms))
-    samples = array.array('h', (round(31000 * math.tanh(value * gain / 31000)) for value in samples))
-    if sys.byteorder != 'little':
-        samples.byteswap()
-    output = io.BytesIO()
-    with wave.open(output, 'wb') as dest:
-        dest.setparams(params)
-        dest.writeframes(samples.tobytes())
-    return output.getvalue()
 
 def main():
     ROOT.mkdir(parents=True,exist_ok=True)

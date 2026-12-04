@@ -23,3 +23,8 @@ crazy_host_mira.webp
 forest_wallpaper.webp
 play80_premium_game_icons_atlas.webp
 ludo-reference.webp
+dice_roll.wav
+capture_return.wav
+crazy_wheel_spin.wav
+crazy_show_loop.wav
+sky_flight_loop.wav

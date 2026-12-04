@@ -23,4 +23,33 @@ def route_text(text, names, *, html=False):
 def resource_bytes(path, names):
     if path.suffix in {".js", ".css"}:
         return route_text(path.read_text(encoding="utf-8"), names).encode("utf-8")
+    if path.suffix == ".wav":
+        return normalized_audio(path)
     return path.read_bytes()
+
+def normalized_audio(path):
+    import array
+    import io
+    import math
+    import sys
+    import wave
+
+    with wave.open(str(path), 'rb') as source:
+        params = source.getparams()
+        if params.sampwidth != 2 or params.comptype != 'NONE':
+            return path.read_bytes()
+        samples = array.array('h', source.readframes(params.nframes))
+    if sys.byteorder != 'little':
+        samples.byteswap()
+    rms = math.sqrt(sum(value * value for value in samples) / max(1, len(samples)))
+    if not rms:
+        return path.read_bytes()
+    gain = max(1, min(16, 5200 / rms))
+    samples = array.array('h', (round(31000 * math.tanh(value * gain / 31000)) for value in samples))
+    if sys.byteorder != 'little':
+        samples.byteswap()
+    output = io.BytesIO()
+    with wave.open(output, 'wb') as dest:
+        dest.setparams(params)
+        dest.writeframes(samples.tobytes())
+    return output.getvalue()

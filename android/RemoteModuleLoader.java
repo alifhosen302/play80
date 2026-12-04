@@ -71,10 +71,10 @@ final class RemoteModuleLoader {
         allowed=list; signer=key; shellVersion=version; active=found; activeDigest=digest;
     }
 
-    WebResourceResponse intercept(Uri uri) {
+    WebResourceResponse intercept(Uri uri,String method,Map<String,String> requestHeaders) {
         if (!HOST.equals(uri.getHost())) return null;
         String path=uri.getPath();
-        if (!"https".equals(uri.getScheme()) || uri.getPort()!=-1 || path==null ||
+        if (!"GET".equals(method) || !"https".equals(uri.getScheme()) || uri.getPort()!=-1 || path==null ||
             !path.startsWith(PREFIX) || uri.getQuery()!=null || uri.getFragment()!=null ||
             uri.getEncodedPath()==null || !uri.getEncodedPath().equals(path))
             return missing();
@@ -89,6 +89,28 @@ final class RemoteModuleLoader {
             headers.put("Access-Control-Allow-Origin","*");
             Log.i(TAG,(remote==null?"bundled ":"verified ")+name);
             String mime=RemoteGameBundle.mimeType(name);
+            if(mime.startsWith("audio/")) {
+                byte[] data;
+                try(InputStream audio=content){data=RemoteGameBundle.readLimited(audio,RemoteGameBundle.MAX_AUDIO);}
+                headers.put("Accept-Ranges","bytes");
+                String range=null;
+                if(requestHeaders!=null)for(Map.Entry<String,String> header:requestHeaders.entrySet())
+                    if("Range".equalsIgnoreCase(header.getKey()))range=header.getValue();
+                if(range!=null) {
+                    int[] bounds=RemoteGameBundle.byteRange(range,data.length);
+                    if(bounds==null){
+                        headers.put("Content-Range","bytes */"+data.length);
+                        headers.put("Content-Length","0");
+                        return new WebResourceResponse(mime,null,416,"Range Not Satisfiable",headers,new ByteArrayInputStream(new byte[0]));
+                    }
+                    int count=bounds[1]-bounds[0]+1;
+                    headers.put("Content-Range","bytes "+bounds[0]+"-"+bounds[1]+"/"+data.length);
+                    headers.put("Content-Length",Integer.toString(count));
+                    return new WebResourceResponse(mime,null,206,"Partial Content",headers,new ByteArrayInputStream(data,bounds[0],count));
+                }
+                headers.put("Content-Length",Integer.toString(data.length));
+                return new WebResourceResponse(mime,null,200,"OK",headers,new ByteArrayInputStream(data));
+            }
             return new WebResourceResponse(mime,mime.startsWith("image/")?null:"UTF-8",200,"OK",headers,content);
         } catch (IOException ignored) { return missing(); }
     }

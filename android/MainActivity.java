@@ -49,7 +49,7 @@ public final class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return remoteModules.intercept(request.getUrl());
+                return remoteModules.intercept(request.getUrl(),request.getMethod(),request.getRequestHeaders());
             }
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {

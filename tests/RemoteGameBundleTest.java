@@ -65,6 +65,14 @@ public class RemoteGameBundleTest {
         rejected(()->RemoteGameBundle.allowlist(new ByteArrayInputStream("index.html\n".getBytes(StandardCharsets.US_ASCII))));
         rejected(()->RemoteGameBundle.allowlist(new ByteArrayInputStream("icon.svg\n".getBytes(StandardCharsets.US_ASCII))));
         rejected(()->RemoteGameBundle.allowlist(new ByteArrayInputStream("../icon.png\n".getBytes(StandardCharsets.US_ASCII))));
+        ok(RemoteGameBundle.mimeType("dice_roll.wav").equals("audio/wav"));
+        ok(Arrays.equals(RemoteGameBundle.byteRange("bytes=0-9",100),new int[]{0,9}));
+        ok(Arrays.equals(RemoteGameBundle.byteRange("bytes=20-",100),new int[]{20,99}));
+        ok(Arrays.equals(RemoteGameBundle.byteRange("bytes=-15",100),new int[]{85,99}));
+        ok(Arrays.equals(RemoteGameBundle.byteRange("bytes=90-120",100),new int[]{90,99}));
+        ok(RemoteGameBundle.byteRange("bytes=100-",100)==null);
+        ok(RemoteGameBundle.byteRange("bytes=0-1,4-5",100)==null);
+        ok(RemoteGameBundle.byteRange("bytes=-0",100)==null);
         KeyPairGenerator ec=KeyPairGenerator.getInstance("EC");ec.initialize(256);
         KeyPair eck=ec.generateKeyPair();ok(RemoteGameBundle.verify(envelope(zip(meta,"play80_test.js","play80_second.js"),eck),eck.getPublic(),150,allowed).sequence==10);
         System.out.println(checks+" signed remote module verifier checks passed");
