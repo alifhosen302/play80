@@ -100,3 +100,8 @@
 ### সাময়িক Referral নীতি — ৪ ডিসেম্বর ২০২৬
 
 - Referral page-এ শুধু `রেফারেল লিংক` শিরোনাম ও বন্ধ থাকার তথ্য থাকবে; URL/code, copy/share এবং signup referral input থাকবে না। নতুন referral attribution বন্ধ রাখতে হবে; আগের অর্জিত referral claims, daily bonus, first bonus ও audit history অক্ষত। সাধারণ signup অপরিবর্তিত। Owner-এর নতুন অনুমতি ছাড়া পুনরায় চালু নয়। Generic APK download এবং multiplayer room invites এই referral feature নয়।
+
+### Asset inventory and fair-play verification
+
+- Before changing or packaging game assets, read [asset inventory](docs/PLAY80_ASSET_INVENTORY.md) and regenerate it from the current Git tree when asset contents change. Inventory is not proof of deployment. The uploaded pilot is restricted to shell 1194; new shell versions require separately verified compatible signed bundles.
+- Preserve impartial published game rules; no player-specific outcome manipulation or forced initial losses. Audit legitimate and defective results separately. Do not treat real-money payments or cash redemption as demo coins; no changes to real-money withdrawal eligibility or new wagering requirements.

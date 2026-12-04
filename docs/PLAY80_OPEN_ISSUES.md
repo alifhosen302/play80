@@ -2,16 +2,16 @@
 
 **সর্বশেষ পর্যালোচনা: ৪ ডিসেম্বর ২০২৬।** এই নথি বর্তমান কাজের একক Issue Register। কোনো আইটেম সম্পন্ন হলে তার প্রমাণসহ স্ট্যাটাস বদলাতে হবে; পুরোনো resolved issue-কে আবার open হিসেবে গণনা করা যাবে না। কাজ হবে `main`-এ, একই অ্যাপ ও একই Supabase project-এ।
 
-## ডাউনলোড হস্তান্তর — এই চ্যাটে সমাধান, Storage upload সম্পন্ন, delivery verification অপেক্ষমাণ
+## ডাউনলোড হস্তান্তর — এই চ্যাটে সমাধান, Storage upload সম্পন্ন, Android verification অপেক্ষমাণ
 
 - আগের GitHub Actions Artifact link সরাসরি ফাইল ছিল না; সেটি GitHub Artifact page-এ নিয়ে যেত।
 - সঠিক signed envelope: `current.p8b`, 29,286 bytes, SHA-256 `32e90cda1de73975261574a15528f06c8f356936b46035a34899462ad1da0c16`.
 - নির্দিষ্ট Supabase target: private bucket `play80-game-bundles`, object path `releases/current.p8b`.
-- Bucket-এ নির্দিষ্ট object `releases/current.p8b` (29,286 bytes) আছে; upload সম্পন্ন, HTTP content hash ও Android activation যাচাই বাকি।
+- Bucket-এ নির্দিষ্ট object `releases/current.p8b` (29,286 bytes) আছে; upload সম্পন্ন, HTTP content hash verified; Android activation যাচাই বাকি।
 - ChatGPT sandbox download path কথোপকথনভিত্তিক; ভবিষ্যৎ চ্যাটে পুরোনো sandbox path পুনর্ব্যবহার করা যাবে না। Artifact থেকে ফাইল নতুন করে সংগ্রহ ও hash যাচাই করতে হবে।
 
 ## Referral সাময়িক বিরতি
-- Server referral code ও new attribution বন্ধ; UI source-এ URL, copy/share, signup input সরানো হয়েছে; পুরোনো claim ও daily bonus অক্ষত। নতুন APK-তে দৃশ্যমান UI regression পরীক্ষা এবং release বাকি।
+- Server referral code ও new attribution বন্ধ; UI source-এ URL, copy/share, signup input সরানো হয়েছে; পুরোনো claim ও daily bonus অক্ষত। Mobile-browser UI regression passed (47283316928); নতুন APK-তে device regression এবং release বাকি।
 
 ## P0 — নিরাপত্তা ও গেম-ফল
 
@@ -19,10 +19,10 @@
 - Edge Function `play80-game-bundle` active v1; নির্দিষ্ট signed object read-only সরবরাহের জন্য।
 - Android signature verifier, compatibility check, replay guard, cache ও packaged fallback main-এ আছে।
 - Source/database, mobile browser, 17 verifier tests, Android 14 clean install/in-place upgrade এবং নয়টি allowlisted module request CI-তে পাস।
-- বাকি: uploaded signed bundle-এর authorized GET/ETag/304 পরীক্ষা; Android-এ সত্যিকারের remote fetch, cache, restart, offline fallback, tamper rejection এবং rollback পরীক্ষা।
+- HTTP GET, exact hash/size, module names, missing-key rejection, method rejection and ETag 304 passed in run 47283706305. বাকি: Android-এ সত্যিকারের remote fetch, cache, restart, offline fallback, tamper rejection এবং rollback পরীক্ষা।
 
 ### P0-2. Server-authoritative game result ও Plinko
-- আগের Plinko payout/turnover glitch-এর জন্য legacy RPC blocked; নতুন timed-table path পূর্ণাঙ্গভাবে যাচাই হয়নি।
+- আগের Plinko payout/turnover glitch-এর জন্য legacy RPC blocked; live guard confirmed, zero legacy rounds since guard. নতুন timed-table path পূর্ণাঙ্গভাবে যাচাই হয়নি।
 - প্রতিটি game-এ server-validated start/round/result/settlement, idempotency, replay protection, balance delta, turnover allocation ও audit history পরীক্ষা বাকি।
 - Client-side score বা result-কে coin credit-এর authority করা যাবে না।
 
@@ -34,6 +34,7 @@
 ## P1 — গেম ও অনলাইন আর্কিটেকচার
 
 ### P1-4. সব গেম remote-updateable নয়
+- [Asset inventory](PLAY80_ASSET_INVENTORY.md) records 48 files and the nine eligible modules. Keep it current; pilot only supports shell 1194. New shell requires matching signed package.
 - Allowlist-এ ৯টি JavaScript module: block rules, bubble deluxe, candy match, chess, game music, Ludo reference, practice 2048, runner rules, skill preview।
 - এইগুলো ৯টি সম্পূর্ণ game নয়; কিছু shared rule/preview/asset-support module।
 - `current.p8b`-এ metadata ও এই ৯টি JavaScript module আছে; images, audio, animation/3D assets নেই। তাই এটি full game asset library নয়।
@@ -74,7 +75,7 @@
 - `campaign_current` ও `campaign_owner` policy-র semantics না হারিয়ে একত্র করা সম্ভব কি না পরীক্ষা করতে হবে।
 
 ### P2-10. Real-device ও load performance
-- বর্তমান 0.756–6.309 ms query sample single-query DB execution time; এটি FPS, network p95 বা concurrency benchmark নয়।
+- ঐতিহাসিক sample 0.756–6.309 ms query sample single-query DB execution time; এটি FPS, network p95 বা concurrency benchmark নয়।
 - Representative Android device-এ FPS/frame time, memory, network request count, cold/warm load, cache hit, p95 latency, reconnect এবং concurrent-user load test বাকি। 50,000 concurrent user লক্ষ্য এখনো প্রমাণিত নয়।
 
 ### P2-11. UI regression retest
