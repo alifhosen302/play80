@@ -22,6 +22,7 @@ final class RemoteModuleLoader {
     private static final String PUBLIC_KEY="sb_publishable_8VvDZLfwAeztWeDS2EqNBQ_nlYFwFyK";
     private static final String TAG="Play80Remote";
     private static final Object CACHE_LOCK=new Object();
+    private static final Object DOWNLOAD_LOCK=new Object();
     private static final long CHECK_INTERVAL=15L*60*1000;
     private final Context app;
     private final SharedPreferences state;
@@ -98,7 +99,22 @@ final class RemoteModuleLoader {
             if (!RemoteGameBundle.shouldCheck(now,last,CHECK_INTERVAL,shellVersion,state.getLong("last_check_shell",0))) return;
             state.edit().putLong("last_check",now).putLong("last_check_shell",shellVersion).apply();
         }
-        new Thread(this::download,"play80-module-update").start();
+        new Thread(()->{synchronized(DOWNLOAD_LOCK){download();}},"play80-module-update").start();
+    }
+
+    // Explicit refresh is serialized with the background check. The current page keeps its
+    // immutable module snapshot until the activity reloads after verification.
+    void refreshExplicitly(Runnable finished) {
+        new Thread(()->{
+            try {
+                synchronized(DOWNLOAD_LOCK) {
+                    if(signer!=null&&!allowed.isEmpty()) {
+                        state.edit().putLong("last_check",System.currentTimeMillis()).putLong("last_check_shell",shellVersion).apply();
+                        download();
+                    }
+                }
+            } finally { finished.run(); }
+        },"play80-explicit-refresh").start();
     }
 
     private void download() {

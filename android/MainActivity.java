@@ -19,7 +19,8 @@ public final class MainActivity extends Activity {
     private static final String APP_PAGE = "file:///android_asset/index.html";
     private static final int PICK_POSTER = 410;
     private WebView webView;
-    private RemoteModuleLoader remoteModules;
+    private volatile RemoteModuleLoader remoteModules;
+    private boolean refreshingModules;
     private ValueCallback<Uri[]> posterSelection;
 
     @Override
@@ -44,6 +45,10 @@ public final class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (!request.isForMainFrame()) return true;
                 android.net.Uri uri = request.getUrl();
+                if ("play80-refresh://modules".equals(uri.toString()) && APP_PAGE.equals(view.getUrl())) {
+                    refreshModules();
+                    return true;
+                }
                 return !APP_PAGE.equals(uri.toString());
             }
         });
@@ -73,6 +78,22 @@ public final class MainActivity extends Activity {
         webView.loadUrl(APP_PAGE);
         setContentView(webView);
         remoteModules.refreshForNextLaunch();
+    }
+
+    private void refreshModules() {
+        if(refreshingModules || isFinishing() || isDestroyed())return;
+        refreshingModules=true;
+        android.app.AlertDialog progress=new android.app.AlertDialog.Builder(this)
+            .setMessage("গেম আপডেট যাচাই করা হচ্ছে।").setCancelable(false).create();
+        progress.show();
+        remoteModules.refreshExplicitly(()->runOnUiThread(()->{
+            if(isFinishing()||isDestroyed())return;
+            refreshingModules=false;
+            progress.dismiss();
+            remoteModules=new RemoteModuleLoader(this);
+            webView.stopLoading();
+            webView.loadUrl(APP_PAGE);
+        }));
     }
 
     @Override

@@ -909,7 +909,7 @@
   function supportMessage(sender,at,body,outgoing=false,id=null){
     const card=document.createElement('div');card.className='p8-chat-bubble'+(outgoing?' p8-chat-outgoing':'');
     card.append(createText('small',sender+' · '+escDate(at)),createText('p',body,'p8-support-body'));
-    if(id&&String(body).startsWith('[স্ক্রিনশট সংযুক্ত] '))card.append(screenshotButton('support',id));
+    if(id&&String(body).startsWith('[স্ক্রিনশট সংযুক্ত]'))card.append(screenshotButton('support',id));
     return card;
   }
   async function sendChatMessage(body){
@@ -1775,7 +1775,7 @@
     'ডিপোজিটের নম্বর চেঞ্জ করুন':'✎','প্রোফাইল':'👤','ড্যাশবোর্ড':'▥','ইউজার দেখুন':'👥','ডিপোজিট ও উইথড্র রিকোয়েস্ট':'⇄',
     'বোনাস':'🎁','সাপোর্ট':'💬','স্টাফ অ্যাকাউন্ট':'🛡','লাইভ গেম':'🎮','টুর্নামেন্ট':'🏆',
     'গেম পরীক্ষা':'🎮','AI':'🤖','কম্পিউটার প্লেয়ার':'🤖','ডিপোজিট':'⬇','উইথড্র':'⬆','রিকোয়েস্টের ইতিহাস':'◉',
-    'পপআপ ছবি':'▣','ক্যাম্পেইন সেটিংস':'⚙','রেফার বোনাস':'🔗','টার্নওভার':'▤','লগআউট':'↪'
+    'পপআপ ছবি':'▣','ক্যাম্পেইন সেটিংস':'⚙','রেফার বোনাস':'🔗','টার্নওভার':'▤','গেম আপডেট':'↻','লগআউট':'↪'
   };
   function renderMenu(){
     const root=$('p8MenuItems');
@@ -1818,6 +1818,9 @@
       add('রিকোয়েস্টের ইতিহাস',account('history'));
       add('টার্নওভার',account('turnover'));
     }
+    if(location.protocol==='file:')add('গেম আপডেট',async()=>{
+      if(verifiedAuth&&document.body.dataset.play80Screen==='menu'&&window.confirm('গেম আপডেটের জন্য অ্যাপের পেজ রিফ্রেশ করবেন? চলমান খেলা আগে শেষ করুন।'))location.href='play80-refresh://modules';
+    });
     add('লগআউট',async()=>$('cloudSignOut').click());
     setMenuCounts(pendingRequests,unreadSupport);updateRewardDots();
   }
