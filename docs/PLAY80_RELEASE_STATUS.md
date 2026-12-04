@@ -30,6 +30,12 @@
 
 - [Asset inventory](PLAY80_ASSET_INVENTORY.md): 48 source assets, 5,038,804 bytes; nine eligible JS modules. Source inventory is not remote deployment. Pilot exact-shell 1194 only; new APK requires a matching signed envelope. No new APK published. Legacy Plinko guard present; zero legacy Plinko rounds recorded after guard installation; newer path not fully audited.
 
+### Latest pre-delivery verification
+
+- Commit `aefe47f75c9e4b104bb301315131b7ba730c3144`: remote refresh retry interval is scoped to installed shell version; five new retry lifecycle assertions and an APK-content referral absence assertion added. Build [47284732669](https://github.com/alifhosen302/play80/actions/runs/47284732669) triggered; completion and artifacts not yet verified at this snapshot. No release replaced.
+- Live read-only integrity checks: invalid wallet ranges 0, duplicate non-null operation-key groups 0, pending simulated-debit hold mismatches 0, invalid turnover ranges 0. These are snapshot invariants, not proof of correct historical game settlement or concurrent behavior.
+- Global withdrawal guard remains disabled; do not enable wagering-based restrictions on actual funds or release unverified settlement changes. No wallet, request, turnover or game odds changed in this session. Full database backup not verified. Preserve lawful claims and impartial outcomes.
+
 ### Remaining release gates
 
 1. Candidate 1194 passed the signed build and Android install/upgrade/fallback checks. Retain it for end-to-end remote delivery testing; do not confuse the private artifact with a published release.

@@ -27,6 +27,7 @@
 - Client-side score বা result-কে coin credit-এর authority করা যাবে না।
 
 ### P0-3. Withdrawal/turnover guard
+- Latest read-only consistency check: 0 invalid wallet ranges, 0 duplicate operation-key groups, 0 hold mismatches, 0 invalid turnover ranges. This does not prove all gameplay or concurrent settlement. Guard remains disabled; do not block genuine monetary claims on wagering conditions.
 - Source-specific turnover logic আছে, কিন্তু global withdrawal guard এখনও staged/disabled; সব wallet-affecting game server-authoritative না হওয়ায় end-to-end guard validation অসম্পূর্ণ।
 - অসম্পূর্ণ turnover থাকলে নতুন virtual withdrawal request তৈরি/অনুমোদন আটকে দেওয়া, completed source allowance ও pending reservation atomically হিসাব করা, rejection-এ held balance ফেরত দেওয়া এবং duplicate review আটকানো পরীক্ষা বাকি।
 - PLAY80 project rules অনুযায়ী coins non-redeemable demo currency; বাস্তব টাকা/ক্যাশ আউট নয়।
@@ -85,6 +86,7 @@
 ## P0 — প্রকাশ
 
 ### P0-12. Single APK release
+- New owner-requested candidate pipeline [47284732669](https://github.com/alifhosen302/play80/actions/runs/47284732669) initiated for commit aefe47f75c9e4b104bb301315131b7ba730c3144; no passing result/artifact yet at inspection. New shell must use an exactly compatible signed bundle; previous 1194 bundle remains unchanged.
 - Candidate versionCode 1194: permanent signing, Android 14 clean install ও in-place update CI-তে পাস।
 - Candidate এখনো GitHub Release-এ প্রকাশিত নয়; বর্তমান Release asset build 60।
 - Remote delivery, game/wallet/security gates এবং release regression শেষ হলে একই package ID/signing key দিয়ে একটিমাত্র `PLAY80.apk` প্রকাশ করতে হবে। পুরোনো release বা signing identity বদলানো যাবে না।
