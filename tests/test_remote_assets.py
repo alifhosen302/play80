@@ -28,7 +28,7 @@ class RemoteAssetsTest(unittest.TestCase):
     def test_real_package(self):
         names=modules()
         page=route_text((ROOT/"assets/index.html").read_text(encoding="utf-8"),names,html=True)
-        for name in ["play80_royal.css","play80_brand_premium.webp","forest_wallpaper.webp","dice_roll.wav","capture_return.wav","crazy_wheel_spin.wav","ludo-reference.css","tournament_block_premium.svg"]:
+        for name in ["play80_royal.css","play80_brand_premium.webp","dice_roll.wav","capture_return.wav","crazy_wheel_spin.wav","ludo-reference.css","tournament_block_premium.svg"]:
             self.assertIn(PREFIX+name,page)
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"bundle.zip"
@@ -37,6 +37,7 @@ class RemoteAssetsTest(unittest.TestCase):
                 self.assertEqual(set(z.namelist()),set(names)|{"metadata.txt"})
                 for name in names:
                     self.assertEqual(z.read(name),resource_bytes(ROOT/"assets"/name,names))
+                self.assertIn((PREFIX+"forest_wallpaper.webp").encode(),z.read("play80_game_artwork_styles.js"))
                 self.assertIn((PREFIX+"sky_flight_loop.wav").encode(),z.read("play80_game_music.js"))
                 self.assertIn((PREFIX+"crazy_show_loop.wav").encode(),z.read("play80_game_music.js"))
                 self.assertIn((PREFIX+"ludo-reference.webp").encode(),z.read("play80_ludo_reference.js"))

@@ -10,3 +10,10 @@ const history=element();api.drawHistory(history,[{cents:123},{cents:200}]);asser
 const face=api.makeLudoCubeFace('top',2,{2:[1,9]});assert.equal(face.children.length,9);assert.equal(face.children.filter(x=>x.className==='cubePip').length,2);
 const labels=[];const ctx=new Proxy({fillText(text){labels.push(text)}},{get(t,k){return k in t?t[k]:()=>{}},set(t,k,v){t[k]=v;return true}});api.drawWheel({width:300,getContext(){return ctx}},[0,2],['#000','#fff'],100);assert.deepEqual(labels,['💣','200']);
 console.log('Signed visual game renderers passed');
+
+const holder=element();api.renderLudoFinished(holder,[{seat:0,done:2},{seat:2,done:0}]);assert.equal(holder.children[0].className,'ludoFinishedCount f0 hasFinished');assert.equal(holder.children[0].children[0].textContent,'🏠2');assert.equal(holder.children[1].children[0].textContent,'');
+const colors=Array.from({length:4},()=>({hex:'#fff',light:'#eee',dark:'#111'}));
+const props={};api.paintLudoBoard({closest(){return null},style:{setProperty(k,v){props[k]=v}}},colors);assert.equal(props['--seat3-dark'],'#111');
+global.document.createElement=()=>{const e=element();e.classList={toggle(k,v){e[k]=v}};e.style.setProperty=(k,v)=>{e.style[k]=v};e.append=(...nodes)=>e.children.push(...nodes);return e;};
+const strip=element();api.renderLudoStrip(strip,[{color:'#abc',label:'Player',current:true}]);assert.equal(strip.children[0].isCurrent,true);assert.equal(strip.children[0].children[1].textContent,'Player');
+const board=element();board.querySelectorAll=()=>[];api.renderLudoFrames(board,colors.map((c,i)=>({color:c.hex,label:String(i)})));assert.equal(board.children.length,4);assert.equal(board.children[2].style.left,'60%');

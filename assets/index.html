@@ -1454,14 +1454,7 @@ const LUDO_COLOR_KEY='play80.ludo.seat.colors.v1';
 let storedLudoColors=[0,1,2,3];
 try{const c=JSON.parse(localStorage.getItem(LUDO_COLOR_KEY));if(Array.isArray(c)&&c.length===4&&new Set(c).size===4&&c.every(v=>Number.isInteger(v)&&v>=0&&v<4))storedLudoColors=c.slice()}catch(e){}
 function ludoColor(p){return LUDO_PALETTE[(ludo.colorIndices||storedLudoColors)[p]];}
-function ludoPaint(){
- const board=$('ludoBoard');if(!board)return;const shell=board.closest('.ludoBoardShell');
- for(let p=0;p<4;p++){
-  const color=ludoColor(p);board.style.setProperty('--seat'+p, color.hex);if(shell)shell.style.setProperty('--seat'+p,color.hex);
-  board.style.setProperty('--seat'+p+'-light',color.light);
-  board.style.setProperty('--seat'+p+'-dark',color.dark);
- }
-}
+function ludoPaint(){window.Play80GameRenderers.paintLudoBoard($('ludoBoard'),Array.from({length:4},(_,p)=>ludoColor(p)))}
 function ludoSetColor(seat,chosen){
  const color=Number(chosen);if(!LUDO_PALETTE[color])return;
  const old=ludo.colorIndices[seat];const existing=ludo.colorIndices.indexOf(color);
@@ -1541,16 +1534,7 @@ function updateLudoSetup(){
  $('ludoConsentWrap').classList.toggle('hidden',!active.length);
  if(active.length)$('ludoConsent').checked=false;
 }
-function renderLudoPlayerStrip(){
- const s=$('ludoPlayerStrip');s.replaceChildren();
- 
- for(const p of ludo.players){
-  const tag=document.createElement('span');tag.className='ludoPlayerTag';
-  const dot=document.createElement('span');dot.className='colorDot';dot.style.background=ludoColor(p).hex;
-  const name=document.createElement('span');name.textContent=ludoLabel(p);
-  tag.classList.toggle('isCurrent',p===turnPlayer());tag.append(dot,name);s.append(tag);
- }
-}
+function renderLudoPlayerStrip(){window.Play80GameRenderers.renderLudoStrip($('ludoPlayerStrip'),ludo.players.map(p=>({color:ludoColor(p).hex,label:ludoLabel(p),current:p===turnPlayer()})))}
 function beginLudoMatch(){
  if(!ludo.arenaBot&&hasPowerRules()&&!$('ludoConsent').checked){toast('Confirm the Power Rules with all players before starting.');return}
  hideSkillPopup();document.body.classList.add('ludo-playing');ludo.pawns=Array.from({length:4},()=>[-1,-1,-1,-1]);
@@ -1668,27 +1652,8 @@ function ludoPos(p,i){const step=ludo.pawns[p][i];if(step<0)return LUDO_HOME[p][
 function turnPlayer(){return ludo.players[ludo.turn]}
 function ludoActions(p){return ludo.pawns[p].map((steps,i)=>ludoLegal(steps,ludo.die,p,i)?i:-1).filter(i=>i>=0)}
 function escapeLudoHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderLudoBaseFrames(){
- const board=$('ludoBoard');board.querySelectorAll('.ludoBaseFrame').forEach(el=>el.remove());
- const placements=[{left:0,top:0},{left:60,top:0},{left:60,top:60},{left:0,top:60}];
- for(let p=0;p<4;p++){
-  const f=document.createElement('div');f.className='ludoBaseFrame baseFrame'+p;
-  f.style.left=placements[p].left+'%';f.style.top=placements[p].top+'%';
-  f.style.setProperty('--baseColor',ludoColor(p).hex);
-  const label=document.createElement('span');label.className='ludoBaseName';
-  label.textContent=ludo.players.includes(p)?ludoLabel(p):'';
-  f.append(label);board.append(f);
- }
-}
-function renderLudoFinished(){
- const holder=$('ludoHomeFinish');if(!holder)return;holder.replaceChildren();
- for(const p of ludo.players){
-  const done=ludo.pawns[p].filter(step=>step===56).length;
-  const indicator=document.createElement('span');indicator.className='ludoFinishedCount f'+p+(done?' hasFinished':'');
-  const count=document.createElement('span');count.textContent=done?'🏠'+done:'';
-  indicator.append(count);holder.append(indicator);
- }
-}
+function renderLudoBaseFrames(){window.Play80GameRenderers.renderLudoFrames($('ludoBoard'),Array.from({length:4},(_,p)=>({color:ludoColor(p).hex,label:ludo.players.includes(p)?ludoLabel(p):''})))}
+function renderLudoFinished(){window.Play80GameRenderers.renderLudoFinished($('ludoHomeFinish'),ludo.players.map(p=>({seat:p,done:ludo.pawns[p].filter(step=>step===56).length})))}
 function ludoDraw(){ludoPaint();renderLudoFinished();ludoCells.forEach(cell=>cell.querySelectorAll('.ludoPawn').forEach(x=>x.remove()));
  renderLudoBaseFrames();
  for(const p of ludo.players)for(let i=0;i<4;i++){

@@ -18,6 +18,42 @@ function drawHistory(host,recent){
 function flightDraw(plane,curve,p){plane.style.left=(10+65*p)+'%';plane.style.bottom=(22+54*p*p)+'%';const x=12+315*p,y=248-205*p*p;const path='M12 248 Q'+(35+80*p)+' '+(245-30*p)+' '+x.toFixed(1)+' '+y.toFixed(1);curve.setAttribute('d',path)}
 function makeLudoCubeFace(name,num,LUDO_DICE_PIP_POS){const face=document.createElement('div');face.className='cubeFace '+name;
  for(let r=1;r<=9;r++){const slot=document.createElement('span');if(LUDO_DICE_PIP_POS[num].includes(r))slot.className='cubePip';face.appendChild(slot);}return face;}
-const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace});
+function paintLudoBoard(board,colors){
+ if(!board)return;const shell=board.closest('.ludoBoardShell');
+ for(let p=0;p<4;p++){
+  const color=colors[p];board.style.setProperty('--seat'+p,color.hex);if(shell)shell.style.setProperty('--seat'+p,color.hex);
+  board.style.setProperty('--seat'+p+'-light',color.light);
+  board.style.setProperty('--seat'+p+'-dark',color.dark);
+ }
+}
+function renderLudoStrip(host,players){
+ host.replaceChildren();
+ for(const p of players){
+  const tag=document.createElement('span');tag.className='ludoPlayerTag';
+  const dot=document.createElement('span');dot.className='colorDot';dot.style.background=p.color;
+  const name=document.createElement('span');name.textContent=p.label;
+  tag.classList.toggle('isCurrent',p.current);tag.append(dot,name);host.append(tag);
+ }
+}
+function renderLudoFrames(board,seats){
+ board.querySelectorAll('.ludoBaseFrame').forEach(el=>el.remove());
+ const placements=[{left:0,top:0},{left:60,top:0},{left:60,top:60},{left:0,top:60}];
+ for(let p=0;p<4;p++){
+  const f=document.createElement('div');f.className='ludoBaseFrame baseFrame'+p;
+  f.style.left=placements[p].left+'%';f.style.top=placements[p].top+'%';
+  f.style.setProperty('--baseColor',seats[p].color);
+  const label=document.createElement('span');label.className='ludoBaseName';label.textContent=seats[p].label;
+  f.append(label);board.append(f);
+ }
+}
+function renderLudoFinished(holder,players){
+ if(!holder)return;holder.replaceChildren();
+ for(const p of players){
+  const indicator=document.createElement('span');indicator.className='ludoFinishedCount f'+p.seat+(p.done?' hasFinished':'');
+  const count=document.createElement('span');count.textContent=p.done?'🏠'+p.done:'';
+  indicator.append(count);holder.append(indicator);
+ }
+}
+const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.Play80GameRenderers=api;
 })(globalThis);
