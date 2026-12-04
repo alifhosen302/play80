@@ -96,3 +96,7 @@
 
 - Shared modules, small bounded APIs, typed/versioned contracts, deterministic regression fixtures, lazy loading, immutable cacheable assets, and measured performance improvements are preferred to duplicated logic or wholesale rewrites. Keep animation frame work local; server requests are for state and authoritative validation, not every rendered frame. Use reconnect backoff and a bounded polling fallback. No performance claim without a measured baseline and repeatable comparison.
 - Game catalog entries, client game screens and proposed game inventory are distinct counts. Reconcile by stable game ID before claiming completion; enabled does not equal tested. No unverified releases or blanket activation. Preserve the current tested APK as rollback until full gates pass. Same-app routine publication authorization does not waive those gates.
+
+### সাময়িক Referral নীতি — ৪ ডিসেম্বর ২০২৬
+
+- Referral page-এ শুধু `রেফারেল লিংক` শিরোনাম ও বন্ধ থাকার তথ্য থাকবে; URL/code, copy/share এবং signup referral input থাকবে না। নতুন referral attribution বন্ধ রাখতে হবে; আগের অর্জিত referral claims, daily bonus, first bonus ও audit history অক্ষত। সাধারণ signup অপরিবর্তিত। Owner-এর নতুন অনুমতি ছাড়া পুনরায় চালু নয়। Generic APK download এবং multiplayer room invites এই referral feature নয়।

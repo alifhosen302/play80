@@ -420,6 +420,10 @@ try:
   page.get_by_role('button',name='রেফার বোনাস',exact=True).click()
   page.get_by_text('সফল রেফার ২টি').wait_for()
   assert page.get_by_label('PLAY80 আমন্ত্রণ লিংক').input_value().endswith('?ref=example_player')
+  assert page.get_by_text('রেফারেল লিংক',exact=True).is_visible()
+  assert page.locator('[aria-label="PLAY80 আমন্ত্রণ লিংক"]').count()==0
+  assert page.get_by_role('button',name='লিংক কপি করুন',exact=True).count()==0
+  assert page.get_by_role('button',name='আমন্ত্রণ শেয়ার করুন',exact=True).count()==0
   assert page.locator('.p8-referral-row').count()==2
   page.locator('.p8-referral-row').first.get_by_role('button',name='ক্লেইম',exact=True).click()
   page.wait_for_function("document.querySelectorAll('.p8-referral-row').length === 1")

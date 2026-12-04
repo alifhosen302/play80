@@ -6,7 +6,6 @@
   const BASE = 'https://suhpmjqrcqkzaslptpca.supabase.co';
   const KEY = 'sb_publishable_8VvDZLfwAeztWeDS2EqNBQ_nlYFwFyK';
   const STORAGE = 'play80.secure_account.v1';
-  const APK_DOWNLOAD = 'https://suhpmjqrcqkzaslptpca.supabase.co/functions/v1/play80-invite';
   const $ = (id) => document.getElementById(id);
   let menuReady=false;
   let session = null, profile = null, balance = null, verifiedAuth = false, signupRoleIntent = 'player';
@@ -89,8 +88,8 @@
     if(menuReady && on){renderMenu();syncFooter();}
     if(menuReady)renderIdentity();
     if(menuReady && !on){
-      setMenuCounts(0,0);turnoverList.replaceChildren();rewardData=null;referralLink.value='';referralTotal.textContent='';
-      copyNote.textContent='';countdown.textContent='—';claim.hidden=true;
+      setMenuCounts(0,0);turnoverList.replaceChildren();rewardData=null;referralTotal.textContent='';
+      countdown.textContent='—';claim.hidden=true;
       firstCreditEligible=false;showFirstCreditOffer();
       dailyStatus.textContent='';referralStatus.textContent='';nextRewardCheck=0;renderDailyClaim();renderReferralClaims();
       $('p8MyMessages').replaceChildren();$('p8OwnerInboxList').replaceChildren();
@@ -276,12 +275,6 @@
     if(!email||!/^[0-9]{6}$/.test(password))throw Error('ইমেইল ও ছয় সংখ্যার PIN লিখুন।');
     const username=$('cloudRegistrationUsername')?.value.trim().toLowerCase();
     if(!/^[a-z0-9_]{3,24}$/.test(username||''))throw Error('৩–২৪ অক্ষরের একটি ইউজারনেম দিন। ইংরেজি অক্ষর, সংখ্যা ও _ ব্যবহার করুন।');
-    const referralInput=signupRoleIntent==='player'?$('p8SignupReferral').value.trim():'';
-    let referralCode=referralInput.toLowerCase();
-    if(referralInput.startsWith('https://')){
-      try{referralCode=new URL(referralInput).searchParams.get('ref')?.toLowerCase()||'';}catch(_){referralCode='';}
-    }
-    if(referralInput&&!/^[a-z0-9_]{3,24}$/.test(referralCode))throw Error('সঠিক রেফার কোড বা আমন্ত্রণ লিংক লিখুন।');
     const phone=$('p8SignupPhone').value.trim().replace(/[\s-]/g,'');
     const fullName=$('p8SignupFullName').value.trim();
     const address=$('p8SignupAddress').value.trim();
@@ -301,7 +294,7 @@
     }
     let data;
     try{
-      data=await auth('signup','POST',{email,password,data:{username,display_name:fullName,full_name:fullName,phone_number:phone,address,...(referralCode?{play80_referral:referralCode}:{})}});
+      data=await auth('signup','POST',{email,password,data:{username,display_name:fullName,full_name:fullName,phone_number:phone,address}});
     }catch(e){
       if(e.name==='TypeError'||e.name==='AbortError')throw Error('অনুরোধের উত্তর পাওয়া যায়নি। আগে ইমেইলের ইনবক্স ও স্প্যাম দেখুন। যাচাইয়ের ইমেইল পেলে সেটি খুলুন।');
       if(e.message?.includes('45 seconds')||e.message?.includes('rate limit')||e.code==='over_email_send_rate_limit'){
@@ -784,7 +777,6 @@
     const emailGroup=$('cloudLoginEmail').closest('.formGroup'),pinGroup=$('cloudLoginPassword').closest('.formGroup');
     if(signup&&$('p8SignupConfirmPIN')){emailGroup.after(regName);$('p8SignupConfirmPIN').closest('.formGroup').before(pinGroup);}
     else emailGroup.after(pinGroup);
-    $('p8SignupReferral')?.closest('.formGroup').classList.toggle('hidden',!signup||owner);
     regName.classList.toggle('hidden',!signup);
     $('p8RegistrationFields')?.classList.toggle('hidden',!signup);
     $('cloudRegister').classList.toggle('hidden',!signup);
@@ -814,7 +806,6 @@
   regFields.innerHTML=`<div class="formGroup"><label for="p8SignupPhone">Mobile number</label><input id="p8SignupPhone" inputmode="tel" autocomplete="tel" maxlength="18" placeholder="01XXXXXXXXX" required></div>
     <div class="formGroup"><label for="p8SignupFullName">Full name</label><input id="p8SignupFullName" maxlength="100" autocomplete="name" placeholder="Full legal name" required></div>
     <div class="formGroup"><label for="p8SignupAddress">Address</label><textarea id="p8SignupAddress" maxlength="250" autocomplete="street-address" placeholder="Full address" rows="3" required></textarea></div>
-    <div class="formGroup"><label for="p8SignupReferral">রেফার কোড বা আমন্ত্রণ লিংক (ঐচ্ছিক)</label><input id="p8SignupReferral" maxlength="240" autocapitalize="none" autocomplete="off"></div>
     <div class="formGroup"><label for="p8SignupConfirmPIN">Confirm six-digit PIN</label><input id="p8SignupConfirmPIN" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="●●●●●●" required></div>`;
   $('cloudLoginPassword').closest('.formGroup').after(regFields);
   regFields.classList.add('hidden');
@@ -1397,40 +1388,11 @@
   bonusCard.hidden=true;
   ownBonus.append(bonusCard,dailyTitle,daily,dailyList,dailyStatus,firstBonusRow,claim);
   showFirstCreditOffer();
-  const referralLink=document.createElement('input');referralLink.readOnly=true;
-  referralLink.setAttribute('aria-label','PLAY80 আমন্ত্রণ লিংক');
-  const copyNote=createText('p','');copyNote.setAttribute('role','status');
   const referralTotal=createText('p','');
   const referralList=createText('div','','p8-referral-list');
   referralList.style.cssText='display:grid;gap:6px';
   const referralStatus=createText('p','');referralStatus.setAttribute('role','status');
-  const shareButton=makeButton('আমন্ত্রণ শেয়ার করুন',async()=>{
-    if(!referralLink.value)return;
-    const message='PLAY80 অ্যাকাউন্ট খুলতে সাইন আপে রেফার কোড '+rewardData.referral_code+' লিখুন।';
-    if(/\bwv\b/.test(navigator.userAgent)&&location.protocol==='file:'){
-      location.href='play80-share://invite?text='+encodeURIComponent(message+'\n'+referralLink.value);
-      return;
-    }
-    if(navigator.share){
-      try{await navigator.share({title:'PLAY80',text:message,url:referralLink.value});return;}
-      catch(error){if(error.name==='AbortError')return;}
-    }
-    await copyReferral(message+'\n'+referralLink.value);
-  });
-  async function copyReferral(value){
-    if(!value)return;
-    try{
-      if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);}
-      else throw Error('Clipboard unavailable');
-      copyNote.textContent='কপি হয়েছে।';
-    }catch(_){
-      referralLink.select();
-      copyNote.textContent='আমন্ত্রণ লিংকটি চেপে ধরে কপি করুন।';
-    }
-  }
-  const copyButton=makeButton('লিংক কপি করুন',()=>copyReferral(referralLink.value),true);
-  referral.append(createText('h2','রেফার বোনাস'),createText('p','আপনার লিংক বা কোড দিয়ে নতুন প্লেয়ার অ্যাকাউন্ট খুলে ইমেইল যাচাই করলে আপনি ৫০০ ভার্চুয়াল কয়েন পাবেন।'),
-    referralLink,shareButton,copyButton,copyNote,referralTotal,referralList,referralStatus);
+  referral.append(createText('h2','রেফারেল লিংক'),createText('p','রেফারেল লিংক, কপি ও শেয়ার আপাতত বন্ধ।'),referralTotal,referralList,referralStatus);
   let rewardData=null, rewardRefresh=false, dailyClaimBusy=false, referralClaimBusy=false, nextRewardCheck=0, serverOffset=0;
   function renderDailyClaim(){
     const periods=Array.isArray(rewardData?.pending_periods)?rewardData.pending_periods:[];
@@ -1490,7 +1452,6 @@
   function applyRewardData(data){
     rewardData=data;
     if(data){
-      referralLink.value=data.referral_code?APK_DOWNLOAD+'?ref='+encodeURIComponent(data.referral_code):'';
       referralTotal.textContent='সফল রেফার '+Number(data.referral_count||0).toLocaleString('bn-BD')+'টি';
       const serverTime=Date.parse(data.server_at);
       serverOffset=Number.isFinite(serverTime)?serverTime-Date.now():0;
