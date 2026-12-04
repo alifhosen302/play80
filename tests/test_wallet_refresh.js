@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const src=fs.readFileSync('assets/play80_online.js','utf8');
+const start=src.indexOf('  async function refreshServerWallet(){'),end=src.indexOf('  async function loadAccount(){',start);
+assert.ok(start>=0&&end>start);
+assert.ok(src.includes("cache:method==='GET'&&path.startsWith('/rest/v1/demo_wallets?')?'no-store':'default'"));
+const reads=[],applied=[];
+const context={verifiedAuth:true,session:{user:{id:'test-a'}},document:{hidden:false},walletRefreshBusy:false,walletRefreshPending:false,walletReadVersion:0,db(path){return new Promise(resolve=>reads.push({path,resolve}));},applyServerWallet(user,rows,version){if(user===context.session?.user?.id&&version===context.walletReadVersion)applied.push(rows[0].balance);},$:()=>({closest:()=>({setAttribute(){}})})};
+vm.createContext(context);vm.runInContext(src.slice(start,end),context);
+(async()=>{
+ const first=context.refreshServerWallet();
+ assert.equal(reads.length,1);
+ await context.refreshServerWallet();await context.refreshServerWallet();
+ assert.equal(reads.length,1);
+ reads[0].resolve([{balance:100,held_balance:0}]);await first;
+ assert.equal(reads.length,2,'An invalidation received while reading must trigger another read');
+ reads[1].resolve([{balance:150,held_balance:0}]);await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(applied,[100,150]);assert.equal(context.walletRefreshBusy,false);
+ const second=context.refreshServerWallet();await context.refreshServerWallet();
+ context.verifiedAuth=false;context.session=null;
+ reads[2].resolve([{balance:200,held_balance:0}]);await second;
+ assert.equal(reads.length,3,'No new authenticated reads after sign-out');assert.deepEqual(applied,[100,150]);
+ console.log('Wallet refresh coalescing, no-cache reads and sign-out regression passed');
+})().catch(err=>{console.error(err);process.exitCode=1});

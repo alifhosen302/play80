@@ -44,7 +44,7 @@
     const controller=(path.endsWith('/play80_flight_wallet')||isSignup||checkingAuth||signingIn)?new AbortController():null;
     const timeout=controller?setTimeout(()=>controller.abort(),isSignup?25000:signingIn?12000:6500):null;
     let res;
-    try{res=await fetch(BASE+path,{method,headers,signal:controller?.signal,body:payload!==null?JSON.stringify(payload):undefined});}
+    try{res=await fetch(BASE+path,{method,headers,cache:method==='GET'&&path.startsWith('/rest/v1/demo_wallets?')?'no-store':'default',signal:controller?.signal,body:payload!==null?JSON.stringify(payload):undefined});}
     finally{if(timeout)clearTimeout(timeout);}
     let data;try{data=await res.json();}catch(_){data=null;}
     if(!res.ok){let err=new Error(data?.msg||data?.message||data?.error_description||data?.error||('Request failed ('+res.status+')'));err.code=data?.code||data?.error_code||'';err.status=res.status;throw err;}
@@ -107,7 +107,7 @@
     if(menuReady)void refreshLiveNotice();
   }
   let accountLoadVersion=0, firstCreditEligible=false, firstBonusRow=null;
-  let walletReadVersion=0,walletOwner=null,walletRefreshBusy=false;
+  let walletReadVersion=0,walletOwner=null,walletRefreshBusy=false,walletRefreshPending=false;
   // Realtime only invalidates the displayed wallet; authenticated REST remains authoritative.
   let walletWatch=null;
   function stopWalletWatch(){
@@ -194,7 +194,10 @@
     return row;
   };
   async function refreshServerWallet(){
-    if(walletRefreshBusy||!verifiedAuth||!session?.user?.id||document.hidden)return;
+    if(!verifiedAuth||!session?.user?.id||document.hidden)return;
+    // Retain an invalidation received during an outstanding read rather than
+    // discarding it. Only authenticated, authoritative wallet rows are rendered.
+    if(walletRefreshBusy){walletRefreshPending=true;return;}
     walletRefreshBusy=true;
     const user=session.user.id,version=++walletReadVersion;
     try{
@@ -202,7 +205,13 @@
       applyServerWallet(user,rows,version);
     }catch(_){
       if(verifiedAuth&&session?.user?.id===user&&version===walletReadVersion)$('headerCoins').closest('.walletBadge')?.setAttribute('data-wallet-stale','');
-    }finally{walletRefreshBusy=false;}
+    }finally{
+      walletRefreshBusy=false;
+      if(walletRefreshPending){
+        walletRefreshPending=false;
+        void refreshServerWallet();
+      }
+    }
   }
   async function loadAccount(){
     if(!session||!verifiedAuth)return;
