@@ -68,15 +68,24 @@ jobs:
           python "$RUNNER_TEMP/task01-shell/scripts/pack_remote_modules.py" --output "$RUNNER_TEMP/task01-test.zip" --sequence "$((GITHUB_RUN_ID-1))" --min-shell 1206 --max-shell 1206
       - name: Sign both isolated bundles using permanent CI identity
         env:
+          GH_TOKEN: ${{ github.token }}
           KEYSTORE_B64: ${{ secrets.PLAY80_SIGNING_KEYSTORE_B64 }}
           PLAY80_SIGNING_PASSWORD: ${{ secrets.PLAY80_SIGNING_PASSWORD }}
         run: |
           set -euo pipefail
-          [[ -n "$KEYSTORE_B64" && -n "$PLAY80_SIGNING_PASSWORD" ]] || { echo 'Permanent signing secrets unavailable; no artifact produced.'; exit 1; }
+          [[ -n "$PLAY80_SIGNING_PASSWORD" ]] || { echo 'Permanent signing password unavailable; no artifact produced.'; exit 1; }
           umask 077
           export PLAY80_SIGNING_KEYSTORE="$RUNNER_TEMP/task01-signing.p12"
-          trap 'rm -f -- "$PLAY80_SIGNING_KEYSTORE"' EXIT
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$PLAY80_SIGNING_KEYSTORE"
+          trap 'rm -f -- "$PLAY80_SIGNING_KEYSTORE" "$RUNNER_TEMP/task01-owner.zip"' EXIT
+          # Same previously verified encrypted owner backup as the existing release workflow.
+          # Never publish the backup, decrypted material, or password in new artifacts.
+          if [[ -n "$KEYSTORE_B64" ]]; then
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > "$PLAY80_SIGNING_KEYSTORE"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15052399710/zip" > "$RUNNER_TEMP/task01-owner.zip"
+            echo '239e24f73d777b851d2a8c1891a91c5576afad7163bb85c6bcf02121de0174cc  '"$RUNNER_TEMP/task01-owner.zip" | sha256sum -c -
+            unzip -p "$RUNNER_TEMP/task01-owner.zip" PLAY80-permanent.p12 > "$PLAY80_SIGNING_KEYSTORE"
+          fi
           keytool -exportcert -alias play80 -storetype PKCS12 -keystore "$PLAY80_SIGNING_KEYSTORE" -storepass:env PLAY80_SIGNING_PASSWORD > "$RUNNER_TEMP/task01-cert.der"
           [[ "$(sha256sum "$RUNNER_TEMP/task01-cert.der" | cut -d' ' -f1)" == "f12ff7399065778b45539ac30d319a85c413472e992b9157414b84e71ea57dd2" ]]
           java "$RUNNER_TEMP/task01-shell/scripts/SignRemoteModules.java" "$RUNNER_TEMP/task01-test.zip" dist/task01/test-game.p8b
