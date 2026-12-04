@@ -1,1 +1,1 @@
-Isolated Task 02 test APK only. Same package ID and permanent signing certificate.
+Historical Task 02 QA build marker. Automatic test targeting is disabled; workflow_dispatch task02_test is explicit.

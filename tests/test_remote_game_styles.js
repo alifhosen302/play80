@@ -3,7 +3,7 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync('assets/index.html','utf8');
 const allow=fs.readFileSync('android/remote_modules.txt','utf8').trim().split(/\r?\n/);
-for(const [name,count,ids] of [['play80_game_interior_styles.js',3,['cwStudioUpdate','p8GameInteriorDesign','p8GamePerformance']],['play80_game_scene_styles.js',17,[]],['play80_main_menu_styles.js',1,[]],['play80_tournament_catalog_styles.js',1,[]]]){
+for(const [name,count,ids] of [['play80_game_interior_styles.js',3,['cwStudioUpdate','p8GameInteriorDesign','p8GamePerformance']],['play80_game_scene_styles.js',17,[]],['play80_main_menu_styles.js',1,[]],['play80_tournament_catalog_styles.js',1,[]],["play80_game_base_styles.js",1,[]],["play80_ludo_setup_base_styles.js",1,[]],["play80_game_library_styles.js",1,[]],["play80_ludo_dice_base_styles.js",1,[]],["play80_ludo_board_base_styles.js",1,[]],["play80_ludo_board_finish_styles.js",1,[]],["play80_game_pawn_styles.js",1,[]],["play80_game_artwork_styles.js",1,[]],["play80_arcade_stage_styles.js",1,[]],["play80_flight_show_styles.js",1,[]],["play80_ludo_turn_styles.js",1,[]],["play80_support_bubbles_styles.js",1,[]],["play80_account_summary_styles.js",1,[]]]){
  assert.equal(allow.filter(n=>n===name).length,1);
  assert.equal(html.split('<script src="'+name+'"></script>').length,2);
  const rendered=[]; const anchor={parentNode:{insertBefore(node,reference){assert.equal(reference,anchor);rendered.push(node);}}};

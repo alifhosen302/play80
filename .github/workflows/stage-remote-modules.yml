@@ -48,6 +48,19 @@ on:
       - 'assets/tournament_puzzle_premium.svg'
       - 'assets/tournament_subway_original.svg'
       - 'assets/tournament_temple_original.svg'
+      - 'assets/play80_game_base_styles.js'
+      - 'assets/play80_ludo_setup_base_styles.js'
+      - 'assets/play80_game_library_styles.js'
+      - 'assets/play80_ludo_dice_base_styles.js'
+      - 'assets/play80_ludo_board_base_styles.js'
+      - 'assets/play80_ludo_board_finish_styles.js'
+      - 'assets/play80_game_pawn_styles.js'
+      - 'assets/play80_game_artwork_styles.js'
+      - 'assets/play80_arcade_stage_styles.js'
+      - 'assets/play80_flight_show_styles.js'
+      - 'assets/play80_ludo_turn_styles.js'
+      - 'assets/play80_support_bubbles_styles.js'
+      - 'assets/play80_account_summary_styles.js'
   workflow_dispatch:
     inputs:
       shell_version:

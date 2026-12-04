@@ -41,3 +41,16 @@ tournament_memory_premium.svg
 tournament_puzzle_premium.svg
 tournament_subway_original.svg
 tournament_temple_original.svg
+play80_game_base_styles.js
+play80_ludo_setup_base_styles.js
+play80_game_library_styles.js
+play80_ludo_dice_base_styles.js
+play80_ludo_board_base_styles.js
+play80_ludo_board_finish_styles.js
+play80_game_pawn_styles.js
+play80_game_artwork_styles.js
+play80_arcade_stage_styles.js
+play80_flight_show_styles.js
+play80_ludo_turn_styles.js
+play80_support_bubbles_styles.js
+play80_account_summary_styles.js
