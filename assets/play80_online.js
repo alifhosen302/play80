@@ -885,6 +885,7 @@
     <button class="smallAction" type="button" id="p8MyMessagesRefresh">রিফ্রেশ</button>
     <button class="smallAction" type="button" id="p8RequestDeletion">অ্যাকাউন্ট মুছতে অনুরোধ</button></div>`;
   $('cloudRequests').parentElement.append(accountSupport);
+  window.Play80UILayout?.applyChrome(document);
   let supportSignature='',supportLoading=false, supportSending=false,activeOwnerThread=null,customerThreadOpen=false;
   function showCustomerSupportThread(open){
     customerThreadOpen=!!open;

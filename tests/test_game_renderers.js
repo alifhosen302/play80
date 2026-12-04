@@ -17,3 +17,6 @@ const props={};api.paintLudoBoard({closest(){return null},style:{setProperty(k,v
 global.document.createElement=()=>{const e=element();e.classList={toggle(k,v){e[k]=v}};e.style.setProperty=(k,v)=>{e.style[k]=v};e.append=(...nodes)=>e.children.push(...nodes);return e;};
 const strip=element();api.renderLudoStrip(strip,[{color:'#abc',label:'Player',current:true}]);assert.equal(strip.children[0].isCurrent,true);assert.equal(strip.children[0].children[1].textContent,'Player');
 const board=element();board.querySelectorAll=()=>[];api.renderLudoFrames(board,colors.map((c,i)=>({color:c.hex,label:String(i)})));assert.equal(board.children.length,4);assert.equal(board.children[2].style.left,'60%');
+
+const track=Array.from({length:52},(_,i)=>[i,0]),home=[[ [1,2] ]],lanes=[[ [6,7] ]],offsets=[13];assert.deepEqual(api.ludoBoardPosition(0,0,-1,home,track,lanes,offsets),[1,2]);assert.deepEqual(api.ludoBoardPosition(0,0,50,home,track,lanes,offsets),[11,0]);assert.deepEqual(api.ludoBoardPosition(0,0,51,home,track,lanes,offsets),[6,7]);assert.deepEqual(api.ludoBoardPosition(0,0,56,home,track,lanes,offsets),[7,7]);
+const dealer=element(),player=element(),score=element();api.renderCardHands(dealer,player,score,['A♠','🂠'],['K♠'],'Player 10 • Dealer ?');assert.deepEqual(dealer.children.map(c=>c.textContent),['A♠','🂠']);assert.equal(score.textContent,'Player 10 • Dealer ?');

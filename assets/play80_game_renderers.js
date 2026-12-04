@@ -54,6 +54,13 @@ function renderLudoFinished(holder,players){
   indicator.append(count);holder.append(indicator);
  }
 }
-const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished});
+function ludoBoardPosition(p,i,step,home,track,lanes,offsets){if(step<0)return home[p][i];if(step<51)return track[(offsets[p]+step)%52];if(step<=55)return lanes[p][step-51];return [7,7];}
+function renderCardHands(dealer,player,scores,dealerFaces,playerFaces,scoreText){
+ for(const [host,faces] of [[dealer,dealerFaces],[player,playerFaces]]){
+  host.replaceChildren(...faces.map(face=>{const card=document.createElement('span');card.className='arcadeCardFace';card.textContent=face;return card;}));
+ }
+ scores.textContent=scoreText;
+}
+const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished,ludoBoardPosition,renderCardHands});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.Play80GameRenderers=api;
 })(globalThis);

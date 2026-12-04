@@ -13,7 +13,10 @@ const config=Object.freeze({
  menuOrder:Object.freeze([]),
  quickOrder:Object.freeze([]),
  gameLabels:Object.freeze({}),
- menuLabels:Object.freeze({})
+ menuLabels:Object.freeze({}),
+ footerOrder:Object.freeze([]),
+ footerLabels:Object.freeze({}),
+ staticLabels:Object.freeze({})
 });
 const safeText=(value,limit=120)=>typeof value==='string'&&value.trim()&&value.length<=limit&&!/[\u0000-\u001f\u007f]/.test(value);
 function translated(value,table=config.translations){
@@ -37,6 +40,33 @@ function applyMenu(root,quick){
   }
  }
 }
+// Only named, static chrome is editable; never translate user messages, balances, errors or legal disclosures.
+const STATIC_CHROME=Object.freeze([
+ ['gameSearch','placeholder'],['gameSearch','aria-label'],
+ ['#p8SupportSessions h3','textContent'],['#p8SupportThread .p8-support-thread-head strong','textContent'],
+ ['p8SupportListRefresh','textContent'],['p8MyMessagesRefresh','textContent'],
+ ['p8SupportText','placeholder'],['p8SupportText','aria-label'],
+ ['p8SendMessage','textContent'],['p8SupportBack','aria-label']
+]);
+function applyChrome(doc,labels=config.staticLabels){
+ for(const [selector,attr] of STATIC_CHROME){
+  const node=selector.startsWith('#')?doc.querySelector(selector):doc.getElementById(selector);
+  const key=selector+':'+attr;
+  if(!node||!Object.prototype.hasOwnProperty.call(labels,key)||!safeText(labels[key]))continue;
+  if(attr==='textContent')node.textContent=labels[key];else node.setAttribute(attr,labels[key]);
+ }
+}
+function footerKey(node){return node.dataset.p8Footer||node.dataset.open||'';}
+function applyFooter(doc,order=config.footerOrder,labels=config.footerLabels){
+ const nav=doc.querySelector('.footerNav');if(!nav)return;
+ rankChildren(nav,order,footerKey);
+ for(const node of Array.from(nav.children)){
+  const key=footerKey(node);
+  if(!Object.prototype.hasOwnProperty.call(labels,key)||!safeText(labels[key]))continue;
+  const textNodes=Array.from(node.childNodes).filter(n=>n.nodeType===3&&n.textContent.trim());
+  if(textNodes.length===1)textNodes[0].textContent=labels[key];
+ }
+}
 function applyStatic(doc){
  const grid=doc.querySelector('#screen-home .homeGameGrid');
  rankChildren(grid,config.gameOrder,node=>node.dataset.gameId);
@@ -45,8 +75,9 @@ function applyStatic(doc){
   if(label&&Object.prototype.hasOwnProperty.call(config.gameLabels,key)&&safeText(config.gameLabels[key]))label.textContent=config.gameLabels[key];
  }
  const tabs=doc.querySelector('.play80TopTabs');rankChildren(tabs,config.tabOrder,node=>node.dataset.mainTab);
+ applyFooter(doc);applyChrome(doc);
 }
-const api=Object.freeze({language:config.language==='bn'?'bn':'en',translate:translated,rankChildren,applyMenu,applyStatic});
+const api=Object.freeze({language:config.language==='bn'?'bn':'en',translate:translated,rankChildren,applyMenu,applyStatic,applyChrome,applyFooter});
 if(typeof module==='object'&&module.exports)module.exports=api;
 else{root.Play80UILayout=api;applyStatic(document);}
 })(globalThis);

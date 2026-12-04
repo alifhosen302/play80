@@ -6,3 +6,9 @@ assert.deepEqual(p.children,[b,a,c]);assert.equal(a.hidden,true);assert.equal(b.
 api.rankChildren(p,[],x=>x.id);assert.deepEqual(p.children,[b,a,c]);
 assert.equal(api.translate('Game Rules'),'Game Rules');assert.equal(api.translate('Game Rules',{'Game Rules':'খেলার নিয়ম'}),'খেলার নিয়ম');assert.equal(api.translate('Game Rules',{'Game Rules':'\u0000'}),'Game Rules');
 assert.equal(api.translate('toString',{}),'toString');console.log('Signed layout order, existing handlers and exact-text translations passed');
+
+const tn={nodeType:3,textContent:'Menu'},icon={nodeType:1,textContent:'☰'},menu={dataset:{open:'menu'},childNodes:[icon,tn],hidden:true},games={dataset:{open:'home'},childNodes:[{nodeType:3,textContent:'Games'}],disabled:true};
+const nav={children:[games,menu],append(...nodes){this.children=nodes;}};
+api.applyFooter({querySelector:()=>nav},['menu','home'],{menu:'মেনু'});assert.deepEqual(nav.children,[menu,games]);assert.equal(tn.textContent,'মেনু');assert.equal(icon.textContent,'☰');assert.equal(menu.hidden,true);assert.equal(games.disabled,true);
+const field={setAttribute(k,v){this[k]=v;}},message={textContent:'unchanged'},send={textContent:'Send',disabled:true};
+api.applyChrome({getElementById:id=>({p8SupportText:field,p8SendMessage:send,p8MyMessages:message})[id],querySelector:()=>null},{'p8SupportText:placeholder':'Write here','p8SendMessage:textContent':'Send message','p8MyMessages:textContent':'forbidden'});assert.equal(field.placeholder,'Write here');assert.equal(send.textContent,'Send message');assert.equal(send.disabled,true);assert.equal(message.textContent,'unchanged');

@@ -1648,7 +1648,7 @@ function ludoMovePriority(p,i,die){
 function ludoChooseMove(p,legal){
  return legal.reduce((best,i)=>ludoMovePriority(p,i,ludo.die)>ludoMovePriority(p,best,ludo.die)?i:best,legal[0]);
 }
-function ludoPos(p,i){const step=ludo.pawns[p][i];if(step<0)return LUDO_HOME[p][i];if(step<51)return LUDO_TRACK[(START_OFFSETS[p]+step)%52];if(step<=55)return LUDO_LANES[p][step-51];return [7,7]}
+function ludoPos(p,i){return window.Play80GameRenderers.ludoBoardPosition(p,i,ludo.pawns[p][i],LUDO_HOME,LUDO_TRACK,LUDO_LANES,START_OFFSETS)}
 function turnPlayer(){return ludo.players[ludo.turn]}
 function ludoActions(p){return ludo.pawns[p].map((steps,i)=>ludoLegal(steps,ludo.die,p,i)?i:-1).filter(i=>i>=0)}
 function escapeLudoHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -2533,7 +2533,7 @@ else if(g==='keno'&&name==='draw'){if(arc.selected.length!==4){toast('Select exa
 }
 function arScore(hand){let total=hand.reduce((n,c)=>n+(c===1?11:Math.min(10,c)),0);for(const c of hand)if(c===1&&total>21)total-=10;return total}
 function arFace(c){return (['','A','2','3','4','5','6','7','8','9','10','J','Q','K'][c])+'♠'}
-function arBjShow(open){$('bjDealer').innerHTML=arc.dealer.map((c,i)=>'<span class="arcadeCardFace">'+(!open&&i===1?'🂠':arFace(c))+'</span>').join('');$('bjPlayer').innerHTML=arc.player.map(c=>'<span class="arcadeCardFace">'+arFace(c)+'</span>').join('');$('bjScores').textContent='Player '+arScore(arc.player)+(open?' • Dealer '+arScore(arc.dealer):' • Dealer ?')}
+function arBjShow(open){window.Play80GameRenderers.renderCardHands($('bjDealer'),$('bjPlayer'),$('bjScores'),arc.dealer.map((c,i)=>!open&&i===1?'🂠':arFace(c)),arc.player.map(arFace),'Player '+arScore(arc.player)+(open?' • Dealer '+arScore(arc.dealer):' • Dealer ?'))}
 function arPickInGame(e){if(screen!=='arcade'||['cups','apples','mines','scratch'].includes(arc.game))return;let el=e.target.closest('[data-ar-color],[data-ar-stake],[data-cup],[data-apple],[data-mine],[data-keno],[data-scratch]');if(!el||!arc.game)return;
 if(interactiveArcadeGames.has(arc.game)){
  const selector={apples:'apple',mines:'mine',scratch:'scratch'}[arc.game];
