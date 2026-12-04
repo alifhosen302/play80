@@ -105,6 +105,11 @@ final class RemoteGameBundle {
         return out.toString();
     }
 
+    // A newly installed shell must not inherit an older shell's retry delay.
+    static boolean shouldCheck(long now,long last,long interval,long shell,long lastShell) {
+        return shell!=lastShell || last<=0 || now<last || now-last>=interval;
+    }
+
     static boolean canAccept(long sequence, String digest, long previous, String previousDigest) {
         return sequence > previous || (sequence == previous && digest.equals(previousDigest));
     }

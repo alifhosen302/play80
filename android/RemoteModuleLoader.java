@@ -95,8 +95,8 @@ final class RemoteModuleLoader {
         if (signer==null || allowed.isEmpty()) return;
         synchronized(CACHE_LOCK) {
             long now=System.currentTimeMillis(),last=state.getLong("last_check",0);
-            if (now>=last && now-last<CHECK_INTERVAL) return;
-            state.edit().putLong("last_check",now).apply();
+            if (!RemoteGameBundle.shouldCheck(now,last,CHECK_INTERVAL,shellVersion,state.getLong("last_check_shell",0))) return;
+            state.edit().putLong("last_check",now).putLong("last_check_shell",shellVersion).apply();
         }
         new Thread(this::download,"play80-module-update").start();
     }

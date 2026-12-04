@@ -51,6 +51,11 @@ public class RemoteGameBundleTest {
         ok(RemoteGameBundle.canAccept(10,"a",10,"a"));
         ok(!RemoteGameBundle.canAccept(10,"b",10,"a"));
         ok(!RemoteGameBundle.canAccept(9,"a",10,"a"));
+        ok(RemoteGameBundle.shouldCheck(1000,999,900,1195,1194));
+        ok(!RemoteGameBundle.shouldCheck(1000,999,900,1195,1195));
+        ok(RemoteGameBundle.shouldCheck(1900,1000,900,1195,1195));
+        ok(RemoteGameBundle.shouldCheck(999,1000,900,1195,1195));
+        ok(RemoteGameBundle.shouldCheck(1000,0,900,1195,1195));
         KeyPairGenerator ec=KeyPairGenerator.getInstance("EC");ec.initialize(256);
         KeyPair eck=ec.generateKeyPair();ok(RemoteGameBundle.verify(envelope(zip(meta,"play80_test.js","play80_second.js"),eck),eck.getPublic(),150,allowed).sequence==10);
         System.out.println(checks+" signed remote module verifier checks passed");
