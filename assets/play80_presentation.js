@@ -63,7 +63,6 @@ const gameUploads = [{
     </script>
   `
 }];
-    ];
 const validId=/^[a-z][a-z0-9_]{2,39}$/;
 const allowedKeys=new Set(['id','title','description','html']);
 function mount(){
