@@ -33,11 +33,12 @@ for(const key of ['1','2','5','10','coin','pachinko','gem','mega'])assert(show.i
 assert(!show.includes('state.points')&&!show.includes('Target Hunt'));
 assert(show.includes('window.play80ShowWallet')&&show.includes('if(version!==generation||!active())return'));
 assert(show.includes('deadline-performance.now()')&&show.includes('data.accepted'));
-assert(html.includes('p8GameInteriorDesign'),'Premium game interior styling');
+const interior=fs.readFileSync('assets/play80_game_interior_styles.js','utf8');
+assert(html.includes('src="play80_game_interior_styles.js"')&&interior.includes('p8GameInteriorDesign'),'Premium game interior styling');
 for(const marker of ['p8DiceHigh','p8DiceSeven','p8DiceLow','play80DiceWallet','dicePicker','diceTimer'])assert(html.includes(marker),marker);
 assert(!html.includes('id="rollBtn"'));
 // Game-only quality/break controls, lifecycle and one-shot bonus choice.
-for(const marker of ['p8GraphicsQuality','p8GamePerformance','flightAutoPlace','flightPreparing','play80FlightWallet'])assert(html.includes(marker),marker);
+for(const marker of ['p8GraphicsQuality','p8GamePerformance','flightAutoPlace','flightPreparing','play80FlightWallet'])assert(html.includes(marker)||interior.includes(marker),marker);
 assert(html.includes("auto.checked=false;repeat.checked=false;"),'Every flight visit begins with both switches off');
 assert(html.includes("if(screen!=='arcade')return;const g=arc.game;"),'Hidden controls cannot start round');
 console.log('PASS: game-only settings, flight lifecycle and bonus one-shot guards');

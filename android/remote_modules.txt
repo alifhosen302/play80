@@ -10,3 +10,5 @@ play80_skill_preview.js
 play80_cup_table.js
 play80_tournament_menu.js
 play80_presentation.js
+play80_game_interior_styles.js
+play80_game_scene_styles.js
