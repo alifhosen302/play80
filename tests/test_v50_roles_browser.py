@@ -208,6 +208,8 @@ try:
     'owner_available':50000,
    })
   page.route('**/rest/v1/rpc/play80_owner_wallet_page',wallet_page)
+  page.route('**/rest/v1/rpc/play80_demo_request_details',lambda route:route.fulfill(json=[{'id':'mock-wallet-request','provider':'nagad','method':'cashout','has_image':True}]))
+  page.route('**/rest/v1/rpc/play80_read_private_screenshot',lambda route:route.fulfill(json='/9j/'))
   staff_calls=[]
   def mock_review(route):
    staff_calls.append(route.request.post_data_json)
@@ -219,6 +221,8 @@ try:
   assert page.locator('.cloudStaffTabs').is_hidden()
   assert page.locator('.play80TopTabs').is_hidden()
   page.get_by_role('button',name='✓ অনুমোদন').wait_for()
+  page.get_by_text('ডেমো মাধ্যম: নগদ · ক্যাশ আউট',exact=True).wait_for()
+  assert page.get_by_role('button',name='সংযুক্ত ছবি দেখুন',exact=True).is_visible()
   assert wallet_calls[0]['p_pin_token'] is None
   assert not page.locator('#play80ActionPin').is_visible()
   page.locator('.footerNav [data-p8-footer="wallet"]').click()
@@ -477,6 +481,20 @@ try:
   page.locator('#p8SendMessage').click()
   page.locator('#p8MyMessages').get_by_text('আপনার তথ্য সংরক্ষণ হয়েছে।',exact=True).wait_for()
   assert [r['p_body'] for r in sent]==['হ্যালো','ডিপোজিট সমস্যা','Demo reference 101']
+  assert page.locator('#p8SupportScreenshot').is_visible()
+  image_messages=[]
+  def capture_screenshot(route):
+   request=route.request.post_data_json
+   image_messages.append(request)
+   conversation.insert(0,{'id':'mock-image','sender':'player','body':'[স্ক্রিনশট সংযুক্ত]','at':'2026-11-27T12:01:00Z'})
+   route.fulfill(json={'ok':True,'id':'mock-image'})
+  page.route('**/rest/v1/rpc/play80_send_support_screenshot',capture_screenshot)
+  import base64
+  png=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+Xn1sAAAAASUVORK5CYII=')
+  page.locator('#p8SupportScreenshot').set_input_files({'name':'demo.png','mimeType':'image/png','buffer':png})
+  page.locator('#p8SendMessage').click()
+  page.locator('#p8MyMessages').get_by_role('button',name='সংযুক্ত ছবি দেখুন').wait_for()
+  assert image_messages[0]['p_body']=='' and image_messages[0]['p_image'].startswith('/9j/')
   page.evaluate('window.play80NativeBack()')
   assert page.locator('#p8SupportThread').is_hidden()
   assert page.locator('#p8SupportSessionList button').is_visible()
@@ -508,13 +526,14 @@ try:
    deposit_requests.append(route.request.post_data_json)
    player_wallet['balance']=100
    route.fulfill(json={'ok':True,'request_id':'mock-credit','instant_credited':True,'available_balance':100})
-  page.route('**/rest/v1/rpc/play80_submit_demo_credit',capture_deposit)
+  page.route('**/rest/v1/rpc/play80_submit_demo_credit_details',capture_deposit)
+  assert page.locator('#p8DepositScreenshot').is_visible()
   page.get_by_label('রিকোয়েস্ট রেফারেন্স',exact=True).fill('DEMO-1001')
   page.get_by_role('button',name='অনুরোধ পাঠাও').click()
   page.get_by_text('কয়েন যোগ হয়েছে। যাচাইয়ে বাতিল হলে কয়েন ফেরত কাটা হবে।',exact=True).wait_for()
   assert page.locator('#headerCoins').inner_text()=='১০০'
   player_wallet['balance']=0
-  assert deposit_requests==[{'p_amount':100,'p_reference':'DEMO-1001'}]
+  assert deposit_requests==[{'p_amount':100,'p_reference':'DEMO-1001','p_provider':'nagad','p_method':'cashout','p_image':None}], deposit_requests
   assert not page.locator('#play80ActionPin').is_visible()
   approved_credits.append({'id':'already-approved'})
   page.evaluate('window.Play80Cloud.reloadAccount()')
