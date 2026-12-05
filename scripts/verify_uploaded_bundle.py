@@ -26,6 +26,8 @@ status, _, _ = request({"apikey": key})
 assert status == 400, f"Missing shell header status: {status}"
 status, _, _ = request({"apikey": key, "X-PLAY80-Shell-Version": "not-a-version"})
 assert status == 400, f"Malformed shell header status: {status}"
+status, _, _ = request({"apikey": key, "X-PLAY80-Shell-Version": "1237"})
+assert status == 404, f"Unpublished shell version unexpectedly resolved: {status}"
 status, headers, body = request({"apikey": key, "X-PLAY80-Shell-Version": shell, "Accept": "application/octet-stream"})
 assert status == 200, f"Build {shell} bundle GET status: {status}"
 assert headers.get("X-PLAY80-Shell-Version") == shell, "Server echoed a different shell version"
