@@ -89,7 +89,7 @@ def inspect_bundle(data: bytes, shell: int, expected_sequence: int, public_key: 
         if z.testzip() is not None:
             raise SystemExit("Bundle ZIP integrity check failed.")
         metadata = z.read("metadata.txt").decode("ascii")
-        lines = metadata.split("\\n")
+        lines = metadata.split("\n")
         if len(lines) != 5 or lines[0] != "PLAY80-REMOTE-1" or lines[4] != "":
             raise SystemExit("Invalid signed bundle metadata.")
         sequence, minimum, maximum = map(int, lines[1:4])
@@ -133,7 +133,7 @@ def main():
 
     supabase_url = os.environ.get("SUPABASE_URL", "").rstrip("/")
     service_key = os.environ.get("PLAY80_SUPABASE_SERVICE_ROLE_KEY", "")
-    if not re.fullmatch(r"https://[a-z0-9-]+\\.supabase\\.co", supabase_url) or not service_key:
+    if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", supabase_url) or not service_key:
         raise SystemExit("Missing SUPABASE_URL or PLAY80_SUPABASE_SERVICE_ROLE_KEY GitHub repository secret.")
 
     loader = (ROOT / "android/RemoteModuleLoader.java").read_text(encoding="utf-8")
