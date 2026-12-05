@@ -57,29 +57,13 @@ AS $function$
 begin
   perform private.play80_require_staff_read();
 
-  if coalesce(btrim(p_search),'') ~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}(select 1 from private.play80_support_threads where user_id=btrim(p_search)::uuid)
-    and exists(select 1 from auth.users where id=auth.uid() and raw_app_meta_data->>'role'='owner') then
-    return coalesce((select jsonb_build_array(jsonb_build_object('user_id',p.id,'username',p.username,
-      'full_name',p.full_name,'preview','নতুন কথোপকথন','message_count',0,'needs_attention',false))
-      from public.profiles p where p.id=btrim(p_search)::uuid),'[]'::jsonb);
-   end if;
-  end if;
-  return coalesce((select jsonb_agg(to_jsonb(t) order by t.at desc)
-    from (select s.user_id, s.latest_id, left(s.preview,120) preview, s.at,
-      s.needs_attention, s.message_count, p.username,p.full_name
-      from private.play80_support_threads s left join public.profiles p on p.id=s.user_id
-      where coalesce(btrim(p_search),'')='' or s.user_id::text ilike '%'||btrim(p_search)||'%'
-          or p.username ilike '%'||btrim(p_search)||'%'
-      order by s.at desc limit 100) t),'[]'::jsonb);
-end;
-$function$
-;
- then
+  if coalesce(btrim(p_search),'') ~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then
    if not exists(select 1 from private.play80_support_threads where user_id=btrim(p_search)::uuid)
     and exists(select 1 from auth.users where id=auth.uid() and raw_app_meta_data->>'role'='owner') then
     return coalesce((select jsonb_build_array(jsonb_build_object('user_id',p.id,'username',p.username,
       'full_name',p.full_name,'preview','নতুন কথোপকথন','message_count',0,'needs_attention',false))
       from public.profiles p where p.id=btrim(p_search)::uuid),'[]'::jsonb);
+   end if;
   end if;
   return coalesce((select jsonb_agg(to_jsonb(t) order by t.at desc)
     from (select s.user_id, s.latest_id, left(s.preview,120) preview, s.at,
