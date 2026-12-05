@@ -2081,9 +2081,11 @@ function arSetActions(...items){arActions.replaceChildren();items.forEach(x=>arA
 function arMarkup(html){arPlay.innerHTML=html}
 function arBegin(){if(arc.live){toast('Finish the current round first');return false}if(!debitCoins(arc.game==='plinko'?(arc.stake||10):10,ARCADE_GAMES[arc.game].name+' • play cost')){arHelp('Insufficient free-play coins. Request coins from your wallet.');return false}arc.live=true;arc.complete=false;arc.id=++arcCounter;return true}
 function arEnd(payout,explain){if(!arc.live||arc.complete)return;arc.complete=true;arc.live=false;arc.finished=true;if(payout>0){award(payout,ARCADE_GAMES[arc.game].name+' • '+explain)}else{state.games++;addGameEntry(0,ARCADE_GAMES[arc.game].name+' • '+explain)}arHelp(explain+' · '+(payout?'+'+arNum(payout):'0')+' coins returned.');arSetActions(arButton('PLAY AGAIN • '+(arc.game==='plinko'?(arc.stake||10):10)+' COINS','reset'));}
-function openOrchard(view){
- const scratch=view.game==='scratch',mines=view.game==='mines',apple=view.game!=='cups',rates=(mines||scratch)?[130,170,230,320,500]:[130,170,230,320,550,1000],tiles=[];
- const columns=mines||scratch?5:3,rpcGame=mines?'mines25':scratch?'scratch25':view.game;
+function openOrchard(view,legacy=false){
+ const scratch=view.game==='scratch',mines=view.game==='mines',apple=view.game!=='cups',tiles=[];
+ const columns=(mines||scratch)&&!legacy?5:3;
+ const rates=legacy&&mines?[130,170,230]:(mines||scratch)?[130,170,230,320,500]:[130,170,230,320,550,1000];
+ const rpcGame=legacy?view.game:mines?'mines25':scratch?'scratch25':view.game;
  let state=null,busy=false,ready=false,startKey=null;
  const current=()=>screen==='arcade'&&arc===view;
  arPlay.classList.toggle('forestArena',apple&&!mines&&!scratch);arHelp('');
@@ -2091,12 +2093,13 @@ function openOrchard(view){
  const input=arActions.querySelector('input'),start=arActions.querySelector('[data-orchard=start]'),cash=arActions.querySelector('[data-orchard=cash]');
  if(scratch){
   arPlay.innerHTML='<div class="ticketFace"><strong>Scratch Cards</strong><small>প্রথম ৩ টিকিটে বোমা · এরপর ১০০ টিকিটে ২০টি জয় · একই সারিতে ৫টি মেলা ফল প্রয়োজন</small><div class="ticketCells"></div></div>';const grid=arPlay.querySelector('.ticketCells');
-  grid.style.gridTemplateColumns='auto repeat(5,minmax(0,1fr))';
-  for(let i=0;i<25;i++){if(i%5===0){const rate=document.createElement('strong');rate.textContent=(rates[Math.floor(i/5)]/100).toFixed(2)+'×';grid.append(rate);}
+  if(legacy)arPlay.querySelector('.ticketFace small').textContent='আগের টিকিটটি শেষ করুন';
+  else grid.style.gridTemplateColumns='auto repeat(5,minmax(0,1fr))';
+  for(let i=0;i<5*columns;i++){if(!legacy&&i%5===0){const rate=document.createElement('strong');rate.textContent=(rates[Math.floor(i/5)]/100).toFixed(2)+'×';grid.append(rate);}
    const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','কার্ড '+(i+1));b.onclick=()=>{b.animate([{opacity:.4},{opacity:1}],{duration:320});void submit('pick',i);};tiles.push(b);grid.append(b);}
  }else if(apple){
   arPlay.innerHTML='<div class="orchardGrid"></div>';const grid=arPlay.firstChild;
-  if(mines)grid.style.gridTemplateColumns='auto repeat(5,minmax(0,1fr))';
+  if(mines&&!legacy)grid.style.gridTemplateColumns='auto repeat(5,minmax(0,1fr))';
   rates.forEach((rate,row)=>{const label=document.createElement('strong');label.textContent=(rate/100).toFixed(2)+'×';grid.append(label);
    for(let col=0;col<columns;col++){const b=document.createElement('button');b.type='button';b.dataset.orchardCell=row*columns+col;b.onclick=()=>{if(state?.picks?.length===row){if(mines&&!matchMedia('(prefers-reduced-motion: reduce)').matches){b.classList.remove('mineScratch');void b.offsetWidth;b.classList.add('mineScratch');}void submit('pick',col); }};tiles.push(b);grid.append(b);}
   });
@@ -2154,7 +2157,9 @@ function openOrchard(view){
   busy=true;paint();const prior=state;
   try{
    const row=await window.play80Orchard({p_game:rpcGame,p_action:action,p_id:action==='start'?startKey:state?.id||null,p_stake:action==='start'?amount:null,p_step:state?.picks?.length||0,p_cell:cell});
-   if(!current())return;state=row;ready=true;startKey=null;
+   if(!current())return;
+   if(legacy&&row.id&&row.paid!==null){openOrchard(view);return;}
+   state=row;ready=true;startKey=null;
    arHelp(!row.id?'':row.paid===null?'বেট · '+row.stake+' কয়েন':row.paid>0?'ওয়ালেটে যোগ হয়েছে '+row.paid+' কয়েন':'বেট হারিয়েছেন');
    if(!apple&&action==='read'){
     if(row.id&&row.paid===null)await paidShuffle(row);else void bettingWindow();
@@ -2167,8 +2172,23 @@ function openOrchard(view){
  start.onclick=()=>submit('start');cash.onclick=()=>submit('cash');paint();void submit('read');
 }
 
+async function openCompatibleOrchard(view){
+ if(!['mines','scratch'].includes(view.game)){openOrchard(view);return;}
+ arActions.replaceChildren();
+ arHelp('বোর্ড লোড হচ্ছে…');
+ try{
+  const row=await window.play80Orchard({p_game:view.game,p_action:'read'});
+  if(arc===view&&screen==='arcade')openOrchard(view,Boolean(row?.id&&row.paid===null));
+ }catch(_){
+  if(arc!==view||screen!=='arcade')return;
+  arHelp('বোর্ড লোড হয়নি। আবার চেষ্টা করুন।');
+  const retry=document.createElement('button');retry.type='button';retry.textContent='আবার চেষ্টা করুন';
+  retry.onclick=()=>void openCompatibleOrchard(view);arActions.append(retry);
+ }
+}
+
 const casinoTables=['roulette','blackjack','plinko','keno'];
-function arOpen(game){$('screen-arcade').dataset.table=game;$('screen-arcade').classList.toggle('casinoTable',casinoTables.includes(game));if(!ARCADE_GAMES[game])return;$('screen-arcade').classList.toggle('cup-focus',game==='cups');arc={game,live:false,finished:false,id:++arcCounter,stake:10};$('arcadeStakeLabel').textContent=game==='cups'?'FREE PRACTICE':game==='plinko'?'10 / 20 / 50 COINS':'10 COINS / ROUND';$('arcadeHero').textContent=ARCADE_GAMES[game].symbol;$('arcadeTitle').textContent=ARCADE_GAMES[game].name;$('arcadeDescription').textContent=ARCADE_GAMES[game].desc;$('arcadeHelp').textContent=ARCADE_GAMES[game].help;go('arcade');const orchard=['apples','cups','mines','scratch'].includes(game);$('screen-arcade').classList.toggle('mineBoard',game==='mines');$('screen-arcade').classList.toggle('orchardMode',orchard);if(orchard){document.body.classList.remove('p8-local-practice');openOrchard(arc);return;}document.body.classList.toggle('p8-local-practice',!serverArcadeGames.has(game)&&!interactiveArcadeGames.has(game));arRender();if(game==='roulette')timedTable(arc);if(game==='plinko')openPlinko(arc);if(interactiveArcadeGames.has(game))void arServerAction('read')}
+function arOpen(game){$('screen-arcade').dataset.table=game;$('screen-arcade').classList.toggle('casinoTable',casinoTables.includes(game));if(!ARCADE_GAMES[game])return;$('screen-arcade').classList.toggle('cup-focus',game==='cups');arc={game,live:false,finished:false,id:++arcCounter,stake:10};$('arcadeStakeLabel').textContent=game==='cups'?'FREE PRACTICE':game==='plinko'?'10 / 20 / 50 COINS':'10 COINS / ROUND';$('arcadeHero').textContent=ARCADE_GAMES[game].symbol;$('arcadeTitle').textContent=ARCADE_GAMES[game].name;$('arcadeDescription').textContent=ARCADE_GAMES[game].desc;$('arcadeHelp').textContent=ARCADE_GAMES[game].help;go('arcade');const orchard=['apples','cups','mines','scratch'].includes(game);$('screen-arcade').classList.toggle('mineBoard',game==='mines');$('screen-arcade').classList.toggle('orchardMode',orchard);if(orchard){document.body.classList.remove('p8-local-practice');openCompatibleOrchard(arc);return;}document.body.classList.toggle('p8-local-practice',!serverArcadeGames.has(game)&&!interactiveArcadeGames.has(game));arRender();if(game==='roulette')timedTable(arc);if(game==='plinko')openPlinko(arc);if(interactiveArcadeGames.has(game))void arServerAction('read')}
 const plinkoRates=[5,2,0,1,2,0,1,5,1,0,2,1,0,2,5];
 function openPlinko(view){
  const pegs=$('plinkoPegs'),bins=$('plinkoBins'),ball=$('fallingPegBall');
