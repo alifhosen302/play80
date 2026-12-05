@@ -4,7 +4,12 @@
   "verified_build_run": 47473277777,
   "apk_sha256": "f492a1d022a203366b59c6d81ae73763be24c8529dada8922368d8a2c3b9f570",
   "remote_bundle_sha256": "cc51c0172dbeeccc4e2caa4f719c8349dd773d4ca34efb9bf39b745908dbd1a7",
-  "status": "signed_private_candidate_not_publicly_distributed",
+  "status": "production_versioned_delivery_active",
   "physical_installation_verified": false,
-  "production_activation_authorized": false
+  "production_activation_authorized": true,
+  "production_function_version": 5,
+  "production_package_path": "releases/production-1238.p8b",
+  "production_package_sha256": "cc51c0172dbeeccc4e2caa4f719c8349dd773d4ca34efb9bf39b745908dbd1a7",
+  "production_deployed_at": "2026-12-05T03:44:20.529Z",
+  "android_emulator_installation_verified": true
 }
