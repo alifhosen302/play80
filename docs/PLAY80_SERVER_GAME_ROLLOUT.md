@@ -1,5 +1,7 @@
 # PLAY80 গেমের সার্ভার সংযোগ
 
+> **ঐতিহাসিক design ও rollout record।** এখানে Build 62/63, migration pending বা পুরোনো test status-এর উল্লেখগুলো ওই তারিখের অবস্থা; এগুলো বর্তমান live status নয়। বর্তমান Production Function, Storage package, migration ও Task 01/02 status-এর একমাত্র authoritative snapshot হলো [PLAY80_RELEASE_STATUS.md](PLAY80_RELEASE_STATUS.md)। ফোনে পরীক্ষার ধাপ [PLAY80_PHONE_TEST_CHECKLIST.md](PLAY80_PHONE_TEST_CHECKLIST.md)-এ।
+
 পরিবর্তনের বেস `ffa7e73b49a8f4e3e13cdf1c6607bc621e9a1dfa`।
 
 ## গেমের সাধারণ রাউন্ড
