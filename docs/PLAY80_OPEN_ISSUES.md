@@ -27,7 +27,7 @@
    - Artifact: `PLAY80-remote-modules`, ID `15913616497`
    - Package SHA-256: `abcda4840ea1cc0d42eb46840e482585abeb0fb9281c6777d7a72262a11eb524`
    - Target: private bucket `play80-game-bundles`, `releases/production-1238.p8b`
-   - বর্তমান object-এর updated_at সর্বশেষ Artifact তৈরির আগের; তাই সর্বশেষ প্যাকেজ Storage-এ আছে বলে ধরে নেওয়া যাবে না।
+   - Endpoint verification run [47478718317](https://github.com/alifhosen302/play80/actions/runs/47478718317) বর্তমান Storage object-এর sequence `474732777770` এবং SHA-256 `cc51c0172dbeeccc4e2caa4f719c8349dd773d4ca34efb9bf39b745908dbd1a7` নিশ্চিত করেছে। সর্বশেষ Artifact-এর sequence `474752314740`, SHA-256 `abcda4840ea1cc0d42eb46840e482585abeb0fb9281c6777d7a72262a11eb524`; তাই বর্তমান object পুরোনো, যদিও সেটি valid signed package।
    - Publisher workflow/script main-এ যোগ হয়েছে। একবার `PLAY80_SUPABASE_STORAGE_ADMIN_KEY` GitHub Actions secret যোগ করে workflow_dispatch-এ source run ID `47475231474` দিতে হবে। ভবিষ্যৎ staging run স্বয়ংক্রিয়ভাবে publish হবে।
    - Publish সফল বলা যাবে কেবল Production endpoint থেকে ফেরত পাওয়া bytes-এর SHA-256 Artifact-এর সঙ্গে হুবহু মিলে গেলে।
 
