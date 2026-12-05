@@ -1,5 +1,8 @@
 # PLAY80 গেম সম্পন্ন করার তালিকা
 
+> **Remote delivery note — 5 December 2026:** `android/remote_modules.txt` has 61 allowlisted Resources (a mixture of game/rule JS, CSS, image, audio and SVG files). This does not mean 61 complete games or that all 24 games are fully remote-modularized. Current package, endpoint, upload and Android test status are authoritative in [PLAY80_RELEASE_STATUS.md](PLAY80_RELEASE_STATUS.md); owner phone steps are in [PLAY80_PHONE_TEST_CHECKLIST.md](PLAY80_PHONE_TEST_CHECKLIST.md).
+
+
 পরিবর্তনের আগের মূল কোড `d7ddd34c40b7cc72e3e7f5038c473162f5a5e001`। লবি, টুর্নামেন্ট ও অ্যারিনায় ২৪টি আলাদা গেম শনাক্ত হয়েছে। দুই জায়গায় থাকা Ludo একবার গণনা করা হয়েছে।
 
 | গেম | এই ধাপের অবস্থা | পরের কাজ |
