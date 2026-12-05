@@ -54,7 +54,7 @@ jobs:
             fi
           fi
           python scripts/build_web.py --output dist/web --base-url "$BASE_URL" "${apk_args[@]}"
-          test -s dist/web/index.html -a -s dist/web/manifest.webmanifest -a -s dist/web/service-worker.js
+          python tests/test_web_pwa.py dist/web
       - uses: actions/upload-artifact@v4
         with:
           name: PLAY80-web
