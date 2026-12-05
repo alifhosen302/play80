@@ -1,9 +1,9 @@
 {
-  "shell_version": 1236,
-  "source_commit": "f3afe87724a5720a7e9b897529fbc71e24c4b71c",
-  "verified_build_run": 47468300315,
-  "apk_sha256": "39fa707ff6439566f49998b222654497b6319aa59489805b029bef595c4dd3ea",
-  "remote_bundle_sha256": "ccd0e918306842ac74c4ff06c15ee3dd9e66872a31405bed5e980caa3c3a097c",
+  "shell_version": 1238,
+  "source_commit": "6d3f1e0f5b08187e18bae76baa1eeb44c913c222",
+  "verified_build_run": 47473277777,
+  "apk_sha256": "f492a1d022a203366b59c6d81ae73763be24c8529dada8922368d8a2c3b9f570",
+  "remote_bundle_sha256": "cc51c0172dbeeccc4e2caa4f719c8349dd773d4ca34efb9bf39b745908dbd1a7",
   "status": "signed_private_candidate_not_publicly_distributed",
   "physical_installation_verified": false,
   "production_activation_authorized": false
