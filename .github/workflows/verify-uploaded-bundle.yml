@@ -1,11 +1,6 @@
-name: Verify uploaded PLAY80 pilot bundle (read only)
+name: Verify uploaded versioned PLAY80 production bundle (read only)
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - scripts/verify_uploaded_bundle.py
-      - .github/workflows/verify-uploaded-bundle.yml
 permissions:
   contents: read
 jobs:
@@ -14,5 +9,5 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-      - name: Verify exact uploaded pilot and HTTP behavior
+      - name: Verify exact uploaded versioned bundle and HTTP behavior
         run: python3 scripts/verify_uploaded_bundle.py

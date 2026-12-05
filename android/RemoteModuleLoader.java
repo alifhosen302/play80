@@ -154,6 +154,7 @@ final class RemoteModuleLoader {
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(5000); connection.setReadTimeout(10000);
             connection.setRequestProperty("apikey",PUBLIC_KEY);
+            connection.setRequestProperty("X-PLAY80-Shell-Version",Long.toString(shellVersion));
             connection.setRequestProperty("Accept","application/octet-stream");
             connection.setUseCaches(false);
             String etag=state.getString("etag","");
@@ -162,6 +163,11 @@ final class RemoteModuleLoader {
             int status=connection.getResponseCode();
             if (status==304 || status==404) return;
             if (status!=200 || connection.getContentLengthLong()>RemoteGameBundle.MAX_ENVELOPE) return;
+            String responseShell=connection.getHeaderField("X-PLAY80-Shell-Version");
+            if (!Long.toString(shellVersion).equals(responseShell)) {
+                Log.w(TAG,"Server release version mismatch; packaged modules retained");
+                return;
+            }
             byte[] bytes;
             try (InputStream in=connection.getInputStream()) {
                 bytes=RemoteGameBundle.readLimited(in,RemoteGameBundle.MAX_ENVELOPE);

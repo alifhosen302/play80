@@ -145,11 +145,11 @@ jobs:
           [[ "$candidate" == "f12ff7399065778b45539ac30d319a85c413472e992b9157414b84e71ea57dd2" ]] || { echo "Unexpected signing certificate"; exit 1; }
           mkdir -p dist/remote
           python scripts/pack_remote_modules.py --output "$RUNNER_TEMP/modules.zip" --sequence "$((GITHUB_RUN_ID * 10))" --min-shell "$SHELL_VERSION" --max-shell "$SHELL_VERSION"
-          java scripts/SignRemoteModules.java "$RUNNER_TEMP/modules.zip" dist/remote/current.p8b
-          sha256sum dist/remote/current.p8b
+          java scripts/SignRemoteModules.java "$RUNNER_TEMP/modules.zip" "dist/remote/production-${SHELL_VERSION}.p8b"
+          sha256sum "dist/remote/production-${SHELL_VERSION}.p8b"
       - uses: actions/upload-artifact@v4
         with:
           name: PLAY80-remote-modules
-          path: dist/remote/current.p8b
+          path: dist/remote/production-*.p8b
           if-no-files-found: error
           retention-days: 7
