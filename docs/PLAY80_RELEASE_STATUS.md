@@ -42,7 +42,7 @@ The latest signed `production-1238.p8b` is currently available as a GitHub Actio
 To prevent this recurring, main now contains:
 - `.github/workflows/publish-remote-modules.yml`: automatically publishes after a successful future staging run; also supports manual publication by source run ID.
 - `scripts/publish_remote_bundle.py`: checks the permanent signing certificate, envelope signature, exact shell version, run sequence, all ৬১ allowlisted Resource names, and then verifies the exact bytes through the Production endpoint after upload.
-- Required GitHub repository secret: `PLAY80_SUPABASE_SERVICE_ROLE_KEY`. It must contain the legacy Supabase `service_role` key and must never be committed or sent in chat. The existing `PLAY80_SIGNING_PASSWORD` is also required by the publisher to verify the permanent certificate.
+- Required GitHub repository secret: `PLAY80_SUPABASE_STORAGE_ADMIN_KEY`. It must contain the Supabase `sb_secret_*` key (preferred) or legacy `service_role` JWT and must never be committed or sent in chat. The existing `PLAY80_SIGNING_PASSWORD` is also required by the publisher to verify the permanent certificate.
 
 **One-time owner action:** add the secret in GitHub repository Settings → Secrets and variables → Actions, then manually run “Publish signed PLAY80 remote bundle to Supabase Storage” with source run ID `47475231474`. Future successful staging runs will publish automatically. The secret's current presence cannot be read through the connected GitHub interface, so no upload is claimed yet.
 
