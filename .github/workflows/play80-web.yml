@@ -1,0 +1,75 @@
+name: PLAY80 shared web and PWA
+on:
+  push:
+    branches: [main]
+    paths: ['assets/**','web/**','scripts/build_web.py','.github/workflows/play80-web.yml']
+  release:
+    types: [published,edited]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: play80-web
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/configure-pages@v5
+        if: github.event.repository.has_pages
+        id: pages
+      - name: Build and verify the shared web application
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pip install Pillow==11.3.0 playwright==1.56.0
+          python -m playwright install --with-deps chromium
+          bash scripts/verify.sh source
+          bash scripts/verify.sh browser
+          node --check web/play80-web.js
+          node --check web/service-worker.js
+          apk_args=()
+          tag=qa-v5.2-unified-login-20261125
+          data="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq '.assets[] | select(.name=="PLAY80.apk") | {url:.browser_download_url,sha256:(.digest // "" | sub("^sha256:";""))}')"
+          if [ -n "$data" ]; then
+            echo "$data" > "$RUNNER_TEMP/apk.json"
+            url="$(jq -r .url "$RUNNER_TEMP/apk.json")"
+            digest="$(jq -r .sha256 "$RUNNER_TEMP/apk.json")"
+            if [[ "$url" == "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/PLAY80.apk" && "$digest" =~ ^[0-9a-f]{64}$ ]] &&
+               curl -fsSL --max-time 60 "$url" -o "$RUNNER_TEMP/PLAY80.apk" &&
+               printf '%s  %s\n' "$digest" "$RUNNER_TEMP/PLAY80.apk" | sha256sum -c -; then
+              signer="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
+              "$signer" verify --print-certs "$RUNNER_TEMP/PLAY80.apk" | grep -Fq 'f12ff7399065778b45539ac30d319a85c413472e992b9157414b84e71ea57dd2'
+              apk_args=(--apk-json "$RUNNER_TEMP/apk.json")
+            fi
+          fi
+          python scripts/build_web.py --output dist/web --base-url "$BASE_URL" "${apk_args[@]}"
+          test -s dist/web/index.html -a -s dist/web/manifest.webmanifest -a -s dist/web/service-worker.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PLAY80-web
+          path: dist/web
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event.repository.has_pages
+        with:
+          path: dist/web
+  deploy:
+    if: github.event.repository.has_pages
+    needs: web
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy

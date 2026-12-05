@@ -1,0 +1,76 @@
+"""Build the browser distribution from the same assets used by Android."""
+import argparse
+import hashlib
+import html
+import json
+import re
+import shutil
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser()
+parser.add_argument("--output", type=Path, required=True)
+parser.add_argument("--base-url", default="")
+parser.add_argument("--apk-json", type=Path)
+args = parser.parse_args()
+target = args.output
+target.mkdir(parents=True, exist_ok=True)
+shutil.copytree(ROOT / "assets", target, dirs_exist_ok=True)
+shutil.copy2(ROOT / "web" / "play80-web.js", target)
+base = args.base_url.rstrip("/")
+parts = urlsplit(base)
+if base and (parts.scheme != "https" or not parts.hostname or parts.username or parts.query or parts.fragment):
+    raise SystemExit("Use a public HTTPS base URL")
+canonical = html.escape(base + "/", quote=True) if base else ""
+description = "Play PLAY80 virtual-coin games and tournaments on Android and the web with one account."
+tags = [
+    '<meta name="description" content="' + description + '">',
+    '<meta name="theme-color" content="#28163f">',
+    '<meta property="og:title" content="PLAY80">',
+    '<meta property="og:description" content="' + description + '">',
+    '<meta property="og:type" content="website">',
+    '<link rel="manifest" href="./manifest.webmanifest">',
+]
+if canonical:
+    tags.extend(['<link rel="canonical" href="' + canonical + '">','<meta property="og:url" content="' + canonical + '">'])
+    tags.append('<script type="application/ld+json">' + json.dumps({
+        "@context": "https://schema.org", "@type": "WebApplication",
+        "name": "PLAY80", "url": base + "/", "applicationCategory": "GameApplication"
+    }) + '</script>')
+    (target / "sitemap.xml").write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + canonical + '</loc></url></urlset>\n', encoding="utf-8")
+    robots = "User-agent: *\nAllow: /\nSitemap: " + base + "/sitemap.xml\n"
+else:
+    tags.append('<meta name="robots" content="noindex">')
+    robots = "User-agent: *\nDisallow: /\n"
+(target / "robots.txt").write_text(robots, encoding="utf-8")
+index = target / "index.html"
+source = index.read_text(encoding="utf-8")
+source = re.sub(r"<title>[^<]*</title>", "<title>PLAY80 · Games and Tournaments</title>", source, count=1)
+source = source.replace("</head>", "\n".join(tags) + "\n<script defer src=\"./play80-web.js\"></script>\n</head>", 1)
+index.write_text(source, encoding="utf-8")
+manifest = {"id":"./","name":"PLAY80","short_name":"PLAY80","start_url":"./",
+            "scope":"./","display":"standalone","background_color":"#171122","theme_color":"#28163f",
+            "icons":[{"src":"./play80-icon-192.png","sizes":"192x192","type":"image/png"},
+                     {"src":"./play80-icon-512.png","sizes":"512x512","type":"image/png"}]}
+from PIL import Image
+with Image.open(target / "play80_logo_mark.png") as logo:
+    for size in (192,512):
+        icon=Image.new("RGBA",(size,size),"#28163f")
+        art=logo.convert("RGBA")
+        art.thumbnail((round(size*.84),round(size*.84)),Image.Resampling.LANCZOS)
+        icon.alpha_composite(art,((size-art.width)//2,(size-art.height)//2))
+        icon.save(target / f"play80-icon-{size}.png")
+(target / "manifest.webmanifest").write_text(json.dumps(manifest), encoding="utf-8")
+if args.apk_json:
+    data = json.loads(args.apk_json.read_text())
+    if not re.fullmatch(r"https://github\.com/alifhosen302/play80/releases/download/[A-Za-z0-9._-]+/PLAY80\.apk",data["url"]) or not re.fullmatch("[a-f0-9]{64}",data["sha256"]):
+        raise SystemExit("Invalid official APK metadata")
+    (target / "play80-apk.json").write_text(json.dumps(data), encoding="utf-8")
+digest = hashlib.sha256()
+for file in sorted(target.rglob("*")):
+    if file.is_file() and file.name not in ("service-worker.js","play80-apk.json"):
+        digest.update(file.relative_to(target).as_posix().encode())
+        digest.update(file.read_bytes())
+worker = (ROOT / "web" / "service-worker.js").read_text().replace("__BUILD__",digest.hexdigest()[:16])
+(target / "service-worker.js").write_text(worker, encoding="utf-8")
