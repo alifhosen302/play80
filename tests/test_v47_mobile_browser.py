@@ -311,6 +311,37 @@ try:
   page.locator('[data-orchard="cash"]').click()
   page.locator('#arcadeStatus').get_by_text('ওয়ালেটে যোগ হয়েছে 130 কয়েন',exact=True).wait_for()
   assert arcade_calls==['read','start','pick','cash'],arcade_calls
+  # Exercise the real round sync and its periodic renders while the wheel is moving.
+  page.evaluate("""() => {
+    let calls=0;
+    window.play80ShowWallet=async()=>({
+      id:'00000001-test',ms:calls?0:180,settled:!!calls++,outcome:'2',multiplier:2,
+      balance:calls===1?90:110,held_balance:0,bets:{'2':10},boost:'1',factor:3
+    });
+    document.body.dataset.play80Screen='crazyshow';
+    document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('hidden',s.id!=='screen-crazyshow'));
+    document.dispatchEvent(new CustomEvent('play80:screen-changed',{detail:'crazyshow'}));
+  }""")
+  page.wait_for_selector('.cwWheelCenter[data-spinning]')
+  page.evaluate("""() => {
+    window.testSpin=cwWheelCanvas.getAnimations()[0];
+    testSpin.pause();
+  }""")
+  angles=[]
+  for fraction in (.1,.2,.8,.9,.99):
+   angles.append(page.evaluate("""fraction => {
+     testSpin.currentTime=fraction*testSpin.effect.getTiming().duration;
+     const m=new DOMMatrix(getComputedStyle(cwWheelCanvas).transform);
+     return Math.atan2(m.b,m.a)*180/Math.PI;
+   }""",fraction))
+   assert not page.locator('#cwRoundClock').is_visible()
+   assert not page.locator('#cwPhase').is_visible()
+   assert page.locator('#cwAvailable').get_attribute('data-wheel-pending')=='90'
+  assert (angles[1]-angles[0])%360 > (angles[3]-angles[2])%360 > (angles[4]-angles[3])%360
+  page.evaluate('testSpin.finish()')
+  page.locator('#cwRoundClock').get_by_text('2×',exact=True).wait_for()
+  assert page.locator('#cwAvailable').inner_text()=='110'
+  assert page.locator('#cwLast').inner_text()=='2 ×2'
   assert not errors,'Uncaught JS errors: '+str(errors)
   print('PASS: account-first PIN registration, no blank gap, authenticated-game gate, Bubble cannon/swap/bomb, 4 tournaments, computer bet entry and forfeit')
   browser.close()

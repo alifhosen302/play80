@@ -152,44 +152,59 @@ function updateLudoDiceDisplay(b,label,pigment,itsTurn,die){
 function installShowReveal(){
  const wheel=document.getElementById('cwWheelCanvas');
  if(!wheel)return;
- const fields=['cwRoundClock','cwPhase','cwLast','cwAvailable','headerCoins'].map(id=>document.getElementById(id));
+ const center=wheel.parentElement.querySelector('.cwWheelCenter');
+ const fields=['cwLast','cwAvailable','headerCoins'].map(id=>document.getElementById(id));
  const css=document.createElement('style');
- css.textContent='body[data-play80-screen="crazyshow"] [data-wheel-pending]{position:relative;visibility:hidden!important}body[data-play80-screen="crazyshow"] [data-wheel-pending]::after{content:attr(data-wheel-pending);position:absolute;inset:0;visibility:visible;text-align:center;white-space:nowrap}';
+ css.textContent=`
+ #cwWheelCanvas{transition:none!important}
+ .cwWheelCenter[data-spinning]>*{display:none!important}
+ .cwWheelCenter[data-spinning]::after{content:'ঘুরছে…';color:white;font-weight:700}
+ body[data-play80-screen="crazyshow"] [data-wheel-pending]{position:relative;visibility:hidden!important}
+ body[data-play80-screen="crazyshow"] [data-wheel-pending]::after{content:attr(data-wheel-pending);position:absolute;inset:0;visibility:visible;text-align:center;white-space:nowrap}
+ body[data-wheel-spinning] .flightGoldCoin{visibility:hidden}
+ `;
  document.head.append(css);
- let rotation=wheel.style.transform;
+ let rotation=wheel.style.transform||'rotate(0deg)';
  let previous=fields.map(el=>el.textContent);
- let spin=0;
- function clear(){
-   spin++;
+ let motion=null;
+ function reveal(){
+   const old=motion;
+   motion=null;
+   if(old)old.cancel();
+   center.removeAttribute('data-spinning');
+   document.body.removeAttribute('data-wheel-spinning');
    for(const el of fields)el.removeAttribute('data-wheel-pending');
    previous=fields.map(el=>el.textContent);
  }
- function hold(){
-   const values=['…','ঘুরছে',previous[2],previous[3],previous[4]];
-   fields.forEach((el,i)=>el.setAttribute('data-wheel-pending',values[i]));
- }
  const observer=new MutationObserver(()=>{
-   const changed=wheel.style.transform!==rotation;
-   rotation=wheel.style.transform;
-   if(document.hidden||document.body.dataset.play80Screen!=='crazyshow'){clear();return;}
-   if(changed){
-     const token=++spin;
-     hold();
-     const motion=wheel.getAnimations().find(a=>a.transitionProperty==='transform');
-     const finish=()=>{if(token===spin)clear();};
-     if(motion)motion.finished.then(finish,finish);else finish();
-   }else if(!fields[0].hasAttribute('data-wheel-pending')){
+   const target=wheel.style.transform||'rotate(0deg)';
+   const start=rotation;
+   rotation=target;
+   if(document.hidden||document.body.dataset.play80Screen!=='crazyshow'){reveal();return;}
+   if(start!==target){
+     if(motion)reveal();
+     center.setAttribute('data-spinning','');
+     document.body.setAttribute('data-wheel-spinning','');
+     fields.forEach((el,i)=>el.setAttribute('data-wheel-pending',previous[i]));
+     // Preserve the unwrapped server-selected angle, including its full turns.
+     // The horizontal end tangent gives zero angular speed at the pointer.
+     const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?160:3000;
+     const spin=wheel.animate([{transform:start},{transform:target}],{
+       duration,easing:'cubic-bezier(0.18, 0.58, 0.48, 1)',fill:'none'
+     });
+     motion=spin;
+     const finish=()=>{if(motion===spin)reveal();};
+     spin.finished.then(finish,finish);
+   }else if(!motion){
      const values=fields.map(el=>el.textContent);
-     // The shared header can receive the RPC balance one microtask before the wheel.
-     // Pair its snapshot with the last balance actually shown inside the game.
-     if(values[3]===previous[3])values[4]=previous[4];
+     if(values[1]===previous[1])values[2]=previous[2];
      previous=values;
    }
  });
  observer.observe(wheel,{attributes:true,attributeFilter:['style']});
  for(const el of fields)observer.observe(el,{childList:true,subtree:true,characterData:true});
- document.addEventListener('visibilitychange',clear);
- document.addEventListener('play80:screen-changed',clear);
+ document.addEventListener('visibilitychange',reveal);
+ document.addEventListener('play80:screen-changed',reveal);
 }
 
 const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished,ludoBoardPosition,renderCardHands,makeLudoPawn,stackLudoPawns,animateLudoDie,makeLudoDiceButton,animateLudoCapture,formatSpinReceipt,renderLudoSavedList,renderLudoSoundControl,updateLudoDiceDisplay});
