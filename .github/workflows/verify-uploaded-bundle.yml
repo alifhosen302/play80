@@ -1,5 +1,12 @@
 name: Verify uploaded versioned PLAY80 production bundle (read only)
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/play80-game-bundle/index.ts'
+      - 'android/remote_release_baseline.json'
+      - 'scripts/verify_uploaded_bundle.py'
+      - '.github/workflows/verify-uploaded-bundle.yml'
   workflow_dispatch:
 permissions:
   contents: read
