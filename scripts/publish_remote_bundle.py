@@ -136,9 +136,9 @@ def main():
 
     supabase_url = os.environ.get("SUPABASE_URL", "").rstrip("/")
     storage_admin_key = os.environ.get("PLAY80_SUPABASE_STORAGE_ADMIN_KEY", "")
-    legacy_jwt = bool(re.fullmatch(r"[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+", storage_admin_key))
+    legacy_jwt = bool(re.fullmatch(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+", storage_admin_key))
     opaque_secret = storage_admin_key.startswith("sb_secret_")
-    if not re.fullmatch(r"https://[a-z0-9-]+\\.supabase\\.co", supabase_url) or not (legacy_jwt or opaque_secret):
+    if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", supabase_url) or not (legacy_jwt or opaque_secret):
         raise SystemExit("Missing SUPABASE_URL or valid PLAY80_SUPABASE_STORAGE_ADMIN_KEY GitHub repository secret.")
 
     loader = (ROOT / "android/RemoteModuleLoader.java").read_text(encoding="utf-8")
@@ -166,8 +166,8 @@ def main():
         object_url = f"{supabase_url}/storage/v1/object/play80-game-bundles/releases/{expected_name}"
         upload_headers = {
             "apikey": storage_admin_key,
-                "Content-Type": "application/octet-stream",
-                "Cache-Control": "no-store",
+            "Content-Type": "application/octet-stream",
+            "Cache-Control": "no-store",
             "x-upsert": "true",
         }
         # Legacy service_role is a JWT and uses Authorization; new sb_secret keys must be apikey-only.
