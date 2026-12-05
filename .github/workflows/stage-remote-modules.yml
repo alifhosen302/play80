@@ -3,7 +3,6 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/stage-remote-modules.yml'
       - 'android/remote_release_baseline.json'
       - 'assets/play80_block_rules.js'
       - 'assets/play80_bubble_deluxe.js'
@@ -99,8 +98,10 @@ jobs:
           root = pathlib.Path('.')
           cfg = json.loads((root/'android/remote_release_baseline.json').read_text())
           baseline, shell = cfg['source_commit'], str(cfg['shell_version'])
+          run_id = cfg.get('verified_build_run')
           assert re.fullmatch('[0-9a-f]{40}', baseline)
           assert re.fullmatch('[1-9][0-9]{0,9}', shell)
+          assert type(run_id) is int and run_id > 0
           if os.environ.get('REQUESTED_SHELL') and os.environ['REQUESTED_SHELL'] != shell:
               raise SystemExit('Requested shell has no tested compatibility baseline')
           subprocess.run(['git','merge-base','--is-ancestor',baseline,'HEAD'],check=True)
@@ -113,6 +114,7 @@ jobs:
               raise SystemExit('A shell/API change requires a new tested baseline: '+', '.join(unsafe))
           with open(os.environ['GITHUB_ENV'],'a') as f:
               f.write('SHELL_VERSION='+shell+'\n')
+              f.write('BUNDLE_SEQUENCE='+str(run_id*10)+'\n')
           print('Compatible shell '+shell+'; only allowlisted runtime modules may differ.')
           PY
       - name: Verify source, database and browser
@@ -144,7 +146,7 @@ jobs:
           candidate="$(keytool -exportcert -alias play80 -storetype PKCS12 -keystore "$PLAY80_SIGNING_KEYSTORE" -storepass:env PLAY80_SIGNING_PASSWORD | sha256sum | cut -d' ' -f1)"
           [[ "$candidate" == "f12ff7399065778b45539ac30d319a85c413472e992b9157414b84e71ea57dd2" ]] || { echo "Unexpected signing certificate"; exit 1; }
           mkdir -p dist/remote
-          python scripts/pack_remote_modules.py --output "$RUNNER_TEMP/modules.zip" --sequence "$((GITHUB_RUN_ID * 10))" --min-shell "$SHELL_VERSION" --max-shell "$SHELL_VERSION"
+          python scripts/pack_remote_modules.py --output "$RUNNER_TEMP/modules.zip" --sequence "$BUNDLE_SEQUENCE" --min-shell "$SHELL_VERSION" --max-shell "$SHELL_VERSION"
           java scripts/SignRemoteModules.java "$RUNNER_TEMP/modules.zip" "dist/remote/production-${SHELL_VERSION}.p8b"
           sha256sum "dist/remote/production-${SHELL_VERSION}.p8b"
       - uses: actions/upload-artifact@v4
