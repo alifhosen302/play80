@@ -35,7 +35,7 @@ jobs:
       KEYSTORE_B64: ${{ secrets.PLAY80_SIGNING_KEYSTORE_B64 }}
       PLAY80_SIGNING_PASSWORD: ${{ secrets.PLAY80_SIGNING_PASSWORD }}
       SUPABASE_URL: https://suhpmjqrcqkzaslptpca.supabase.co
-      PLAY80_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.PLAY80_SUPABASE_SERVICE_ROLE_KEY }}
+      PLAY80_SUPABASE_STORAGE_ADMIN_KEY: ${{ secrets.PLAY80_SUPABASE_STORAGE_ADMIN_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,8 +64,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          [[ -n "$PLAY80_SUPABASE_SERVICE_ROLE_KEY" ]] || {
-            echo "::error::Add PLAY80_SUPABASE_SERVICE_ROLE_KEY under repository Settings > Secrets and variables > Actions. Do not put the key in source code or chat."
+          [[ -n "$PLAY80_SUPABASE_STORAGE_ADMIN_KEY" ]] || {
+            echo "::error::Add PLAY80_SUPABASE_STORAGE_ADMIN_KEY under repository Settings > Secrets and variables > Actions. Do not put the key in source code or chat."
             exit 1
           }
           [[ -n "$PLAY80_SIGNING_PASSWORD" ]] || {
