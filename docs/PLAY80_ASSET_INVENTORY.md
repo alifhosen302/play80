@@ -5,10 +5,10 @@
 - Allowlisted Resource count: **61**.
 - Resource types: JavaScript, CSS, PNG/WebP images, WAV audio and SVG artwork.
 - Total source file bytes: **2,666,088**.
-- Staging run: [47475231474](https://github.com/alifhosen302/play80/actions/runs/47475231474), signed envelope SHA-256 `abcda4840ea1cc0d42eb46840e482585abeb0fb9281c6777d7a72262a11eb524`.
+- Staging run: [47479308562](https://github.com/alifhosen302/play80/actions/runs/47479308562), signed envelope SHA-256 `cc879bf99b4193fc43da9899ce6cdc50ae38bb6b9cbcc9d76fe13869eee0e65e`.
 - Exact Android shell compatibility: Build 1238.
 - Important: **৬১টি Resource মানে ৬১টি সম্পূর্ণ গেম নয়।** কিছু ফাইল shared gameplay/rules, কিছু presentation/style, এবং কিছু static image/audio. সব ২৪টি game-এর সম্পূর্ণ gameplay logic remote module হয়েছে—এমন দাবি করা হচ্ছে না।
-- Latest Artifact is not yet verified as the object currently stored at `play80-game-bundles/releases/production-1238.p8b`; see [current release status](PLAY80_RELEASE_STATUS.md).
+- Latest Artifact ID `15914683271` is not yet verified as the object currently stored at `play80-game-bundles/releases/production-1238.p8b`; automatic publisher run `47479439141` failed because `PLAY80_SUPABASE_STORAGE_ADMIN_KEY` is missing. See [current release status](PLAY80_RELEASE_STATUS.md).
 
 | Resource | Source bytes | Git blob |
 |---|---:|---|
