@@ -63,6 +63,8 @@ try:
    assert page.locator('#p8TourDetail' if False else '#p8TournamentDetail').is_visible()
    assert page.locator('#tourJoin').is_hidden()
    page.locator('#p8TourPractice').click()
+   assert page.get_by_role('heading',name='Game Objective',exact=True).is_visible()
+   page.locator('#p8RulesAccept').click()
    page.locator('#screen-skill-preview').wait_for(state='visible')
    assert page.locator('.play80TopTabs').is_hidden(),'Catalog tabs must stay outside gameplay'
    assert page.locator('#headerCoins').is_visible(),'Coin balance remains visible in the game'
