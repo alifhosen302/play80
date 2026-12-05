@@ -1,47 +1,70 @@
 # PLAY80 প্রকাশের কাজের হিসাব
 
-## বর্তমান যাচাইকৃত অবস্থা — ৪ ডিসেম্বর ২০২৬ (ঢাকা)
+## বর্তমান যাচাইকৃত অবস্থা — ৫ ডিসেম্বর ২০২৬ (ঢাকা)
 
-এই অংশই বর্তমান snapshot। নিচের পুরোনো বিল্ড রেকর্ডগুলো ইতিহাস; নতুন কাজের পরে শুধু এই snapshot হালনাগাদ করতে হবে। খোলা কাজের অগ্রাধিকারভিত্তিক তালিকা: [PLAY80_OPEN_ISSUES.md](PLAY80_OPEN_ISSUES.md)।
+**এই অংশই একমাত্র বর্তমান snapshot।** নিচের build records ঐতিহাসিক; বর্তমান অবস্থা নির্ধারণে সেগুলো ব্যবহার করা যাবে না। Task 01 ও Task 02-এর সর্বশেষ অবস্থা এখানে এবং [খোলা কাজের তালিকায়](PLAY80_OPEN_ISSUES.md) রাখা হয়।
 
-| ক্ষেত্র | বর্তমান অবস্থা |
+### Task status
+
+| Task | অবস্থা | প্রমাণ / বাকি |
+|---|---|---|
+| Task 01 — Remote Update Foundation | **মালিকের গ্রহণ অনুযায়ী সম্পন্ন** | ৪ ডিসেম্বর ২০২৬-এ মালিক আনুষ্ঠানিকভাবে গ্রহণ করেছেন |
+| Task 02 — Complete Remote Game System | **আংশিক সম্পন্ন** | Production Function ও version-specific endpoint চালু; ৬১টি Resource-এর signed staging সফল; সর্বশেষ Artifact-এর Storage publication এবং বাস্তব ফোনে end-to-end/game regression পরীক্ষা বাকি |
+
+### Current platform and release facts
+
+| ক্ষেত্র | বর্তমান যাচাইকৃত তথ্য |
 |---|---|
-| Repository / branch | `alifhosen302/play80`, একমাত্র main; নতুন branch নেই |
-| Supabase | `suhpmjqrcqkzaslptpca`, Free plan; database size approximately 40 MB |
-| Performance Advisor | missing FK indexes 0, duplicate indexes 0, RLS initplan warnings 0; 34 unused-index INFO notices, 1 overlapping campaign SELECT warning |
-| Storage | private `play80-game-bundles`; `releases/current.p8b` uploaded, object size 29,286 bytes verified; HTTP content hash verified; Android device fetch still unverified |
-| Edge Functions | 5 active including new `play80-game-bundle` v1; fixed read-only delivery of `releases/current.p8b`; HTTP GET/hash/ETag and method/key rejection passed; Android delivery remains unverified |
-| Realtime | wallet publication + authenticated client listener in main; source/browser checks passed; live authenticated event delivery not separately verified |
-| Game catalog | 21 rows, 16 enabled. Five disabled: blockpuzzle, bubbles, game2048, match3, sudoku. Catalog rows are not equivalent to complete or online games. |
-| Remote module code | Nine game/skill modules, signed envelope verifier, exact shell compatibility, replay guard, cache, packaged fallback and Android integration in main. Pilot only; inline games not yet migrated. |
-| Storage upload/activation | Uploaded; private bucket contains `releases/current.p8b` (29,286 bytes). HTTP delivery and exact content hash verified in run 47283706305; device activation remains unverified. Verified downloadable `current.p8b` package: 29,286 bytes, SHA-256 `32e90cda1de73975261574a15528f06c8f356936b46035a34899462ad1da0c16`; ZIP contains nine allowlisted JavaScript modules and metadata only, not the full image/audio/game asset library. |
-| Distribution APK | Existing single release asset still build 60 digest `8922c680427f43e3d826a48db17319673907868259733f858327cc2b12175232`, 4,882,126 bytes. [Existing release](https://github.com/alifhosen302/play80/releases/tag/qa-v5.2-unified-login-20261125). Do not claim new publication. |
+| Repository / branch | `alifhosen302/play80`, একমাত্র `main` |
+| Supabase project | `suhpmjqrcqkzaslptpca` — PLAY80 only |
+| Android shell | Build / versionCode `1238` |
+| APK SHA-256 | `f492a1d022a203366b59c6d81ae73763be24c8529dada8922368d8a2c3b9f570` |
+| Android emulator | Build 1238 install/upgrade verification: passed |
+| Production Edge Function | `play80-game-bundle`, ACTIVE, version 5 |
+| Separate test function | `play80-game-bundle-task02-test`, ACTIVE, version 2; এটি Production Function নয় |
+| Production endpoint | `https://suhpmjqrcqkzaslptpca.supabase.co/functions/v1/play80-game-bundle` |
+| Endpoint selection | GET + `X-PLAY80-Shell-Version: 1238` → `releases/production-1238.p8b`; কোনো default/current fallback নেই |
+| Endpoint security checks | missing key 401, non-GET 405, missing/malformed shell 400, unpublished shell 1237 → 404; valid 1238 request → 200 |
+| Resource allowlist | `android/remote_modules.txt`-এ ৬১টি Resource; JS/CSS/image/audio/SVG মিশ্রণ। এটি ৬১টি সম্পূর্ণ গেম নয় এবং ২৪টি game inventory-এর সমানও নয় |
+| Latest signed staging | GitHub Actions run [47475231474](https://github.com/alifhosen302/play80/actions/runs/47475231474), job success; permanent signing certificate দিয়ে envelope self-verification passed |
+| Latest package SHA-256 | `abcda4840ea1cc0d42eb46840e482585abeb0fb9281c6777d7a72262a11eb524` |
+| Latest artifact | `PLAY80-remote-modules`, artifact ID `15913616497`; outer artifact ZIP SHA-256 `2a6e686537ef0a52138348b297c70fa91636b5b9ef65858d885f0535b18977e7` |
+| Latest payload | ৬১টি allowlisted Resource; expanded module payload + metadata 2,666,498 bytes; shell compatibility 1238 only |
+| Production Storage object | private bucket `play80-game-bundles`, path `releases/production-1238.p8b`; observed size 2,458,064 bytes; object created/updated `2026-12-05 03:39:54.194526 UTC` |
+| Latest Artifact creation | staged `.p8b` SHA logged at `2026-12-05 03:49:28 UTC`; therefore current Storage object predates the latest Artifact and is **not verified as that latest package** |
+| Previous endpoint verification | run [47475231528](https://github.com/alifhosen302/play80/actions/runs/47475231528) passed at 03:48 UTC, before the latest 03:49 UTC Artifact was created. It verified the then-current Storage object, not the newer Artifact |
+| Physical Android phone | owner testing pending; emulator success is not a substitute |
 
-### Verified code and database changes
+### Latest package publication — exact blocker
 
-- Referral link temporarily paused: migration `20261204063933_play80_pause_referral_links_and_attribution` applied; backend returns null referral code and ignores new signup referral attribution, daily rewards and existing claims preserved. Main UI removes visible URL, copy/share, signup referral input; label retained. Existing APK may still show empty controls until an updated shell is installed. Source tests passed on commit `69cc7dda3f7f70c97e8a9b714b40077a4712dbe3`; mobile-browser run 47283316928 passed after updating obsolete assertion; device/release checks for revised UI pending. Generic APK download and game-room invites unchanged.
+The latest signed `production-1238.p8b` is currently available as a GitHub Actions Artifact, not yet verified in the Production Storage object. The Production Function is active, but it can only serve the object at the exact versioned Storage path. Until the new object is uploaded, Build 1238 can continue receiving the older signed package; newer Resource changes will not reach users.
 
-- Live migrations `20261203192743_play80_fk_indexes_and_rls_initplan` (27 valid indexes), `20261203193548_play80_remove_two_verified_duplicate_indexes` (both redundant indexes removed, retained uniqueness verified), and `20261203194254_play80_rls_canonical_jwt_initplan` (six equivalent policy expressions, seven synthetic JWT equivalence checks passed). Exact inverse SQL in [performance record](PERFORMANCE_CHANGE_20261204.md). No additional player data changed; no full backup independently verified. Unused index notices do not justify deletion. Campaign owner/current SELECT policies intentionally differ; do not remove without equivalent authorization tests.
-- Current Security Advisor: 26 RLS-enabled/no-policy informational findings, 2 anon and 64 authenticated SECURITY DEFINER execution warnings, and 1 leaked-password protection warning. Private-schema no-policy findings require access-path review, not automatic policy creation. Current Performance Advisor: 34 unused-index informational notices and 1 overlapping `play80_campaigns` authenticated SELECT policy warning. Unused indexes are not safe to drop without workload/query-plan review. Two anon functions were inspected as public tournament summary/leaderboard readers. The other warnings require individual authorization review; do not claim a full security audit or revoke RPC privileges indiscriminately.
-- Read-only sample query execution times: active catalog 6.177 ms, wallet lookup 0.756 ms, wallet history (25 rows) 6.309 ms. These are single database execution measurements, not network latency, device FPS, concurrency benchmarks or proof of improvement.
-- Legacy defective Plinko RPC blocked; newer timed-table path not fully validated. Prior individual virtual-wallet correction and support notice remain auditable; Individual virtual-wallet turnover reconciliation, pending-request release and support notice were subsequently completed and audited; global settlement and guard remain unverified.
-- Both authorized obsolete instruction files removed from main; Git historical recovery at `b070db025da2864e0718c8142bc1c4485b57e4a7`. Current AGENTS.md, README.md, DEVELOPMENT.md and approved design references retained.
-- Remote module integration commits `60d1c2e874ea4eea9a6f84c629639a2b047bc4e0` and `a78c8f1fa10e44559e33947d8966e7688b54663a`. First signing pipeline caught a Java signer compilation error; corrected and added signer compilation to source checks. [Source/database run 47189423694](https://github.com/alifhosen302/play80/actions/runs/47189423694) passed, including 17 signed verifier tests and 74,797 bytes expanded payload. [Mobile browser run 47189423434](https://github.com/alifhosen302/play80/actions/runs/47189423434) passed. [Signed APK and Android run 47189423375](https://github.com/alifhosen302/play80/actions/runs/47189423375): permanent signing, Android 14 clean install and in-place upgrade, and all nine virtual module requests passed. Candidate versionCode 1194; private artifacts PLAY80 (15767347184) and PLAY80-remote-modules (15768355957) available. Signed envelope checked against the permanent certificate. Public release replacement deliberately skipped; actual remote delivery remains unverified.
+To prevent this recurring, main now contains:
+- `.github/workflows/publish-remote-modules.yml`: automatically publishes after a successful future staging run; also supports manual publication by source run ID.
+- `scripts/publish_remote_bundle.py`: checks the permanent signing certificate, envelope signature, exact shell version, run sequence, all ৬১ allowlisted Resource names, and then verifies the exact bytes through the Production endpoint after upload.
+- Required GitHub repository secret: `PLAY80_SUPABASE_SERVICE_ROLE_KEY`. It must contain the legacy Supabase `service_role` key and must never be committed or sent in chat. The existing `PLAY80_SIGNING_PASSWORD` is also required by the publisher to verify the permanent certificate.
 
-- [Asset inventory](PLAY80_ASSET_INVENTORY.md): 48 source assets, 5,038,804 bytes; nine eligible JS modules. Source inventory is not remote deployment. Pilot exact-shell 1194 only; new APK requires a matching signed envelope. No new APK published. Legacy Plinko guard present; zero legacy Plinko rounds recorded after guard installation; newer path not fully audited.
+**One-time owner action:** add the secret in GitHub repository Settings → Secrets and variables → Actions, then manually run “Publish signed PLAY80 remote bundle to Supabase Storage” with source run ID `47475231474`. Future successful staging runs will publish automatically. The secret's current presence cannot be read through the connected GitHub interface, so no upload is claimed yet.
 
-### Latest pre-delivery verification
+### Verification after publication
 
-- Commit `aefe47f75c9e4b104bb301315131b7ba730c3144`: remote refresh retry interval is scoped to installed shell version; five new retry lifecycle assertions and an APK-content referral absence assertion added. Build [47284732669](https://github.com/alifhosen302/play80/actions/runs/47284732669) triggered; completion and artifacts not yet verified at this snapshot. No release replaced.
-- Live read-only integrity checks: invalid wallet ranges 0, duplicate non-null operation-key groups 0, pending simulated-debit hold mismatches 0, invalid turnover ranges 0. These are snapshot invariants, not proof of correct historical game settlement or concurrent behavior.
-- Global withdrawal guard remains disabled; do not enable wagering-based restrictions on actual funds or release unverified settlement changes. No wallet, request, turnover or game odds changed in this session. Full database backup not verified. Preserve lawful claims and impartial outcomes.
+The publisher must report the exact package SHA-256 and HTTP 200 from the Production endpoint, with signature, shell compatibility, sequence and all ৬১ Resource names verified. Only then update the production package digest and mark Storage publication complete. Do not rebuild the APK for a remote-only compatible Resource update.
 
-### Remaining release gates
+### Current CI evidence
 
-1. Candidate 1194 passed the signed build and Android install/upgrade/fallback checks. Retain it for end-to-end remote delivery testing; do not confuse the private artifact with a published release.
-2. Owner uploaded `releases/current.p8b`; live object path and size verified. HTTP exact content hash, key/method rejection and ETag 304 passed in run 47283706305. Actual signed device fetch/cache activation remains to be verified.
-3. Verify signed remote load on Android, tamper rejection, cache/restart/offline fallback and game-specific behavior, then publish only the single same-signer APK under the existing release. Future compatible module updates use the remote-only staging workflow without an APK build.
-4. Modularize remaining inline games without touching login/wallet/owner; test each server-authoritative virtual gameplay path, live scores, real device frame time/network latency, rollback and full release gates. No blanket activation or unverified speed claim.
+- Source checks passed on code commit `d10c49c89b18efdb3876e158d656ec79a7afcd08` (run [47477964531](https://github.com/alifhosen302/play80/actions/runs/47477964531)).
+- The APK workflow was skipped for the publisher-only changes; no unnecessary APK build was performed.
+- Mobile-browser smoke run [47477964587](https://github.com/alifhosen302/play80/actions/runs/47477964587) was still running at the time of this snapshot; do not mark it passed until its final conclusion is successful.
+- Production Function version 5 is active. Do not deploy a new function version just to upload a Storage object.
+
+### Current release gates
+
+1. Add the GitHub secret and publish the exact latest Artifact from run `47475231474`.
+2. Confirm the Production endpoint returns the same SHA-256 as the Artifact.
+3. On the installed Build 1238 phone, keep internet connected, allow the remote refresh, fully close and reopen PLAY80, and verify the updated modules load. Do not clear app data or uninstall.
+4. Verify cache/restart/offline fallback and that invalid/tampered bundles are rejected.
+5. Complete the game-by-game checklist in [PLAY80_PHONE_TEST_CHECKLIST.md](PLAY80_PHONE_TEST_CHECKLIST.md), prioritizing Spin Time coin debit and result settlement.
+6. Only after the real-device and game-result tests pass may Task 02 be marked complete.
 
 ## ঐতিহাসিক বিল্ড রেকর্ড (বর্তমান অবস্থা নয়)
 
