@@ -122,6 +122,30 @@ function formatSpinReceipt(stake,reward){
  const net=reward-stake;
  return 'কর্তন: '+fmt(stake)+' · জমা: '+fmt(reward)+' · নিট পরিবর্তন: '+(net>0?'+':net<0?'−':'')+fmt(Math.abs(net))+' কয়েন';
 }
-const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished,ludoBoardPosition,renderCardHands,makeLudoPawn,stackLudoPawns,animateLudoDie,makeLudoDiceButton,animateLudoCapture,formatSpinReceipt});
+function renderLudoSavedList(list,count,saves){
+ list.replaceChildren();count.textContent='💾 Saved Matches ('+saves.length+')';
+ if(!saves.length){const empty=document.createElement('p');empty.className='savedEmpty';empty.textContent='No saved matches on this phone yet.';list.append(empty);return [];}
+ return saves.map(item=>{
+  const row=document.createElement('div');row.className='savedGameRow';
+  const meta=document.createElement('div');const title=document.createElement('b');title.textContent=({one:'2 Players',three:'3 Players',four:'4 Players',team:'2 vs 2 Teams',bot:'vs AI Model'}[item.mode]||'Color Ludo');
+  const desc=document.createElement('small');const at=new Date(item.savedAt);
+  desc.textContent=(Number.isNaN(at.getTime())?'Saved match':at.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))+' · '+item.players+' players';
+  meta.append(title,desc);
+  const button=document.createElement('button');button.type='button';button.className='resumeMatch';button.textContent='▶ Resume';
+  button.setAttribute('aria-label','Resume '+title.textContent+' saved '+desc.textContent);
+  row.append(meta,button);list.append(row);return button;
+ });
+}
+function renderLudoSoundControl(button,enabled){
+ if(!button)return;button.textContent=enabled?'🔊 Sound':'🔇 Muted';button.setAttribute('aria-pressed',String(enabled));
+}
+function updateLudoDiceDisplay(b,label,pigment,itsTurn,die){
+ b.setAttribute('aria-label',label+' '+(die&&itsTurn?'rolled '+die:'roll die'));
+ b.style.setProperty('--dice-seat',pigment.hex);const icon=b.querySelector('.dicePlayerPawn');if(icon){icon.style.setProperty('--p',pigment.hex);icon.style.setProperty('--pLight',pigment.light);icon.style.setProperty('--pDark',pigment.dark);}
+ b.querySelector('.diceSeatName').textContent=label;
+ b.querySelector('.diceCaption').textContent=itsTurn?(die?' '+die:'ROLL'):'';
+ const scene=b.querySelector('.cubeScene');let dim=scene.getBoundingClientRect().width;if(dim<=0)dim=34;b.style.setProperty('--diceHalf',Math.max(11,Math.round(dim/2))+'px');
+}
+const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished,ludoBoardPosition,renderCardHands,makeLudoPawn,stackLudoPawns,animateLudoDie,makeLudoDiceButton,animateLudoCapture,formatSpinReceipt,renderLudoSavedList,renderLudoSoundControl,updateLudoDiceDisplay});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.Play80GameRenderers=api;
 })(globalThis);

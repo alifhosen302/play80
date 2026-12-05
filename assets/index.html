@@ -1774,20 +1774,9 @@ function ludoSnapshot(){
   openingLeft:ludo.openingLeft,arenaBot:ludo.mode==='bot'&&!!ludo.arenaBot,complete:!!ludo.complete,pawns:ludo.pawns.map(a=>a.slice()),nicknames:ludo.nicknames.slice(),colorIndices:ludo.colorIndices.slice()};
 }
 function renderLudoSavedGames(){
- const list=$('ludoSavedList'),saves=ludoSavedGames();list.replaceChildren();
- $('ludoSavedCount').textContent='💾 Saved Matches ('+saves.length+')';
- if(!saves.length){const empty=document.createElement('p');empty.className='savedEmpty';empty.textContent='No saved matches on this phone yet.';list.append(empty);return;}
- saves.forEach(item=>{
-  const row=document.createElement('div');row.className='savedGameRow';
-  const meta=document.createElement('div');const title=document.createElement('b');title.textContent=({one:'2 Players',three:'3 Players',four:'4 Players',team:'2 vs 2 Teams',bot:'vs AI Model'}[item.snapshot.mode]||'Color Ludo');
-  const desc=document.createElement('small');
-  const at=new Date(item.savedAt);
-  desc.textContent=(Number.isNaN(at.getTime())?'Saved match':at.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))+' · '+(item.snapshot.players||[]).length+' players';
-  meta.append(title,desc);
-  const button=document.createElement('button');button.type='button';button.className='resumeMatch';button.textContent='▶ Resume';
-  button.setAttribute('aria-label','Resume '+title.textContent+' saved '+desc.textContent);
-  button.addEventListener('click',()=>resumeLudoGame(item.id));row.append(meta,button);list.append(row);
- });
+ const list=$('ludoSavedList'),saves=ludoSavedGames();
+ const controls=window.Play80GameRenderers.renderLudoSavedList(list,$('ludoSavedCount'),saves.map(item=>({mode:item.snapshot.mode,players:(item.snapshot.players||[]).length,savedAt:item.savedAt})));
+ controls.forEach((button,index)=>button.addEventListener('click',()=>resumeLudoGame(saves[index].id)));
 }
 function saveLudoCurrent(){
  if(ludo.moving){toast('Wait for the token to finish moving.');return false;}
@@ -1979,7 +1968,7 @@ function ludoSfx(kind){
   osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+(kind==='roll'?.25:.1));
  }catch(e){}
 }
-function renderLudoSound(){const b=$('ludoSfxToggle');if(!b)return;b.textContent=ludoSfxEnabled?'🔊 Sound':'🔇 Muted';b.setAttribute('aria-pressed',String(ludoSfxEnabled));}
+function renderLudoSound(){window.Play80GameRenderers.renderLudoSoundControl($('ludoSfxToggle'),ludoSfxEnabled);}
 $('ludoSfxToggle').addEventListener('click',()=>{ludoSfxEnabled=!ludoSfxEnabled;try{localStorage.setItem('play80.ludo.sound',ludoSfxEnabled?'on':'off')}catch(e){}renderLudoSound();if(ludoSfxEnabled)ludoSfx('tap')});
 // No extra high-pitched UI chirp on every tap; only actual game events play sounds.
 renderLudoSound();
@@ -2001,11 +1990,7 @@ function updateLudoDice(){const dock=$('playerDiceDock');if(!dock)return;for(let
  const b=dock.querySelector('.d'+p);if(!b)continue;const active=ludo.players.includes(p),itsTurn=active&&!ludo.complete&&turnPlayer()===p;
  b.classList.toggle('hidden',!active);b.classList.toggle('isActive',itsTurn);
  b.disabled=!itsTurn||ludo.die>0||(ludo.mode==='bot'&&p===2);
- b.setAttribute('aria-label',ludoLabel(p)+' '+(ludo.die&&itsTurn?'rolled '+ludo.die:'roll die'));
- b.style.setProperty('--dice-seat',ludoColor(p).hex);const pigment=ludoColor(p),icon=b.querySelector('.dicePlayerPawn');if(icon){icon.style.setProperty('--p',pigment.hex);icon.style.setProperty('--pLight',pigment.light);icon.style.setProperty('--pDark',pigment.dark);}
- b.querySelector('.diceSeatName').textContent=ludoLabel(p);
- b.querySelector('.diceCaption').textContent=itsTurn?(ludo.die?' '+ludo.die:'ROLL'):'';
- const scene=b.querySelector('.cubeScene');let dim=scene.getBoundingClientRect().width;if(dim<=0)dim=34;b.style.setProperty('--diceHalf',Math.max(11,Math.round(dim/2))+'px');
+ window.Play80GameRenderers.updateLudoDiceDisplay(b,ludoLabel(p),ludoColor(p),itsTurn,ludo.die);
  }}
 function rollLudoDieVisual(p,n){
  const b=$('playerDiceDock').querySelector('.d'+p);if(!b)return;

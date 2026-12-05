@@ -239,3 +239,7 @@ CI source, database, mobile browser and Android 14 signed installation checks su
 ## Task 02 shell 1233 private staging acceptance and continued presentation separation
 
 Staging run 47400053679 passed compatibility, source, database, browser and signing checks. Continued with visual-only changes: separated Ludo die-control DOM and capture animation, Spin Time receipt formatting, and static support-preview labels into existing signed modules. Existing bundled click guards, animation completion state, game outcomes, ledger, support access, and user text remain unchanged. Added source-level regression coverage. Because this changes bundled call sites, a fresh tested shell is required; no production publication, endpoint modification or player-data deletion performed. Arbitrary game behavior and versioned production routing remain open; previously rejected operation not bypassed.
+
+## Additional local Ludo presentation modularization
+
+Separated saved-match list presentation, sound indicator, and dice display geometry/labels into the existing signed renderer. The bundled caller retains resume IDs, event handlers, saved state, disabled/hidden control state and game authority. Added regression checks. No changes to settlement, player data, production endpoint, or access controls. Not a claim of complete game extraction. Fresh tests required before acceptance.
