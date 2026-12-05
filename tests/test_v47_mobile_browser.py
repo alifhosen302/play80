@@ -401,6 +401,22 @@ try:
   page.wait_for_selector('#plinkoBins .arcadePrize.landed')
   assert page.locator('#plinkoBins .landed').inner_text()=='5×'
   assert page.evaluate('plinkoStarts')==1
+  # The new boards use separate RPC game IDs. A pending pre-update card
+  # still opens in its original layout until that ticket is played out.
+  pending_scratch=[True]
+  def grid_wallet(route):
+   req=route.request.post_data_json or {}
+   legacy=req.get('p_game')=='scratch' and pending_scratch[0]
+   route.fulfill(json={'id':'saved-scratch' if legacy else None,'stake':10 if legacy else None,
+                       'picks':[],'symbols':None,'moves':[],'paid':None,'balance':50,'held_balance':0})
+  page.unroute('**/rest/v1/rpc/play80_orchard')
+  page.route('**/rest/v1/rpc/play80_orchard',grid_wallet)
+  for game,selector,cells in [('scratch','.ticketCells button',15),('scratch','.ticketCells button',25),('mines','.orchardGrid button',25)]:
+   page.locator('[data-main-tab="home"]').dispatch_event('click')
+   page.locator('[data-arcade="'+game+'"]').click()
+   page.locator('#p8RulesAccept').click()
+   page.wait_for_function("args => document.querySelectorAll(args[0]).length===args[1]",arg=[selector,cells])
+   pending_scratch[0]=False
   assert not errors,'Uncaught JS errors: '+str(errors)
   print('PASS: account-first PIN registration, no blank gap, authenticated-game gate, Bubble cannon/swap/bomb, 4 tournaments, computer bet entry and forfeit')
   browser.close()
