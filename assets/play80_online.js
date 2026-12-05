@@ -906,7 +906,8 @@
     const list=$('p8SupportSessionList'),latest=ordered.at(-1);
     const card=makeButton('',async()=>{showCustomerSupportThread(true);await loadMyMessages();},true);
     card.classList.add('p8-thread-preview');
-    card.append(createText('strong',latest?'সাপোর্ট কথোপকথন':'নতুন কথোপকথন'),createText('span',latest?String(latest.body||'').slice(0,140):'সাপোর্টে মেসেজ লিখুন'));
+    const labels=window.Play80UILayout.supportPreview(!!latest);
+    card.append(createText('strong',labels.title),createText('span',latest?String(latest.body||'').slice(0,140):labels.empty));
     if(latest?.at)card.append(createText('small',escDate(latest.at)));
     list.replaceChildren(card);
   }

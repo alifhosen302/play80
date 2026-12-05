@@ -26,7 +26,7 @@ vm.createContext(context);vm.runInContext(src.slice(start,end),context);
 const html=fs.readFileSync('assets/index.html','utf8');
 const receiptStart=html.indexOf('function formatSpinReceipt('),receiptEnd=html.indexOf('async function spin(){',receiptStart);
 assert.ok(receiptStart>=0&&receiptEnd>receiptStart);
-const receipt=vm.runInNewContext(html.slice(receiptStart,receiptEnd)+';formatSpinReceipt');
+const receipt=vm.runInNewContext(html.slice(receiptStart,receiptEnd)+';formatSpinReceipt',{window:{Play80GameRenderers:require('../assets/play80_game_renderers.js')}});
 assert.equal(receipt(1000,1000),'কর্তন: ১,০০০ · জমা: ১,০০০ · নিট পরিবর্তন: ০ কয়েন');
 assert.equal(receipt(1000,5000),'কর্তন: ১,০০০ · জমা: ৫,০০০ · নিট পরিবর্তন: +৪,০০০ কয়েন');
 assert.equal(receipt(1000,0),'কর্তন: ১,০০০ · জমা: ০ · নিট পরিবর্তন: −১,০০০ কয়েন');

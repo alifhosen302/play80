@@ -12,3 +12,5 @@ const nav={children:[games,menu],append(...nodes){this.children=nodes;}};
 api.applyFooter({querySelector:()=>nav},['menu','home'],{menu:'মেনু'});assert.deepEqual(nav.children,[menu,games]);assert.equal(tn.textContent,'মেনু');assert.equal(icon.textContent,'☰');assert.equal(menu.hidden,true);assert.equal(games.disabled,true);
 const field={setAttribute(k,v){this[k]=v;}},message={textContent:'unchanged'},send={textContent:'Send',disabled:true};
 api.applyChrome({getElementById:id=>({p8SupportText:field,p8SendMessage:send,p8MyMessages:message})[id],querySelector:()=>null},{'p8SupportText:placeholder':'Write here','p8SendMessage:textContent':'Send message','p8MyMessages:textContent':'forbidden'});assert.equal(field.placeholder,'Write here');assert.equal(send.textContent,'Send message');assert.equal(send.disabled,true);assert.equal(message.textContent,'unchanged');
+
+assert.deepEqual(api.supportPreview(false),{title:'নতুন কথোপকথন',empty:'সাপোর্টে মেসেজ লিখুন'});assert.equal(api.supportPreview(true).title,'সাপোর্ট কথোপকথন');

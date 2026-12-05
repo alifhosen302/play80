@@ -48,6 +48,7 @@ const STATIC_CHROME=Object.freeze([
  ['p8SupportText','placeholder'],['p8SupportText','aria-label'],
  ['p8SendMessage','textContent'],['p8SupportBack','aria-label']
 ]);
+function supportPreview(hasMessage){return {title:translated(hasMessage?'সাপোর্ট কথোপকথন':'নতুন কথোপকথন'),empty:translated('সাপোর্টে মেসেজ লিখুন')};}
 function applyChrome(doc,labels=config.staticLabels){
  for(const [selector,attr] of STATIC_CHROME){
   const node=selector.startsWith('#')?doc.querySelector(selector):doc.getElementById(selector);
@@ -77,7 +78,7 @@ function applyStatic(doc){
  const tabs=doc.querySelector('.play80TopTabs');rankChildren(tabs,config.tabOrder,node=>node.dataset.mainTab);
  applyFooter(doc);applyChrome(doc);
 }
-const api=Object.freeze({language:config.language==='bn'?'bn':'en',translate:translated,rankChildren,applyMenu,applyStatic,applyChrome,applyFooter});
+const api=Object.freeze({language:config.language==='bn'?'bn':'en',translate:translated,rankChildren,applyMenu,applyStatic,applyChrome,applyFooter,supportPreview});
 if(typeof module==='object'&&module.exports)module.exports=api;
 else{root.Play80UILayout=api;applyStatic(document);}
 })(globalThis);

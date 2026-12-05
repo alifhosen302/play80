@@ -89,6 +89,39 @@ function animateLudoDie(b,p,n,turns,pipPositions){
  if(b.resultTimer)clearTimeout(b.resultTimer);
  b.resultTimer=setTimeout(()=>{b.classList.remove('rolling');b.classList.add('hasResult');},690);
 }
-const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished,ludoBoardPosition,renderCardHands,makeLudoPawn,stackLudoPawns,animateLudoDie});
+function makeLudoDiceButton(p,label,pigment,faces,pipPositions){
+  const button=document.createElement('button');button.type='button';button.className='playerDice d'+p;button.dataset.ludoDice=String(p);
+  const scene=document.createElement('span');scene.className='cubeScene';const cube=document.createElement('span');cube.className='ludoCube';
+  faces.forEach(([name,n])=>cube.appendChild(makeLudoCubeFace(name,n,pipPositions)));scene.appendChild(cube);
+  const face=document.createElement('span');face.className='dieResultFace';face.setAttribute('aria-hidden','true');
+  for(let j=1;j<=9;j++){const point=document.createElement('span');point.dataset.point=String(j);face.append(point)}
+  scene.append(face);
+  const name=document.createElement('span');name.className='diceSeatName';name.textContent=label;
+  const caption=document.createElement('span');caption.className='diceCaption';caption.textContent='ROLL';
+  const icon=document.createElement('span');icon.className='dicePlayerPawn';icon.style.setProperty('--p',pigment.hex);icon.style.setProperty('--pLight',pigment.light);icon.style.setProperty('--pDark',pigment.dark);button.append(icon,name,scene,caption);
+ return button;
+}
+async function animateLudoCapture(pawn,base,host){
+ const start=pawn.getBoundingClientRect(),target=base.getBoundingClientRect();
+ const ghost=pawn.cloneNode(true);ghost.classList.remove('legal','suggested');
+ ghost.classList.add('captureGhost');
+ Object.assign(ghost.style,{left:start.left+'px',top:start.top+'px',width:start.width+'px',height:start.height+'px',minWidth:'0',maxWidth:'none',margin:'0'});
+ host.append(ghost);pawn.style.visibility='hidden';
+ const dx=target.left+target.width/2-(start.left+start.width/2);
+ const dy=target.top+target.height/2-(start.top+start.height/2);
+ const animation=ghost.animate([
+  {transform:'translate(0,0) scale(1)',opacity:1,offset:0},
+  {transform:'translate('+Math.round(dx*.5)+'px,'+Math.round(dy*.5-26)+'px) scale(.9)',opacity:1,offset:.55},
+  {transform:'translate('+Math.round(dx)+'px,'+Math.round(dy)+'px) scale(.77)',opacity:.2,offset:1}
+ ],{duration:Math.min(720,Math.max(420,Math.hypot(dx,dy)*1.25)),easing:'cubic-bezier(.25,.65,.18,1)'});
+ try{await animation.finished}catch(_e){}
+ ghost.remove();
+}
+function formatSpinReceipt(stake,reward){
+ const fmt=n=>n.toLocaleString('bn-BD');
+ const net=reward-stake;
+ return 'কর্তন: '+fmt(stake)+' · জমা: '+fmt(reward)+' · নিট পরিবর্তন: '+(net>0?'+':net<0?'−':'')+fmt(Math.abs(net))+' কয়েন';
+}
+const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished,ludoBoardPosition,renderCardHands,makeLudoPawn,stackLudoPawns,animateLudoDie,makeLudoDiceButton,animateLudoCapture,formatSpinReceipt});
 if(typeof module==='object'&&module.exports)module.exports=api;else root.Play80GameRenderers=api;
 })(globalThis);
