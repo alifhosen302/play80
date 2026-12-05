@@ -146,6 +146,52 @@ function updateLudoDiceDisplay(b,label,pigment,itsTurn,die){
  b.querySelector('.diceCaption').textContent=itsTurn?(die?' '+die:'ROLL'):'';
  const scene=b.querySelector('.cubeScene');let dim=scene.getBoundingClientRect().width;if(dim<=0)dim=34;b.style.setProperty('--diceHalf',Math.max(11,Math.round(dim/2))+'px');
 }
+
+// The bundled round handler writes the settled fields and starts the wheel in
+// one turn. Keep the previous displayed amounts until its transform finishes.
+function installShowReveal(){
+ const wheel=document.getElementById('cwWheelCanvas');
+ if(!wheel)return;
+ const fields=['cwRoundClock','cwPhase','cwLast','cwAvailable','headerCoins'].map(id=>document.getElementById(id));
+ const css=document.createElement('style');
+ css.textContent='body[data-play80-screen="crazyshow"] [data-wheel-pending]{position:relative;visibility:hidden!important}body[data-play80-screen="crazyshow"] [data-wheel-pending]::after{content:attr(data-wheel-pending);position:absolute;inset:0;visibility:visible;text-align:center;white-space:nowrap}';
+ document.head.append(css);
+ let rotation=wheel.style.transform;
+ let previous=fields.map(el=>el.textContent);
+ let spin=0;
+ function clear(){
+   spin++;
+   for(const el of fields)el.removeAttribute('data-wheel-pending');
+   previous=fields.map(el=>el.textContent);
+ }
+ function hold(){
+   const values=['…','ঘুরছে',previous[2],previous[3],previous[4]];
+   fields.forEach((el,i)=>el.setAttribute('data-wheel-pending',values[i]));
+ }
+ const observer=new MutationObserver(()=>{
+   const changed=wheel.style.transform!==rotation;
+   rotation=wheel.style.transform;
+   if(document.hidden||document.body.dataset.play80Screen!=='crazyshow'){clear();return;}
+   if(changed){
+     const token=++spin;
+     hold();
+     const motion=wheel.getAnimations().find(a=>a.transitionProperty==='transform');
+     const finish=()=>{if(token===spin)clear();};
+     if(motion)motion.finished.then(finish,finish);else finish();
+   }else if(!fields[0].hasAttribute('data-wheel-pending')){
+     previous=fields.map(el=>el.textContent);
+   }
+ });
+ observer.observe(wheel,{attributes:true,attributeFilter:['style']});
+ for(const el of fields)observer.observe(el,{childList:true,subtree:true,characterData:true});
+ document.addEventListener('visibilitychange',clear);
+ document.addEventListener('play80:screen-changed',clear);
+}
+
 const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished,ludoBoardPosition,renderCardHands,makeLudoPawn,stackLudoPawns,animateLudoDie,makeLudoDiceButton,animateLudoCapture,formatSpinReceipt,renderLudoSavedList,renderLudoSoundControl,updateLudoDiceDisplay});
-if(typeof module==='object'&&module.exports)module.exports=api;else root.Play80GameRenderers=api;
+if(typeof module==='object'&&module.exports)module.exports=api;else {
+ root.Play80GameRenderers=api;
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installShowReveal,{once:true});
+ else installShowReveal();
+}
 })(globalThis);
