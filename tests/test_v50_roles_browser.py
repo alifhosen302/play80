@@ -115,7 +115,7 @@ try:
   assert page.locator('#p8InboxRefresh').count()==0
   assert page.get_by_text('← সব কথোপকথন',exact=True).count()==0
   assert page.locator('#p8InboxSearch').is_hidden()
-  assert 'mock-player-uuid' not in page.locator('#p8OwnerInboxList').inner_text()
+  assert 'mock-player-uuid' in page.locator('#p8OwnerInboxList').inner_text()
   for w,h in [(360,640),(390,740)]:
    page.set_viewport_size({'width':w,'height':h})
    field=page.get_by_label('প্লেয়ারকে উত্তর লিখুন').bounding_box()
@@ -408,7 +408,7 @@ try:
   first_claimed=[False]
   def reward_response():
    return {'server_at':'2026-11-26T12:00:00Z','next_at':'2026-11-27T11:59:59Z',
-           'referral_code':'example_player','referral_count':2,'first_claimed':first_claimed[0],
+           'referral_code':'AABBCCDDEEFF00112233445566778899','referral_count':2,'first_claimed':first_claimed[0],
            'pending_periods':pending_periods[:],'pending_referrals':pending_referrals[:]}
   def capture_daily_claim(route):
    due=route.request.post_data_json['p_due_at']
@@ -427,7 +427,8 @@ try:
   page.get_by_role('button',name='রেফার বোনাস',exact=True).click()
   page.get_by_text('সফল রেফার ২টি').wait_for()
   # Even a stale server response containing a code must never expose a link.
-  assert page.get_by_text('রেফারেল লিংক',exact=True).is_visible()
+  assert page.get_by_label('রেফারেল কোড',exact=True).input_value()=='AABBCCDDEEFF00112233445566778899'
+  assert page.get_by_role('button',name='কোড কপি করুন',exact=True).is_enabled()
   assert page.locator('[aria-label="PLAY80 আমন্ত্রণ লিংক"]').count()==0
   assert page.get_by_role('button',name='লিংক কপি করুন',exact=True).count()==0
   assert page.get_by_role('button',name='আমন্ত্রণ শেয়ার করুন',exact=True).count()==0

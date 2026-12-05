@@ -1490,7 +1490,7 @@
   const referralList=createText('div','','p8-referral-list');
   referralList.style.cssText='display:grid;gap:6px';
   const referralStatus=createText('p','');referralStatus.setAttribute('role','status');
-  const referralCard=createText('div','','p8-referral-row');
+  const referralCard=createText('div','','p8-referral-code-card');
   referralCard.style.cssText='padding:14px;border:1px solid #d8b45b;border-radius:14px;background:linear-gradient(140deg,#43245d,#21152e);color:#ffe4a7';
   const referralCodeField=document.createElement('input');referralCodeField.readOnly=true;referralCodeField.setAttribute('aria-label','রেফারেল কোড');
   const copyReferral=makeButton('কোড কপি করুন',async()=>{
