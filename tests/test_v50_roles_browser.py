@@ -336,10 +336,13 @@ try:
    assert not page.locator('#flightAutoPlace').is_checked()
    assert not page.locator('#flightAutoToggle').is_checked()
    if visit==0:
+    assert page.locator('#flightAuto').input_value()=='1.15'
+    page.locator('#flightAuto').fill('1.10')
     page.locator('#flightAutoToggle').check()
+    assert page.locator('#flightAuto').input_value()=='1.15'
     page.locator('#flightAutoPlace').check()
     page.wait_for_function("document.getElementById('flightStatus').textContent.includes('10')")
-    assert len(flight_bets)==1 and flight_bets[0]['p_auto']==150
+    assert len(flight_bets)==1 and flight_bets[0]['p_auto']==115
    page.locator('#globalBack').click()
   def wheel_wallet(route):
    args=route.request.post_data_json or {}
