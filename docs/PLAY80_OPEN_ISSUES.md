@@ -243,3 +243,7 @@ Staging run 47400053679 passed compatibility, source, database, browser and sign
 ## Additional local Ludo presentation modularization
 
 Separated saved-match list presentation, sound indicator, and dice display geometry/labels into the existing signed renderer. The bundled caller retains resume IDs, event handlers, saved state, disabled/hidden control state and game authority. Added regression checks. No changes to settlement, player data, production endpoint, or access controls. Not a claim of complete game extraction. Fresh tests required before acceptance.
+
+## Task 02 private compatibility revalidation — shell 1236
+
+Run 47468300315 passed shared source/database/browser, signing identity and Android 14 installation checks at source f3afe87724a5720a7e9b897529fbc71e24c4b71c. Independently checked downloaded APK and envelope SHA-256 against the CI manifest, exact shell 1236 metadata, ZIP integrity and all 61 resources against APK bytes. Advance only the private staging compatibility baseline; keep existing compatibility and signature checks. Production endpoint, storage, wallets and player data are unchanged. The blocked endpoint operation is still unresolved; private staging success does not imply live publication or acceptance.
