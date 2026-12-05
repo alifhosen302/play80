@@ -383,6 +383,24 @@ try:
   page.wait_for_function("wheelResult.textContent.includes('জমা') && spinTimeBalance.textContent==='১০,০০০'")
   page.wait_for_selector('#screen-wheel [data-stake="1000"]:enabled')
   assert page.evaluate("spinCalls.filter(a=>a==='bet').length")==1
+  page.evaluate("""() => {
+    window.plinkoStarts=0;
+    window.Play80Cloud={user:()=>({id:'plinko-qa'}),reloadAccount:async()=>{},
+     rpc:async(name,args)=>{
+       if(name!=='play80_plinko_play')throw Error(name);
+       if(args.p_stake){plinkoStarts++;return {id:args.p_id,slot:14,stake:args.p_stake,paid:false,ms:300};}
+       return {id:args.p_id,slot:14,stake:10,paid:true,reward:50};
+     }};
+  }""")
+  page.locator('[data-main-tab="home"]').click()
+  page.locator('[data-arcade="plinko"]').click()
+  page.locator('#p8RulesAccept').click()
+  assert page.locator('#plinkoBins .arcadePrize').count()==15
+  page.locator('#arcadeActions button').click()
+  page.locator('#plinkoBins .arcadePrize').nth(14).wait_for()
+  page.wait_for_selector('#plinkoBins .arcadePrize.landed')
+  assert page.locator('#plinkoBins .landed').inner_text()=='5×'
+  assert page.evaluate('plinkoStarts')==1
   assert not errors,'Uncaught JS errors: '+str(errors)
   print('PASS: account-first PIN registration, no blank gap, authenticated-game gate, Bubble cannon/swap/bomb, 4 tournaments, computer bet entry and forfeit')
   browser.close()
