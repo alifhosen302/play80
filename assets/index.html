@@ -2085,7 +2085,7 @@ function openOrchard(view,legacy=false){
  const scratch=view.game==='scratch',mines=view.game==='mines',apple=view.game!=='cups',tiles=[];
  const columns=(mines||scratch)&&!legacy?5:3;
  const rates=legacy&&mines?[130,170,230]:(mines||scratch)?[130,170,230,320,500]:[130,170,230,320,550,1000];
- const rpcGame=legacy?view.game:mines?'mines25':scratch?'scratch25':view.game;
+ const rpcGame=legacy?view.game:mines?'mines25':scratch?'scratch25':view.game==='cups'?'cups2':view.game;
  let state=null,busy=false,ready=false,startKey=null;
  const current=()=>screen==='arcade'&&arc===view;
  arPlay.classList.toggle('forestArena',apple&&!mines&&!scratch);arHelp('');
@@ -2140,7 +2140,7 @@ function openOrchard(view,legacy=false){
   const moves=row.moves.slice(),rounds=moves.length/2;view.table=createCupTable(arPlay,rounds===6?3:5);
   await view.table.shuffle(1,current,()=>moves.shift(),{freePractice:true,rounds});
   if(current()){
-   arHelp('বলটি কোন কাপের নিচে?');
+   arHelp(row.intro_cup?'শুরুর তিন রাউন্ডে বেট ফেরত আসে না। কাপ বাছুন।':'বলটি কোন কাপের নিচে?');
    for(const b of arPlay.querySelectorAll('[data-cup]'))b.onclick=()=>{if(!busy&&current()){view.guess=Number(b.dataset.cup);void submit('pick',Number(b.dataset.slot));}};
   }
  }
@@ -2164,6 +2164,7 @@ function openOrchard(view,legacy=false){
    if(!apple&&action==='read'){
     if(row.id&&row.paid===null)await paidShuffle(row);else void bettingWindow();
    }else if(!apple&&action==='pick'&&row.paid!==null){
+    if(Number.isInteger(row.final_cup))await view.table.landAt(row.final_cup,current);
     view.table.reveal(view.guess,current);await delay(850);if(current())void bettingWindow();
    }
   }catch(e){if(current()){ready=true;if(!apple&&action==='read')void bettingWindow();arHelp(e.message?.includes('বেটের পরিমাণ')?e.message:'সংযোগ হয়নি। আবার চেষ্টা করুন।');}}

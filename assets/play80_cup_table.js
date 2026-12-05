@@ -176,6 +176,21 @@ function createCupTable(host,count=5) {
       if(!active())return false;
       swirl=0;phase='ready';cups.forEach(c=>{c.button.disabled=false;});render();return true;
     },
+    async landAt(slot,valid) {
+      if(phase!=='ready'||!valid()||!Number.isInteger(slot)||slot<0||slot>=count)return false;
+      const first=cups[ball],start=first.x,end=slots[slot];
+      if(start===end)return true;
+      const second=cups.find(c=>c.x===end);
+      if(!second)return false;
+      phase='shuffling';cups.forEach(c=>{c.button.disabled=true;});
+      const roundId=generation,active=()=>roundId===generation&&valid();
+      if(!await animate(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?150:540,active,t=>{
+        first.x=start+(end-start)*t;second.x=end+(start-end)*t;
+        first.z=55*Math.sin(Math.PI*t);second.z=-first.z;
+      }))return false;
+      first.x=end;second.x=start;first.z=second.z=0;
+      phase='ready';render();return true;
+    },
     reveal(guess,valid) {
       if(phase!=='ready'||!valid()||!Number.isInteger(guess)||guess<0||guess>=cups.length)return null;
       phase='revealed';const roundId=generation;
