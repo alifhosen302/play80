@@ -46,7 +46,7 @@ with zipfile.ZipFile(io.BytesIO(body[8+siglen:])) as z:
     if sequence == minimum_sequence:
         assert bundle_hash == cfg["remote_bundle_sha256"], "Initial versioned bundle differs from approved baseline"
     assert z.testzip() is None
-print(f"Build {shell}: HTTP 200; exact SHA-256, signed envelope structure, module allowlist and exact shell compatibility verified.")
+print(f"Build {shell}: HTTP 200; sequence={sequence}; SHA-256={bundle_hash}; resources={len(allow)}; envelope structure, module allowlist and exact shell compatibility verified.")
 tag = headers.get("ETag")
 assert tag, "Missing ETag"
 status, cached_headers, body = request({"apikey": key, "X-PLAY80-Shell-Version": shell, "If-None-Match": tag})
