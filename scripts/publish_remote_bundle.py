@@ -125,6 +125,9 @@ def main():
     cfg = json.loads((ROOT / "android/remote_release_baseline.json").read_text(encoding="utf-8"))
     shell = int(cfg["shell_version"])
     expected_sequence = args.source_run_id * 10
+    minimum_sequence = int(cfg["verified_build_run"]) * 10
+    if expected_sequence < minimum_sequence:
+        raise SystemExit("Source run predates the installed-shell release baseline.")
     candidates = list(args.bundle_dir.rglob("*.p8b"))
     expected_name = f"production-{shell}.p8b"
     if len(candidates) != 1 or candidates[0].name != expected_name:
