@@ -3,6 +3,7 @@ on:
   push:
     branches: [main]
     paths:
+      - '.github/workflows/stage-remote-modules.yml'
       - 'android/remote_release_baseline.json'
       - 'assets/play80_block_rules.js'
       - 'assets/play80_bubble_deluxe.js'
