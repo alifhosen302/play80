@@ -4,13 +4,13 @@
 
 ## Task 01 — Remote Update Foundation
 
-<badge>মালিক কর্তৃক সম্পন্ন হিসেবে গৃহীত</badge>
+**অবস্থা: মালিক কর্তৃক সম্পন্ন হিসেবে গৃহীত**
 
 ৪ ডিসেম্বর ২০২৬-এ মালিক Task 01 আনুষ্ঠানিকভাবে সম্পন্ন বলে গ্রহণ করেছেন। পুরোনো Task 01 blocker-গুলোকে বর্তমান pending issue হিসেবে পুনরায় দেখানো যাবে না।
 
 ## Task 02 — Complete Remote Game System
 
-<badge>আংশিক সম্পন্ন — এখনও বন্ধ করা যাবে না</badge>
+**অবস্থা: আংশিক সম্পন্ন — এখনও বন্ধ করা যাবে না**
 
 ### সম্পন্ন ও যাচাইকৃত
 - Production Edge Function `play80-game-bundle` ACTIVE v5।
