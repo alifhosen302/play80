@@ -16,7 +16,7 @@ assert manifest["scope"] == manifest["start_url"] == "./"
 handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=output)
 with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    address = f"http://127.0.0.1:{server.server_port}/"
+    address = f"http://localhost:{server.server_port}/"
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
