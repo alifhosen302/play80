@@ -46,13 +46,18 @@ Read [AGENTS.md](../AGENTS.md) first. Use main only; existing app ID and signing
 
 Remote delivery scope: versioned, integrity-verified game assets on Storage; a trusted manifest and a compatible Android loader; authoritative server rules and validated nonredeemable demo-wallet state through existing RPCs/Edge Functions. Do not run a network request for each animation frame. Keep animation and input rendering local, lazy-load assets, cache immutable versions, and fail closed for offline wallet changes. Measure request counts, p95 latency and frame times on representative devices before and after each performance change. Preserve existing layouts and rules; never activate untested modules. A separate public website and new paid services remain out of scope.
 
-## Remote module delivery implementation
+## Remote module delivery implementation — current state (5 December 2026)
 
-- `android/RemoteGameBundle.java`: bounded signed-envelope verifier and replay/compatibility checks; `android/RemoteModuleLoader.java`: trusted virtual HTTPS module origin, verified cache, packaged fallback and background refresh for the next launch.
-- `android/remote_modules.txt` is the explicit pilot allowlist. The bundled HTML, login, wallet, owner and native code are not remotely replaced. Games whose logic is still inline must be modularized and independently tested before expansion.
-- `scripts/pack_remote_modules.py` creates the exact-shell payload. `scripts/SignRemoteModules.java` signs it in CI with the existing permanent certificate; no private key is distributed. `.github/workflows/stage-remote-modules.yml` prepares future signed modules without building an APK.
-- The private `play80-game-bundles` bucket holds only the signed current module envelope at `releases/current.p8b`. The fixed read-only Edge endpoint `play80-game-bundle` cannot upload or select arbitrary paths. Storage upload is a distinct approval/testing step; never upload unsigned files as active modules.
-- See the **first section** of [PLAY80_RELEASE_STATUS.md](PLAY80_RELEASE_STATUS.md) for verified current deployment and test status. Source integration, server deployment, storage contents, device verification and distribution are different release gates.
+- Android shell Build 1238 is the compatibility baseline. The production Edge Function `play80-game-bundle` is ACTIVE v5 and selects only `releases/production-{shell}.p8b` using the required `X-PLAY80-Shell-Version` request header. It has no `current.p8b` fallback.
+- `android/remote_modules.txt` currently contains 61 allowlisted Resources (JavaScript, CSS, images, audio and SVG). These are not 61 complete games; remaining inline game logic still needs independent modularization and tests.
+- `scripts/pack_remote_modules.py` builds the exact-shell payload. `scripts/SignRemoteModules.java` signs it in CI using the permanent PLAY80 certificate. The staging workflow does not build an APK.
+- Latest staging: [GitHub Actions run 47475231474](https://github.com/alifhosen302/play80/actions/runs/47475231474); Artifact `PLAY80-remote-modules`, ID `15913616497`; package SHA-256 `abcda4840ea1cc0d42eb46840e482585abeb0fb9281c6777d7a72262a11eb524`.
+- The Storage object `play80-game-bundles/releases/production-1238.p8b` predates that Artifact. The latest Artifact must be published and then fetched through the Production endpoint with an exact SHA-256 match before it is considered active.
+- `.github/workflows/publish-remote-modules.yml` publishes after future successful staging runs and supports manual publication by source run ID. It requires GitHub Actions secret `PLAY80_SUPABASE_SERVICE_ROLE_KEY` (legacy service_role key; never commit or send it in chat) and the existing `PLAY80_SIGNING_PASSWORD`.
+- `scripts/publish_remote_bundle.py` verifies the permanent certificate, signed envelope, exact Build 1238 compatibility, monotonic sequence and all 61 allowlisted entries; it uploads to the private versioned path and verifies exact bytes through the Production endpoint.
+- For the current Artifact, run the publisher workflow manually with source run ID `47475231474` after adding the secret. Future successful staging runs publish automatically.
+- APK, authentication, wallet, Owner and native shell code remain bundled and are not replaced by remote modules. Remote compatible Resource updates do not require an APK rebuild; native shell/API compatibility changes may.
+- See the first section of [PLAY80_RELEASE_STATUS.md](PLAY80_RELEASE_STATUS.md), [PLAY80_OPEN_ISSUES.md](PLAY80_OPEN_ISSUES.md), [PLAY80_ASSET_INVENTORY.md](PLAY80_ASSET_INVENTORY.md) and [PLAY80_PHONE_TEST_CHECKLIST.md](PLAY80_PHONE_TEST_CHECKLIST.md) for the only current status and owner test steps.
 
 ## Live notice integration
 
