@@ -1786,7 +1786,7 @@
     'ডিপোজিটের নম্বর চেঞ্জ করুন':'✎','প্রোফাইল':'👤','ড্যাশবোর্ড':'▥','ইউজার দেখুন':'👥','ডিপোজিট ও উইথড্র রিকোয়েস্ট':'⇄',
     'বোনাস':'🎁','সাপোর্ট':'💬','স্টাফ অ্যাকাউন্ট':'🛡','লাইভ গেম':'🎮','টুর্নামেন্ট':'🏆',
     'গেম পরীক্ষা':'🎮','AI':'🤖','কম্পিউটার প্লেয়ার':'🤖','ডিপোজিট':'⬇','উইথড্র':'⬆','রিকোয়েস্টের ইতিহাস':'◉',
-    'পপআপ ছবি':'▣','ক্যাম্পেইন সেটিংস':'⚙','রেফার বোনাস':'🔗','টার্নওভার':'▤','গেম আপডেট':'↻','লগআউট':'↪'
+    'পপআপ ছবি':'▣','ক্যাম্পেইন সেটিংস':'⚙','রেফার বোনাস':'🔗','টার্নওভার':'▤','লগআউট':'↪'
   };
   function renderMenu(){
     const root=$('p8MenuItems');
@@ -1794,7 +1794,7 @@
     root.replaceChildren();quick.replaceChildren();
     const add=(label,action,panel,area=root)=>{
       const button=makeButton(label,action,true,navigationStatus);
-      const icon=createText('span',menuIcons[label]||(label===window.Play80Presentation?.menuUpdateLabel?'↻':''),'p8-menu-icon');icon.setAttribute('aria-hidden','true');
+      const icon=createText('span',menuIcons[label]||'','p8-menu-icon');icon.setAttribute('aria-hidden','true');
       button.replaceChildren(icon,createText('span',label,'p8-menu-label'));
       if(panel){button.dataset.panel=panel;button.classList.add('p8-menu-item');}
       area.append(button);
@@ -1829,9 +1829,6 @@
       add('রিকোয়েস্টের ইতিহাস',account('history'));
       add('টার্নওভার',account('turnover'));
     }
-    if(location.protocol==='file:')add(window.Play80Presentation?.menuUpdateLabel||'গেম আপডেট',async()=>{
-      if(verifiedAuth&&document.body.dataset.play80Screen==='menu'&&window.confirm('গেম আপডেটের জন্য অ্যাপের পেজ রিফ্রেশ করবেন? চলমান খেলা আগে শেষ করুন।'))location.href='play80-refresh://modules';
-    });
     add('লগআউট',async()=>$('cloudSignOut').click());
     window.Play80UILayout?.applyMenu(root,quick);
     setMenuCounts(pendingRequests,unreadSupport);updateRewardDots();

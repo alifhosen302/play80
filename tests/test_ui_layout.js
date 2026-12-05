@@ -14,3 +14,15 @@ const field={setAttribute(k,v){this[k]=v;}},message={textContent:'unchanged'},se
 api.applyChrome({getElementById:id=>({p8SupportText:field,p8SendMessage:send,p8MyMessages:message})[id],querySelector:()=>null},{'p8SupportText:placeholder':'Write here','p8SendMessage:textContent':'Send message','p8MyMessages:textContent':'forbidden'});assert.equal(field.placeholder,'Write here');assert.equal(send.textContent,'Send message');assert.equal(send.disabled,true);assert.equal(message.textContent,'unchanged');
 
 assert.deepEqual(api.supportPreview(false),{title:'নতুন কথোপকথন',empty:'সাপোর্টে মেসেজ লিখুন'});assert.equal(api.supportPreview(true).title,'সাপোর্ট কথোপকথন');
+
+// Build 1238 creates the manual button for both staff and customer menus.
+for(const quickArea of [false,true]){
+ const parent={children:[]};
+ function item(label){return {querySelector:()=>({textContent:label}),remove(){parent.children=parent.children.filter(node=>node!==this);}};}
+ for(let render=0;render<2;render++){
+  const profile=item('প্রোফাইল'),logout=item('লগআউট');
+  parent.children=[profile,item('গেম আপডেট'),logout];
+  api.applyMenu(quickArea?null:parent,quickArea?parent:null);
+  assert.deepEqual(parent.children,[profile,logout]);
+ }
+}

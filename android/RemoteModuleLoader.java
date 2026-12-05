@@ -134,19 +134,6 @@ final class RemoteModuleLoader {
 
     // Explicit refresh is serialized with the background check. The current page keeps its
     // immutable module snapshot until the activity reloads after verification.
-    void refreshExplicitly(Runnable finished) {
-        new Thread(()->{
-            try {
-                synchronized(DOWNLOAD_LOCK) {
-                    if(signer!=null&&!allowed.isEmpty()) {
-                        state.edit().putLong("last_check",System.currentTimeMillis()).putLong("last_check_shell",shellVersion).apply();
-                        download();
-                    }
-                }
-            } finally { finished.run(); }
-        },"play80-explicit-refresh").start();
-    }
-
     private void download() {
         HttpURLConnection connection=null;
         try {

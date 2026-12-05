@@ -2,7 +2,6 @@
 (function(){
 'use strict';
 const presentation=Object.freeze({
-  menuUpdateLabel:'গেম আপডেট',
   updateReadyLabel:'নতুন আপডেট প্রস্তুত',
   accent:'#e5c57b'
 });

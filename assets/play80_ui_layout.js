@@ -36,6 +36,8 @@ function applyMenu(root,quick){
   for(const node of Array.from(parent?.children||[])){
    const label=node.querySelector('.p8-menu-label');if(!label)continue;
    const key=label.textContent;
+   // Older installed shells still create this manual action on every menu render.
+   if(key==='গেম আপডেট'){node.remove();continue;}
    if(Object.prototype.hasOwnProperty.call(config.menuLabels,key)&&safeText(config.menuLabels[key]))label.textContent=config.menuLabels[key];
   }
  }

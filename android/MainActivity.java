@@ -20,7 +20,6 @@ public final class MainActivity extends Activity {
     private static final int PICK_POSTER = 410;
     private WebView webView;
     private volatile RemoteModuleLoader remoteModules;
-    private boolean refreshingModules;
     private final android.os.Handler updateHandler=new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable updateTick=new Runnable(){
         @Override public void run(){
@@ -55,10 +54,6 @@ public final class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (!request.isForMainFrame()) return true;
                 android.net.Uri uri = request.getUrl();
-                if ("play80-refresh://modules".equals(uri.toString()) && APP_PAGE.equals(view.getUrl())) {
-                    refreshModules();
-                    return true;
-                }
                 return !APP_PAGE.equals(uri.toString());
             }
         });
@@ -98,26 +93,6 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onDestroy(){
         updateHandler.removeCallbacks(updateTick);super.onDestroy();
-    }
-
-    private void refreshModules() {
-        if(refreshingModules || isFinishing() || isDestroyed())return;
-        refreshingModules=true;
-        android.app.AlertDialog progress=new android.app.AlertDialog.Builder(this)
-            .setMessage("গেম আপডেট যাচাই করা হচ্ছে।").setCancelable(false).create();
-        progress.show();
-        remoteModules.refreshExplicitly(()->runOnUiThread(()->{
-            if(isFinishing()||isDestroyed())return;
-            refreshingModules=false;
-            progress.dismiss();
-            if(remoteModules.hasStagedUpdate()) {
-                remoteModules=new RemoteModuleLoader(this);
-                webView.stopLoading();
-                webView.loadUrl(APP_PAGE);
-            } else {
-                android.widget.Toast.makeText(this,"নতুন যাচাইকৃত আপডেট পাওয়া যায়নি।",android.widget.Toast.LENGTH_SHORT).show();
-            }
-        }));
     }
 
     @Override
