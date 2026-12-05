@@ -315,14 +315,21 @@ try:
   page.evaluate("""() => {
     let calls=0;
     window.play80ShowWallet=async()=>({
-      id:'00000001-test',ms:calls?0:180,settled:!!calls++,outcome:'2',multiplier:2,
-      balance:calls===1?90:110,held_balance:0,bets:{'2':10},boost:'1',factor:3
+      id:'00000001-test',ms:calls?0:180,settled:!!calls++,outcome:'2',multiplier:6,
+      balance:calls===1?90:150,held_balance:0,bets:{'2':10},boost:'2',factor:3,spot_rates:{'2':6}
     });
     document.body.dataset.play80Screen='crazyshow';
     document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('hidden',s.id!=='screen-crazyshow'));
     document.dispatchEvent(new CustomEvent('play80:screen-changed',{detail:'crazyshow'}));
   }""")
-  page.wait_for_selector('.cwWheelCenter[data-spinning]')
+  page.wait_for_selector('.cwWheelCenter[data-spinning="বোনাস ড্র"]')
+  assert page.locator('#cwRoundClock').is_hidden()
+  assert page.locator('.cwReel').count()==2
+  page.wait_for_selector('.cwFlyingFactor')
+  page.wait_for_selector('.cwWheelCenter[data-spinning="ঘুরছে…"]')
+  assert page.locator('[data-spot="2"]').get_attribute('data-quote')=='জিতলে ৬০ কয়েন'
+  assert page.locator('.cwReel b').all_inner_texts()==['2','3×']
+  assert page.evaluate("cwWheelCanvas.getAnimations()[0].effect.getTiming().duration")==4500
   page.evaluate("""() => {
     window.testSpin=cwWheelCanvas.getAnimations()[0];
     testSpin.pause();
@@ -339,9 +346,9 @@ try:
    assert page.locator('#cwAvailable').get_attribute('data-wheel-pending')=='90'
   assert (angles[1]-angles[0])%360 > (angles[3]-angles[2])%360 > (angles[4]-angles[3])%360
   page.evaluate('testSpin.finish()')
-  page.locator('#cwRoundClock').get_by_text('2×',exact=True).wait_for()
-  assert page.locator('#cwAvailable').inner_text()=='110'
-  assert page.locator('#cwLast').inner_text()=='2 ×2'
+  page.locator('#cwRoundClock').get_by_text('6×',exact=True).wait_for()
+  assert page.locator('#cwAvailable').inner_text()=='150'
+  assert page.locator('#cwLast').inner_text()=='2 ×6'
   assert not errors,'Uncaught JS errors: '+str(errors)
   print('PASS: account-first PIN registration, no blank gap, authenticated-game gate, Bubble cannon/swap/bomb, 4 tournaments, computer bet entry and forfeit')
   browser.close()

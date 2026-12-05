@@ -7,7 +7,10 @@ begin
  insert into public.turnover_records(user_id,required,completed) values(u,100,0) on conflict(user_id) do update set required=100,completed=0,closed_at=null;
  perform set_config('request.jwt.claim.sub',u::text,true);
  r:=public.play80_show_wallet(); id:=(r->>'id')::uuid;
- if r->>'outcome' is not null then raise exception 'early reveal'; end if;
+ if r->>'spot_rates' is not null or r->>'outcome' is not null then raise exception 'early reveal'; end if;
+ if not exists(select 1 from private.show_sessions s where s.user_id=u and
+    s.boost_value in (1,2,3,5) and s.spot_rates ?& array['1','2','5','10','coin','pachinko','gem','mega']
+    and (s.spot_rates->>s.outcome)::int=s.multiplier) then raise exception 'invalid server draw'; end if;
  r:=public.play80_show_wallet(id,'2',10,k);
  if (r->>'balance')::int<>90 or not (r->>'accepted')::boolean then raise exception 'debit failed'; end if;
  r:=public.play80_show_wallet(id,'2',10,k);

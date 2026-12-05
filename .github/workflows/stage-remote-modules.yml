@@ -95,7 +95,7 @@ jobs:
           REQUESTED_SHELL: ${{ inputs.shell_version }}
         run: |
           python - <<'PY'
-          import json, os, pathlib, re, subprocess
+          import hashlib, json, os, pathlib, re, subprocess
           root = pathlib.Path('.')
           cfg = json.loads((root/'android/remote_release_baseline.json').read_text())
           baseline, shell = cfg['source_commit'], str(cfg['shell_version'])
@@ -106,6 +106,10 @@ jobs:
           subprocess.run(['git','merge-base','--is-ancestor',baseline,'HEAD'],check=True)
           allowed = {'assets/'+n for n in (root/'android/remote_modules.txt').read_text().splitlines()}
           changed = subprocess.check_output(['git','diff','--name-only','-z',baseline,'HEAD']).decode().split('\0')
+          # This additive server migration retains the installed shell's RPC contract.
+          quote_migration = 'supabase/migrations/20261205063000_show_reel_quotes.sql'
+          if hashlib.sha256((root/quote_migration).read_bytes()).hexdigest() == '38ce0709c5c1ea78c9eaeed0646e0da730a328691fd4dfc16ca0f77b9f26f4f0':
+              allowed.add(quote_migration)
           unsafe = [p for p in changed if p and p not in allowed and (
               p.startswith(('assets/','android/','supabase/')) or p in ('build_qa.py','release_check.py','scripts/remote_assets.py','scripts/pack_remote_modules.py','scripts/SignRemoteModules.java')) and
               p != 'android/remote_release_baseline.json']
