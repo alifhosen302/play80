@@ -111,9 +111,9 @@ def http_get(url: str, headers: dict[str, str]):
     request = urllib.request.Request(url, headers=headers, method="GET")
     try:
         with urllib.request.urlopen(request, timeout=25) as response:
-            return response.status, dict(response.headers.items()), response.read(MAX_ENVELOPE + 1)
+            return response.status, response.headers, response.read(MAX_ENVELOPE + 1)
     except urllib.error.HTTPError as error:
-        return error.code, dict(error.headers.items()), error.read(4096)
+        return error.code, error.headers, error.read(4096)
 
 
 def main():
@@ -157,30 +157,31 @@ def main():
         # Refuse a lower/equal sequence so an older artifact can never roll back production.
         status, _, current = http_get(endpoint, request_headers)
         if status == 200:
-            current_seq, _, _ = inspect_bundle(current, shell, None, public_key, temp)
-            if sequence <= current_seq:
+            current_seq, current_digest, _ = inspect_bundle(current, shell, None, public_key, temp)
+            if sequence < current_seq or (sequence == current_seq and digest != current_digest):
                 raise SystemExit(f"Refusing rollback: candidate {sequence}, production {current_seq}.")
         elif status != 404:
             raise SystemExit(f"Production endpoint preflight failed with HTTP {status}.")
 
-        object_url = f"{supabase_url}/storage/v1/object/play80-game-bundles/releases/{expected_name}"
-        upload_headers = {
-            "apikey": storage_admin_key,
-            "Content-Type": "application/octet-stream",
-            "Cache-Control": "no-store",
-            "x-upsert": "true",
-        }
-        # Legacy service_role is a JWT and uses Authorization; new sb_secret keys must be apikey-only.
-        if legacy_jwt:
-            upload_headers["Authorization"] = "Bearer " + storage_admin_key
-        upload = urllib.request.Request(object_url, data=bundle, method="POST", headers=upload_headers)
-        try:
-            with urllib.request.urlopen(upload, timeout=60) as response:
-                if response.status not in (200, 201):
-                    raise SystemExit(f"Supabase Storage upload returned HTTP {response.status}.")
-        except urllib.error.HTTPError as error:
-            detail = error.read(4096).decode("utf-8", "replace")
-            raise SystemExit(f"Supabase Storage upload failed: HTTP {error.code}: {detail}") from error
+        if status == 404 or sequence > current_seq:
+            object_url = f"{supabase_url}/storage/v1/object/play80-game-bundles/releases/{expected_name}"
+            upload_headers = {
+                "apikey": storage_admin_key,
+                "Content-Type": "application/octet-stream",
+                "Cache-Control": "no-store",
+                "x-upsert": "true",
+            }
+            # Legacy service_role is a JWT and uses Authorization; new sb_secret keys must be apikey-only.
+            if legacy_jwt:
+                upload_headers["Authorization"] = "Bearer " + storage_admin_key
+            upload = urllib.request.Request(object_url, data=bundle, method="POST", headers=upload_headers)
+            try:
+                with urllib.request.urlopen(upload, timeout=60) as response:
+                    if response.status not in (200, 201):
+                        raise SystemExit(f"Supabase Storage upload returned HTTP {response.status}.")
+            except urllib.error.HTTPError as error:
+                detail = error.read(4096).decode("utf-8", "replace")
+                raise SystemExit(f"Supabase Storage upload failed: HTTP {error.code}: {detail}") from error
 
         # Verify through the exact production endpoint the installed APK calls.
         status, headers, served = http_get(endpoint, request_headers)
