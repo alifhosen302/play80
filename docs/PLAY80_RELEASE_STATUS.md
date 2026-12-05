@@ -28,16 +28,16 @@
 | Resource allowlist | `android/remote_modules.txt`-এ ৬১টি Resource; JS/CSS/image/audio/SVG মিশ্রণ। এটি ৬১টি সম্পূর্ণ গেম নয় এবং ২৪টি game inventory-এর সমানও নয় |
 | Latest signed staging | GitHub Actions run [47479308562](https://github.com/alifhosen302/play80/actions/runs/47479308562), job success; permanent signing certificate দিয়ে envelope self-verification passed |
 | Latest package SHA-256 | `cc879bf99b4193fc43da9899ce6cdc50ae38bb6b9cbcc9d76fe13869eee0e65e` |
-| Latest artifact | `PLAY80-remote-modules`, artifact ID `15913616497`; outer artifact ZIP SHA-256 `2a6e686537ef0a52138348b297c70fa91636b5b9ef65858d885f0535b18977e7` |
+| Latest artifact | `PLAY80-remote-modules`, artifact ID `15914683271`; outer artifact ZIP SHA-256 `d091a4172a58e35a6221f08d02e1bf5344cdded0fec95b29fb1cf1cb73531f50` |
 | Latest payload | ৬১টি allowlisted Resource; expanded module payload + metadata 2,666,498 bytes; shell compatibility 1238 only |
 | Production Storage object | private bucket `play80-game-bundles`, path `releases/production-1238.p8b`; 2,458,064 bytes; sequence `474732777770`; SHA-256 `cc51c0172dbeeccc4e2caa4f719c8349dd773d4ca34efb9bf39b745908dbd1a7`; object updated `2026-12-05 03:39:54.194526 UTC` |
-| Latest Artifact creation | staged `.p8b` sequence `474793085620`, SHA-256 `abcda4840ea1cc0d42eb46840e482585abeb0fb9281c6777d7a72262a11eb524`, created `2026-12-05 04:35:05 UTC`; this differs from the older Storage object |
-| Latest endpoint verification | run [47478718317](https://github.com/alifhosen302/play80/actions/runs/47478718317) passed at 04:27 UTC and logged Storage sequence `474732777770` / SHA `cc51...`; this conclusively confirms the endpoint still serves the older valid package, not latest Artifact sequence `474752314740` |
+| Latest Artifact creation | staged `.p8b` sequence `474793085620`, SHA-256 `cc879bf99b4193fc43da9899ce6cdc50ae38bb6b9cbcc9d76fe13869eee0e65e`, created `2026-12-05 04:35:05 UTC`; this differs from the older Storage object |
+| Last read-only endpoint verification before latest staging | run [47478718317](https://github.com/alifhosen302/play80/actions/runs/47478718317) passed at 04:27 UTC and logged Storage sequence `474732777770` / SHA `cc51...`; latest staging later created sequence `474793085620`, so the old object is not the new package |
 | Physical Android phone | owner testing pending; emulator success is not a substitute |
 
 ### Latest package publication — exact blocker
 
-The latest signed `production-1238.p8b` is available as a GitHub Actions Artifact, but Storage still serves the older valid package: sequence `474732777770`, SHA-256 `cc51c0172dbeeccc4e2caa4f719c8349dd773d4ca34efb9bf39b745908dbd1a7`. The latest Artifact is sequence `474752314740`, SHA-256 `abcda4840ea1cc0d42eb46840e482585abeb0fb9281c6777d7a72262a11eb524`. The Production Function is healthy; the mismatch is that the newer signed file has not been uploaded to its versioned Storage path. Until it is, Build 1238 keeps receiving the older valid bundle, so the newest Resource changes do not reach users.
+The latest signed `production-1238.p8b` is available as GitHub Actions Artifact run [47479308562](https://github.com/alifhosen302/play80/actions/runs/47479308562), Artifact ID `15914683271`. Storage still serves the older valid package: sequence `474732777770`, SHA-256 `cc51c0172dbeeccc4e2caa4f719c8349dd773d4ca34efb9bf39b745908dbd1a7`. The latest Artifact is sequence `474793085620`, SHA-256 `cc879bf99b4193fc43da9899ce6cdc50ae38bb6b9cbcc9d76fe13869eee0e65e`. The Production Function is healthy; the mismatch is that the newer signed file has not been uploaded to its versioned Storage path. Until it is, Build 1238 keeps receiving the older valid bundle, so the newest Resource changes do not reach users.
 
 To prevent this recurring, main now contains:
 - `.github/workflows/publish-remote-modules.yml`: automatically publishes after a successful future staging run; also supports manual publication by source run ID.
@@ -52,7 +52,7 @@ The publisher must report the exact package SHA-256 and HTTP 200 from the Produc
 
 ### Current CI evidence
 
-- Latest source checks passed on commit `5c6e5ff441eeefe7bd1ddf71fecc7620c178f76d` (run [47478718316](https://github.com/alifhosen302/play80/actions/runs/47478718316)).
+- Latest staging run [47479308562](https://github.com/alifhosen302/play80/actions/runs/47479308562) passed source, database, browser and signing checks.
 - The read-only Production endpoint check passed in run [47478718317](https://github.com/alifhosen302/play80/actions/runs/47478718317); its logged sequence and SHA prove the object is the older bundle described above.
 - Latest staging run [47479308562](https://github.com/alifhosen302/play80/actions/runs/47479308562) passed source/database/browser checks and permanent signing. Automatic publisher run [47479439141](https://github.com/alifhosen302/play80/actions/runs/47479439141) failed before upload because the required Storage secret was not configured; no Storage write occurred.
 - APK workflow was skipped for publisher-only changes (run [47478718324](https://github.com/alifhosen302/play80/actions/runs/47478718324)); no unnecessary APK build was performed.
