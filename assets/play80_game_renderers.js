@@ -283,53 +283,92 @@ function installShowReveal(){
 }
 
 function installSpinTime(){
- const button=document.getElementById('spinBtn'),wheel=document.getElementById('wheelRot');
- const balance=document.getElementById('headerCoins'),result=document.getElementById('wheelResult');
- if(!button||!wheel||!balance||!result)return;
- const snapshot=document.createElement('span');
- snapshot.id='spinTimeBalance';balance.after(snapshot);
+ const screen=document.getElementById('screen-wheel'),wheel=document.getElementById('wheelRot');
+ const result=document.getElementById('wheelResult'),header=document.getElementById('headerCoins');
+ if(!screen||!wheel||!result||!header)return;
+ const options=[...screen.querySelectorAll('[data-stake]')],center=screen.querySelector('.wheelCenter');
+ const snapshot=document.createElement('span');snapshot.id='spinTimeBalance';header.after(snapshot);
  const css=document.createElement('style');
- css.textContent=`
- #spinTimeBalance{display:none}
- body[data-play80-screen="wheel"][data-spin-time-pending] #headerCoins{display:none!important}
- body[data-play80-screen="wheel"][data-spin-time-pending] #spinTimeBalance{display:inline}
- #wheelRot{transition:transform 4s cubic-bezier(.22,.68,.48,1)!important;will-change:transform}
- @media(prefers-reduced-motion:reduce){#wheelRot{transition-duration:.15s!important}}
- `;
+ css.textContent='#spinTimeBalance,#screen-wheel #spinBtn{display:none!important}body[data-play80-screen="wheel"][data-timed-spin] #headerCoins{display:none!important}body[data-play80-screen="wheel"][data-timed-spin] #spinTimeBalance{display:inline!important}#wheelRot{transition:none!important;will-change:transform}#screen-wheel .boardBtn:disabled{pointer-events:none}';
  document.head.append(css);
- ['60%','5%','35%'].forEach((value,i)=>{
-   const el=document.querySelectorAll('#screen-wheel .ruleStats strong')[i];
-   if(el)el.textContent=value;
- });
- let motion=null;
- function unlock(){
-   if(button.disabled||motion)return;
-   document.body.removeAttribute('data-spin-time-pending');
-   snapshot.textContent='';
+ screen.querySelectorAll('.ruleStats strong').forEach((el,i)=>el.textContent=['60%','5%','35%'][i]);
+ const amount=n=>Number(n).toLocaleString('bn-BD');
+ let epoch=0,account='',row=null,until=0,busy=false,timer=null,animation=null,angle=0;
+ function active(){return !document.hidden&&document.body.dataset.play80Screen==='wheel';}
+ function present(){
+   const left=Math.max(0,until-performance.now()),open=row?.phase==='bet'&&left>0;
+   for(const btn of options)btn.disabled=!open||busy||row.stake>0;
+   if(row?.phase==='bet')center.textContent=open?Math.ceil(left/1000)+' সেঃ':'…';
  }
- // Capture before the shell starts the RPC. Realtime and explicit wallet
- // refreshes can then update the real header without spoiling the reveal.
- button.addEventListener('click',()=>{
-   if(button.disabled)return;
-   snapshot.textContent=balance.textContent;
-   document.body.setAttribute('data-spin-time-pending','');
-   // A trusted click can run microtasks between capture and bubble listeners.
-   setTimeout(unlock,0);
- },true);
- const observer=new MutationObserver(records=>{
-   if(records.some(record=>record.target===wheel)&&button.disabled){
-     result.textContent='চাকা ঘুরছে…';
-     const transition=wheel.getAnimations().find(a=>a.transitionProperty==='transform');
-     motion=transition||null;
-     if(transition){
-       const finish=()=>{if(motion===transition){motion=null;unlock();}};
-       transition.finished.then(finish,finish);
+ function stop(){
+   epoch++;clearTimeout(timer);timer=null;
+   animation?.cancel();animation=null;row=null;busy=false;until=0;account='';
+   document.body.removeAttribute('data-timed-spin');
+ }
+ function schedule(action,ms){
+   clearTimeout(timer);timer=setTimeout(()=>{if(active())void sync(action);},ms);
+ }
+ function spin(r){
+   const current=angle%360,landing=(360-(r.sector+.5)*30)%360;
+   const target=angle+4*360+(landing-current+360)%360;
+   const start=angle;angle=target;wheel.style.transform='rotate('+target+'deg)';
+   center.textContent='ঘুরছে…';result.textContent='চাকা ঘুরছে…';
+   const time=Number(r.ms),motion=wheel.animate([{transform:'rotate('+start+'deg)'},{transform:'rotate('+target+'deg)'}],
+     {duration:Math.max(1,time),easing:'cubic-bezier(.2,.65,.46,1)'});animation=motion;
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)motion.effect.updateTiming({duration:Math.min(time,160)});
+   const version=epoch;
+   motion.finished.then(()=>{if(epoch===version){animation=null;schedule('read',Math.max(0,until-performance.now())+30);}},()=>{});
+ }
+ async function sync(action,stake){
+   if(!active()||busy)return;
+   const cloud=root.Play80Cloud,user=cloud?.user?.()?.id;
+   if(!user){stop();center.textContent='—';result.textContent='খেলতে লগইন করুন';present();return;}
+   if(account&&user!==account)stop();
+   account=user;const version=epoch;busy=true;clearTimeout(timer);present();
+   try{
+     const r=await cloud.rpc('play80_timed_spin',{p_action:action,p_round:row?.id||null,p_stake:stake??null});
+     if(version!==epoch||!active()||cloud.user()?.id!==user)return;
+     const before=row;row=r;until=performance.now()+Number(r.ms);
+     snapshot.textContent=amount(r.balance);document.body.dataset.timedSpin='';
+     if(r.stake&&r.stake!==before?.stake){
+       const values=[0,5,1,0,5,1,0,5,1,0,1,0];
+       const colors=values.map(v=>v===5?'#713bcc':v===1?'#239786':'#b54061');
+       drawWheel(document.getElementById('wheelCanvas'),values,colors,r.stake);
+       for(const btn of options)btn.classList.toggle('selected',Number(btn.dataset.stake)===r.stake);
      }
-   }
-   unlock();
- });
- observer.observe(wheel,{attributes:true,attributeFilter:['style']});
- observer.observe(button,{attributes:true,attributeFilter:['disabled']});
+     if(action==='bet'||(r.phase==='result'&&r.stake>0))void cloud.reloadAccount().catch(()=>{});
+     if(r.phase==='bet'){
+       result.className='result';result.textContent=r.stake?'বেট গৃহীত · কর্তন '+amount(r.stake)+' কয়েন':'বেট দিতে কয়েনের পরিমাণে চাপুন';
+       schedule('read',Number(r.ms)+25);
+     }else if(r.phase==='spin'){
+       if(before?.phase!=='spin'||before.id!==r.id)spin(r);
+       else schedule('read',Number(r.ms)+35);
+     }else{
+       const multiplier=[0,5,1,0,5,1,0,5,1,0][r.sector];
+       if(before?.phase!=='spin'||before.id!==r.id){
+         angle=(360-(r.sector+.5)*30)%360;wheel.style.transform='rotate('+angle+'deg)';
+       }
+       center.textContent=multiplier?multiplier+'×':'💣';
+       result.className=r.reward?'result win':'result';
+       result.textContent=r.stake?formatSpinReceipt(r.stake,r.reward):'এই রাউন্ডে বেট ছিল না';
+       schedule('next',1500);
+     }
+   }catch(error){
+     if(version===epoch){result.textContent=error.message||'সংযোগ আবার যাচাই হচ্ছে';schedule('read',650);}
+   }finally{if(version===epoch){busy=false;present();}}
+ }
+ for(const btn of options){
+   btn.addEventListener('click',event=>{
+     if(!active())return;
+     if(!row||busy||row.phase!=='bet'||row.stake||performance.now()>=until){event.stopImmediatePropagation();return;}
+     // Keep the installed stake selector's wheel artwork; its text is replaced by the receipt.
+     void sync('bet',Number(btn.dataset.stake));
+   },true);
+ }
+ function enter(){stop();if(active()){center.textContent='…';result.textContent='রাউন্ড লোড হচ্ছে…';present();void sync('read');}}
+ document.addEventListener('play80:screen-changed',enter);document.addEventListener('visibilitychange',enter);
+ setInterval(()=>{if(active()){if(account&&root.Play80Cloud?.user?.()?.id!==account)enter();else present();}},100);
+ enter();
 }
 
 const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished,ludoBoardPosition,renderCardHands,makeLudoPawn,stackLudoPawns,animateLudoDie,makeLudoDiceButton,animateLudoCapture,formatSpinReceipt,renderLudoSavedList,renderLudoSoundControl,updateLudoDiceDisplay});

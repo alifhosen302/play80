@@ -113,6 +113,9 @@ jobs:
           spin_migration = 'supabase/migrations/20261205120000_spin_time_blocks.sql'
           if hashlib.sha256((root/spin_migration).read_bytes()).hexdigest() == '32c9226d93de50a36894a8b6d0488c91bdb145541c84cce07ae9ce409d461aaa':
               allowed.add(spin_migration)
+          timed_spin = 'supabase/migrations/20261205121500_timed_spin.sql'
+          if hashlib.sha256((root/timed_spin).read_bytes()).hexdigest() == 'cac0a20e3fc61dcc6a9f8397666d3582d29ba93d878578aeeeec6d2efc02d1e1':
+              allowed.add(timed_spin)
           unsafe = [p for p in changed if p and p not in allowed and (
               p.startswith(('assets/','android/','supabase/')) or p in ('build_qa.py','release_check.py','scripts/remote_assets.py','scripts/pack_remote_modules.py','scripts/SignRemoteModules.java')) and
               p != 'android/remote_release_baseline.json']

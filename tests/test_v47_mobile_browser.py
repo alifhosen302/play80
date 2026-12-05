@@ -357,25 +357,32 @@ try:
   page.wait_for_selector('#cwBetChoices [data-spot="2"]:enabled')
   assert page.locator('.cwLandedFactor').count()==0
   assert page.locator('[data-boosted]').count()==0
-  # Spin Time: realtime can publish the final balance before the wheel lands.
+  # Exercise the installed navigation and stake controls. No spin click.
   page.evaluate("""() => {
+    let close=performance.now()+6000,stake=0;
+    window.spinCalls=[];
+    window.Play80Cloud={user:()=>({id:'timed-qa'}),rpc:async(name,p)=>{
+      if(name!=='play80_timed_spin')throw Error(name);
+      spinCalls.push(p.p_action);
+      if(p.p_action==='bet')stake=p.p_stake;
+      if(p.p_action==='next'){stake=0;close=performance.now()+6000;}
+      const now=performance.now(),phase=now<close?'bet':now<close+4500?'spin':'result';
+      return {id:'timed-qa',phase,stake,ms:Math.max(0,(phase==='spin'?close+4500:close)-now),
+        balance:phase==='result'?10000:10000-stake,sector:phase==='bet'?null:2,reward:phase==='result'?stake:null};
+    },reloadAccount:async()=>{}};
     document.body.dataset.play80Screen='wheel';
     document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('hidden',s.id!=='screen-wheel'));
     document.dispatchEvent(new CustomEvent('play80:screen-changed',{detail:'wheel'}));
-    headerCoins.textContent='100';
-    window.Play80Cloud={user:()=>({id:'wheel-qa'}),rpc:async(name,args)=>{
-      headerCoins.textContent='104';
-      return {sector:1,stake:args.p_stake,reward:5*args.p_stake};
-    },reloadAccount:async()=>{}};
   }""")
-  page.locator('#spinBtn').click()
+  assert page.locator('#spinBtn').is_hidden()
+  page.locator('#screen-wheel [data-stake="1000"]').click()
+  page.wait_for_function("spinTimeBalance.textContent==='৯,০০০'")
+  assert page.locator('#screen-wheel [data-stake="1000"]').is_disabled()
   page.wait_for_function("wheelRot.getAnimations().length>0")
-  assert page.locator('#spinTimeBalance').inner_text()=='100'
-  assert page.locator('#headerCoins').is_hidden()
-  assert page.locator('#wheelResult').inner_text()=='চাকা ঘুরছে…'
-  assert page.locator('#screen-wheel .ruleStats strong').all_text_contents()==['60%','5%','35%']
-  page.wait_for_function("!spinBtn.disabled && !document.body.hasAttribute('data-spin-time-pending')")
-  assert page.locator('#headerCoins').is_visible() and page.locator('#headerCoins').inner_text()=='104'
+  assert page.locator('#spinTimeBalance').inner_text()=='৯,০০০'
+  page.wait_for_function("wheelResult.textContent.includes('জমা') && spinTimeBalance.textContent==='১০,০০০'")
+  page.wait_for_selector('#screen-wheel [data-stake="1000"]:enabled')
+  assert page.evaluate("spinCalls.filter(a=>a==='bet').length")==1
   assert not errors,'Uncaught JS errors: '+str(errors)
   print('PASS: account-first PIN registration, no blank gap, authenticated-game gate, Bubble cannon/swap/bomb, 4 tournaments, computer bet entry and forfeit')
   browser.close()
