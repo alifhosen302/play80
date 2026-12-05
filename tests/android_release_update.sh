@@ -10,16 +10,25 @@ launch() {
 }
 verify_module_requests() {
   local log="$RUNNER_TEMP/remote-module-log.txt"
-  adb logcat -d -s Play80Remote:I > "$log"
-  while IFS= read -r module; do
-    test -n "$module" || continue
-    # Images can be lazy or only requested after entering a specific game.
-    case "$module" in *.js|*.css) ;; *) continue ;; esac
-    grep -F "bundled $module" "$log" >/dev/null || grep -F "verified $module" "$log" >/dev/null || {
-      echo "Missing Android module request: $module"; exit 1;
-    }
-  done < android/remote_modules.txt
-  echo "All eager JS and CSS modules were requested through Android verified loader/fallback"
+  local module
+  local -a missing
+  for attempt in {1..15}; do
+    adb logcat -d -s Play80Remote:I > "$log"
+    missing=()
+    while IFS= read -r module; do
+      case "$module" in *.js|*.css) ;; *) continue ;; esac
+      if ! grep -F "bundled $module" "$log" >/dev/null && ! grep -F "verified $module" "$log" >/dev/null; then
+        missing+=("$module")
+      fi
+    done < android/remote_modules.txt
+    if [ "${#missing[@]}" -eq 0 ]; then
+      echo "All eager JS and CSS modules were requested through Android verified loader/fallback"
+      return 0
+    fi
+    sleep 2
+  done
+  printf 'Missing Android module request: %s\n' "${missing[@]}"
+  return 1
 }
 adb install "$candidate"
 adb logcat -c
