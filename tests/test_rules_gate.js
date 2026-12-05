@@ -32,6 +32,6 @@ console.log('PASS server snapshot validation and stale-response guard');
 
 // Entry disclosures remain English; live game status must not duplicate static odds.
 assert(!/[\u0980-\u09ff]/.test(src),'Rules gate must be English');
-assert(src.includes('30% win chance and 70% loss chance'),'Plinko odds disclosure retained before play');
+assert(src.includes('55 losses (0×), 20 stake returns (1×), 20 results paying 2× and five paying 5×'),'Plinko odds disclosure retained before play');
 assert(!html.includes('হারের সম্ভাবনা ৭০% · জয়ের সম্ভাবনা ৩০%'),'No duplicate Plinko probability status');
 assert(html.includes('#screen-arcade[data-table="plinko"] #arcadeStatus:empty'),'Empty Plinko status must not occupy space');
