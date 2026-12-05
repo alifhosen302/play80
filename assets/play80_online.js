@@ -302,9 +302,11 @@
         await new Promise(resolve=>setTimeout(resolve,800));
       }
     }
+    const referralCode=$('p8SignupReferral').value.trim().replace(/-/g,'').toUpperCase();
+    if(referralCode&&!/^[0-9A-F]{32}$/.test(referralCode))throw Error('Referral code is invalid');
     let data;
     try{
-      data=await auth('signup','POST',{email,password,data:{username,display_name:fullName,full_name:fullName,phone_number:phone,address}});
+      data=await auth('signup','POST',{email,password,data:{username,display_name:fullName,full_name:fullName,phone_number:phone,address,play80_referral:referralCode||undefined}});
     }catch(e){
       if(e.name==='TypeError'||e.name==='AbortError')throw Error('অনুরোধের উত্তর পাওয়া যায়নি। আগে ইমেইলের ইনবক্স ও স্প্যাম দেখুন। যাচাইয়ের ইমেইল পেলে সেটি খুলুন।');
       if(e.message?.includes('45 seconds')||e.message?.includes('rate limit')||e.code==='over_email_send_rate_limit'){
@@ -816,6 +818,9 @@
   regName.className='formGroup';
   regName.innerHTML='<label for="cloudRegistrationUsername">Unique Username (required at signup)</label><input id="cloudRegistrationUsername" type="text" maxlength="24" minlength="3" autocomplete="off" autocapitalize="none" placeholder="e.g. player80" pattern="[a-zA-Z0-9_]{3,24}"><small>This username is permanent; it can never be reused by another player.</small>';
   $('cloudLoginEmail').closest('.formGroup').after(regName);
+  const regReferral=document.createElement('div');regReferral.className='formGroup hidden';
+  regReferral.innerHTML='<label for="p8SignupReferral">Referral code (optional)</label><input id="p8SignupReferral" type="text" maxlength="36" autocomplete="off" spellcheck="false">';
+  regName.after(regReferral);
 
   // Two modes: Email + PIN login, or Email -> Username -> Phone -> Name -> Address -> PIN signup.
   const cloudSignedOut=$('cloudSignedOut');
@@ -841,6 +846,7 @@
     if(signup&&$('p8SignupConfirmPIN')){emailGroup.after(regName);$('p8SignupConfirmPIN').closest('.formGroup').before(pinGroup);}
     else emailGroup.after(pinGroup);
     regName.classList.toggle('hidden',!signup);
+    regReferral.classList.toggle('hidden',!signup);
     $('p8RegistrationFields')?.classList.toggle('hidden',!signup);
     $('cloudRegister').classList.toggle('hidden',!signup);
     $('cloudLogin').classList.toggle('hidden',signup);
@@ -1468,7 +1474,20 @@
   const referralList=createText('div','','p8-referral-list');
   referralList.style.cssText='display:grid;gap:6px';
   const referralStatus=createText('p','');referralStatus.setAttribute('role','status');
-  referral.append(createText('h2','রেফারেল লিংক'),createText('p','রেফারেল লিংক, কপি ও শেয়ার আপাতত বন্ধ।'),referralTotal,referralList,referralStatus);
+  const referralCard=createText('div','','p8-referral-row');
+  referralCard.style.cssText='padding:14px;border:1px solid #d8b45b;border-radius:14px;background:linear-gradient(140deg,#43245d,#21152e);color:#ffe4a7';
+  const referralCodeField=document.createElement('input');referralCodeField.readOnly=true;referralCodeField.setAttribute('aria-label','রেফারেল কোড');
+  const copyReferral=makeButton('কোড কপি করুন',async()=>{
+    if(!referralCodeField.value)return;
+    try{
+      if(navigator.clipboard)await navigator.clipboard.writeText(referralCodeField.value);
+      else{referralCodeField.select();if(!document.execCommand('copy'))throw Error('Copy failed');}
+      referralStatus.textContent='কোড কপি হয়েছে।';
+    }catch(_){referralCodeField.select();referralStatus.textContent='কোডটি নির্বাচন করা হয়েছে। ধরে কপি করুন।';}
+  },true);
+  referralCard.append(createText('strong','আপনার রেফারেল কোড'),referralCodeField,copyReferral,
+    createText('p','রেজিস্ট্রেশনে ৫৮ বোনাস কয়েন। রেফার করা খেলোয়াড়ের প্রথম অনুমোদিত ১,০০০ কয়েন ডিপোজিটে ৫০০ বোনাস বা ৫,০০০ কয়েন ডিপোজিটে ৩,০০০ বোনাস। প্রতি খেলোয়াড়ে একবার। বোনাস টার্নওভার ৩×।'));
+  referral.append(createText('h2','রেফারেল'),referralCard,referralTotal,referralList,referralStatus);
   let rewardData=null, rewardRefresh=false, dailyClaimBusy=false, referralClaimBusy=false, nextRewardCheck=0, serverOffset=0;
   function renderDailyClaim(){
     const periods=Array.isArray(rewardData?.pending_periods)?rewardData.pending_periods:[];
@@ -1490,6 +1509,7 @@
   }
   function renderReferralClaims(){
     referralList.replaceChildren();
+    if(!verifiedAuth){referralCodeField.value='';copyReferral.disabled=true;}
     for(const award of (Array.isArray(rewardData?.pending_referrals)?rewardData.pending_referrals:[])){
       if(typeof award!=='string')continue;
       const row=createText('div','','p8-referral-row');
@@ -1527,6 +1547,8 @@
   }
   function applyRewardData(data){
     rewardData=data;
+    referralCodeField.value=data?.referral_code||'';
+    copyReferral.disabled=!referralCodeField.value;
     if(data){
       referralTotal.textContent='সফল রেফার '+Number(data.referral_count||0).toLocaleString('bn-BD')+'টি';
       const serverTime=Date.parse(data.server_at);
@@ -1808,7 +1830,21 @@
         add('পপআপ ছবি',campaigns.gallery);
         add('ক্যাম্পেইন সেটিংস',campaigns.manage);
       }
-      if(isOwner())add('ডিপোজিটের নম্বর চেঞ্জ করুন',account('numbers'));
+      if(isOwner()){
+        add('ডিপোজিটের নম্বর চেঞ্জ করুন',account('numbers'));
+        add('রেফারেল ইতিহাস',async()=>{
+          if(!verifiedAuth||!isOwner())return;
+          const viewer=session.user.id;
+          const rows=await db('rpc/play80_owner_referral_history','POST',{});
+          if(!verifiedAuth||session?.user?.id!==viewer||!isOwner())return;
+          const dialog=document.createElement('dialog');dialog.style.cssText='max-width:90vw;max-height:72vh;color:white;background:#2b1a3c;border:1px solid #d8b45b;border-radius:14px';
+          dialog.append(createText('h2','রেফারেল ইতিহাস'));
+          if(!rows.length)dialog.append(createText('p','এখনো কোনো রেফারেল নেই।'));
+          for(const row of rows)dialog.append(createText('p',row.sponsor+' → '+row.player+' · '+(row.bonus??'ডিপোজিট অপেক্ষমাণ')+' · '+escDate(row.registered_at)));
+          const close=document.createElement('button');close.type='button';close.textContent='বন্ধ করুন';close.onclick=()=>dialog.close();dialog.append(close);
+          dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+        });
+      }
       add('ড্যাশবোর্ড',staff('stats'),null,quick);
       add('ইউজার দেখুন',staff('users'));
       add('সাপোর্ট',staff('inbox'),'inbox');
