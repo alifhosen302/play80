@@ -179,7 +179,11 @@ function installShowReveal(){
      const finish=()=>{if(token===spin)clear();};
      if(motion)motion.finished.then(finish,finish);else finish();
    }else if(!fields[0].hasAttribute('data-wheel-pending')){
-     previous=fields.map(el=>el.textContent);
+     const values=fields.map(el=>el.textContent);
+     // The shared header can receive the RPC balance one microtask before the wheel.
+     // Pair its snapshot with the last balance actually shown inside the game.
+     if(values[3]===previous[3])values[4]=previous[4];
+     previous=values;
    }
  });
  observer.observe(wheel,{attributes:true,attributeFilter:['style']});
