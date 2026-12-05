@@ -93,7 +93,7 @@ def inspect_bundle(data: bytes, shell: int, expected_sequence: int, public_key: 
         if len(lines) != 5 or lines[0] != "PLAY80-REMOTE-1" or lines[4] != "":
             raise SystemExit("Invalid signed bundle metadata.")
         sequence, minimum, maximum = map(int, lines[1:4])
-        if sequence != expected_sequence or minimum != shell or maximum != shell:
+        if (expected_sequence is not None and sequence != expected_sequence) or minimum != shell or maximum != shell:
             raise SystemExit("Artifact run sequence or exact shell compatibility mismatch.")
         expanded = len(z.read("metadata.txt"))
         for name in allowlist:
@@ -152,7 +152,7 @@ def main():
         # Refuse a lower/equal sequence so an older artifact can never roll back production.
         status, _, current = http_get(endpoint, request_headers)
         if status == 200:
-            current_seq, _, _ = inspect_bundle(current, shell, -1, public_key, temp)
+            current_seq, _, _ = inspect_bundle(current, shell, None, public_key, temp)
             if sequence <= current_seq:
                 raise SystemExit(f"Refusing rollback: candidate {sequence}, production {current_seq}.")
         elif status != 404:
