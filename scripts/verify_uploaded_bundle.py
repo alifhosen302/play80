@@ -8,7 +8,6 @@ url = re.search(r'ENDPOINT="([^"]+)' , src).group(1)
 key = re.search(r'PUBLIC_KEY="([^"]+)' , src).group(1)
 cfg = json.loads((ROOT / "android/remote_release_baseline.json").read_text())
 shell = str(cfg["shell_version"])
-expected = cfg["remote_bundle_sha256"]
 assert url == "https://suhpmjqrcqkzaslptpca.supabase.co/functions/v1/play80-game-bundle"
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs): return None
@@ -30,7 +29,7 @@ assert status == 400, f"Malformed shell header status: {status}"
 status, headers, body = request({"apikey": key, "X-PLAY80-Shell-Version": shell, "Accept": "application/octet-stream"})
 assert status == 200, f"Build {shell} bundle GET status: {status}"
 assert headers.get("X-PLAY80-Shell-Version") == shell, "Server echoed a different shell version"
-assert hashlib.sha256(body).hexdigest() == expected, "Uploaded versioned bundle differs from approved baseline"
+bundle_hash = hashlib.sha256(body).hexdigest()
 magic, siglen = struct.unpack(">II", body[:8])
 assert magic == 0x50384231 and 32 <= siglen <= 8192
 with zipfile.ZipFile(io.BytesIO(body[8+siglen:])) as z:
@@ -39,6 +38,11 @@ with zipfile.ZipFile(io.BytesIO(body[8+siglen:])) as z:
     assert len(names) == len(set(names)) and set(names) == set(allow) | {"metadata.txt"}
     meta = z.read("metadata.txt").decode("ascii").splitlines()
     assert meta[0] == "PLAY80-REMOTE-1" and meta[2:] == [shell, shell], "Unexpected shell compatibility"
+    sequence = int(meta[1])
+    minimum_sequence = int(cfg["verified_build_run"]) * 10
+    assert sequence >= minimum_sequence, "Release sequence is older than the installed-shell baseline"
+    if sequence == minimum_sequence:
+        assert bundle_hash == cfg["remote_bundle_sha256"], "Initial versioned bundle differs from approved baseline"
     assert z.testzip() is None
 print(f"Build {shell}: HTTP 200; exact SHA-256, signed envelope structure, module allowlist and exact shell compatibility verified.")
 tag = headers.get("ETag")

@@ -22,6 +22,7 @@ class VersionedRemoteDeliveryTest(unittest.TestCase):
         stage = (ROOT / ".github/workflows/stage-remote-modules.yml").read_text()
         release = (ROOT / ".github/workflows/release-qa.yml").read_text()
         self.assertIn("production-${SHELL_VERSION}.p8b", stage)
+        self.assertIn('--sequence "$((GITHUB_RUN_ID * 10))"', stage)
         self.assertIn("production-${PLAY80_VERSION_CODE}.p8b", release)
         self.assertNotIn("dist/remote/current.p8b", stage + release)
 
