@@ -2,7 +2,7 @@ name: PLAY80 shared web and PWA
 on:
   push:
     branches: [main]
-    paths: ['assets/**','web/**','scripts/build_web.py','.github/workflows/play80-web.yml']
+    paths: ['assets/**','web/**','scripts/build_web.py','tests/test_web_pwa.py','.github/workflows/play80-web.yml']
   release:
     types: [published,edited]
   workflow_dispatch:
@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'release' && 'main' || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
