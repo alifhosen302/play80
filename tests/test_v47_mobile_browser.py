@@ -357,6 +357,25 @@ try:
   page.wait_for_selector('#cwBetChoices [data-spot="2"]:enabled')
   assert page.locator('.cwLandedFactor').count()==0
   assert page.locator('[data-boosted]').count()==0
+  # Spin Time: realtime can publish the final balance before the wheel lands.
+  page.evaluate("""() => {
+    document.body.dataset.play80Screen='wheel';
+    document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('hidden',s.id!=='screen-wheel'));
+    document.dispatchEvent(new CustomEvent('play80:screen-changed',{detail:'wheel'}));
+    headerCoins.textContent='100';
+    window.Play80Cloud={user:()=>({id:'wheel-qa'}),rpc:async(name,args)=>{
+      headerCoins.textContent='104';
+      return {sector:1,stake:args.p_stake,reward:5*args.p_stake};
+    },reloadAccount:async()=>{}};
+  }""")
+  page.locator('#spinBtn').click()
+  page.wait_for_function("wheelRot.getAnimations().length>0")
+  assert page.locator('#spinTimeBalance').inner_text()=='100'
+  assert page.locator('#headerCoins').is_hidden()
+  assert page.locator('#wheelResult').inner_text()=='চাকা ঘুরছে…'
+  assert page.locator('#screen-wheel .ruleStats strong').all_text_contents()==['60%','5%','35%']
+  page.wait_for_function("!spinBtn.disabled && !document.body.hasAttribute('data-spin-time-pending')")
+  assert page.locator('#headerCoins').is_visible() and page.locator('#headerCoins').inner_text()=='104'
   assert not errors,'Uncaught JS errors: '+str(errors)
   print('PASS: account-first PIN registration, no blank gap, authenticated-game gate, Bubble cannon/swap/bomb, 4 tournaments, computer bet entry and forfeit')
   browser.close()

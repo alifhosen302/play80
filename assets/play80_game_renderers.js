@@ -282,10 +282,60 @@ function installShowReveal(){
  document.addEventListener('visibilitychange',reset);document.addEventListener('play80:screen-changed',reset);listen();
 }
 
+function installSpinTime(){
+ const button=document.getElementById('spinBtn'),wheel=document.getElementById('wheelRot');
+ const balance=document.getElementById('headerCoins'),result=document.getElementById('wheelResult');
+ if(!button||!wheel||!balance||!result)return;
+ const snapshot=document.createElement('span');
+ snapshot.id='spinTimeBalance';balance.after(snapshot);
+ const css=document.createElement('style');
+ css.textContent=`
+ #spinTimeBalance{display:none}
+ body[data-play80-screen="wheel"][data-spin-time-pending] #headerCoins{display:none!important}
+ body[data-play80-screen="wheel"][data-spin-time-pending] #spinTimeBalance{display:inline}
+ #wheelRot{transition:transform 4s cubic-bezier(.22,.68,.48,1)!important;will-change:transform}
+ @media(prefers-reduced-motion:reduce){#wheelRot{transition-duration:.15s!important}}
+ `;
+ document.head.append(css);
+ ['60%','5%','35%'].forEach((value,i)=>{
+   const el=document.querySelectorAll('#screen-wheel .ruleStats strong')[i];
+   if(el)el.textContent=value;
+ });
+ let motion=null;
+ function unlock(){
+   if(button.disabled||motion)return;
+   document.body.removeAttribute('data-spin-time-pending');
+   snapshot.textContent='';
+ }
+ // Capture before the shell starts the RPC. Realtime and explicit wallet
+ // refreshes can then update the real header without spoiling the reveal.
+ button.addEventListener('click',()=>{
+   if(button.disabled)return;
+   snapshot.textContent=balance.textContent;
+   document.body.setAttribute('data-spin-time-pending','');
+   queueMicrotask(unlock);
+ },true);
+ const observer=new MutationObserver(records=>{
+   if(records.some(record=>record.target===wheel)&&button.disabled){
+     result.textContent='চাকা ঘুরছে…';
+     const transition=wheel.getAnimations().find(a=>a.transitionProperty==='transform');
+     motion=transition||null;
+     if(transition){
+       const finish=()=>{if(motion===transition){motion=null;unlock();}};
+       transition.finished.then(finish,finish);
+     }
+   }
+   unlock();
+ });
+ observer.observe(wheel,{attributes:true,attributeFilter:['style']});
+ observer.observe(button,{attributes:true,attributeFilter:['disabled']});
+}
+
 const api=Object.freeze({drawWheel,createDice,show3dDice,drawHistory,flightDraw,makeLudoCubeFace,paintLudoBoard,renderLudoStrip,renderLudoFrames,renderLudoFinished,ludoBoardPosition,renderCardHands,makeLudoPawn,stackLudoPawns,animateLudoDie,makeLudoDiceButton,animateLudoCapture,formatSpinReceipt,renderLudoSavedList,renderLudoSoundControl,updateLudoDiceDisplay});
 if(typeof module==='object'&&module.exports)module.exports=api;else {
  root.Play80GameRenderers=api;
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installShowReveal,{once:true});
- else installShowReveal();
+ const install=()=>{installShowReveal();installSpinTime();};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});
+ else install();
 }
 })(globalThis);

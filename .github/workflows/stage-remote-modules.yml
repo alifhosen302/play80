@@ -110,6 +110,9 @@ jobs:
           quote_migration = 'supabase/migrations/20261205063000_show_reel_quotes.sql'
           if hashlib.sha256((root/quote_migration).read_bytes()).hexdigest() == '38ce0709c5c1ea78c9eaeed0646e0da730a328691fd4dfc16ca0f77b9f26f4f0':
               allowed.add(quote_migration)
+          spin_migration = 'supabase/migrations/20261205120000_spin_time_blocks.sql'
+          if hashlib.sha256((root/spin_migration).read_bytes()).hexdigest() == '32c9226d93de50a36894a8b6d0488c91bdb145541c84cce07ae9ce409d461aaa':
+              allowed.add(spin_migration)
           unsafe = [p for p in changed if p and p not in allowed and (
               p.startswith(('assets/','android/','supabase/')) or p in ('build_qa.py','release_check.py','scripts/remote_assets.py','scripts/pack_remote_modules.py','scripts/SignRemoteModules.java')) and
               p != 'android/remote_release_baseline.json']
