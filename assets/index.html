@@ -2062,14 +2062,14 @@ setInterval(v27Countdown,1000);
 const ARCADE_GAMES={
  carnival:{name:'Carnival Wheel',symbol:'🎪',desc:'A vibrant game-show style wheel.',help:'Tap SPIN. A random wheel prize returns 0, 1×, 2×, 3× or 5× your 10-coin play cost.'},
  cups:{name:'Cup Shuffle',symbol:'🥤',desc:'Track the hidden ball.',help:'Free visual tracking practice. Follow six faster swaps, then choose the cup. No coins are charged or awarded.'},
- apples:{name:'Apple Tree',symbol:'🍎',desc:'Find the safe apples.',help:'Reveal a tile in each row: 2 apples and 1 rotten apple per row. Cash out after any safe row; rotten ends the round.'},
+ apples:{name:'Apple Tree',symbol:'🍎',desc:'Find the safe apples.',help:'Reveal a tile in each row: 1 safe apple and 2 fires per row after the first three rounds. Cash out after any safe row; rotten ends the round.'},
  slots:{name:'Fruit Slots',symbol:'🍒',desc:'Spin 3 fruit reels.',help:'Three strawberries win 150 coins; other triple fruits win 60; any pair wins 15.'},
  roulette:{name:'Roulette',symbol:'🎯',desc:'Pick a color and spin.',help:'Pick Red or Black for a 20-coin win, or Green (0) for 100 coins. Each spin costs 10 test coins.'},
  blackjack:{name:'Blackjack',symbol:'🃏',desc:'Beat the house hand.',help:'Draw cards toward 21 without busting; the dealer draws to 17. Winner receives 20 coins, tie 10 coins.'},
  plinko:{name:'Plinko',symbol:'🔵',desc:'Drop a bouncing ball.',help:'Choose a 10, 20 or 50 coin ball, then watch it bounce into a payout bucket.'},
- mines:{name:'Mines',symbol:'💎',desc:'Reveal gems, avoid mines.',help:'There are 2 randomly hidden mines in 9 tiles. Collect gems, then cash out after 1–3 safe reveals.'},
+ mines:{name:'Mines',symbol:'💎',desc:'Reveal gems, avoid mines.',help:'Pick a tile on each of five rows. Collect after a safe reveal or keep playing.'},
  keno:{name:'Keno',symbol:'🔢',desc:'Choose lucky numbers.',help:'Choose 4 numbers from 1–20. Draw 6; 2 hits pay 15, 3 pay 40, and 4 pay 100 coins.'},
- scratch:{name:'Scratch Cards',symbol:'🎁',desc:'Reveal surprise fruits.',help:'Tap 9 hidden cards to reveal fruit symbols. Three or more of one symbol win coins.'}
+ scratch:{name:'Scratch Cards',symbol:'🎁',desc:'Reveal surprise fruits.',help:'Reveal all 25 cards. Five matching fruits on one row win the shown amount.'}
 };
 let arc={game:'carnival',live:false,id:0};let arcCounter=0;
 const arPick=n=>Math.floor(Math.random()*n), arShuffle=arr=>{for(let i=arr.length-1;i>0;i--){const j=arPick(i+1);[arr[i],arr[j]]=[arr[j],arr[i]]}return arr};
@@ -2082,19 +2082,23 @@ function arMarkup(html){arPlay.innerHTML=html}
 function arBegin(){if(arc.live){toast('Finish the current round first');return false}if(!debitCoins(arc.game==='plinko'?(arc.stake||10):10,ARCADE_GAMES[arc.game].name+' • play cost')){arHelp('Insufficient free-play coins. Request coins from your wallet.');return false}arc.live=true;arc.complete=false;arc.id=++arcCounter;return true}
 function arEnd(payout,explain){if(!arc.live||arc.complete)return;arc.complete=true;arc.live=false;arc.finished=true;if(payout>0){award(payout,ARCADE_GAMES[arc.game].name+' • '+explain)}else{state.games++;addGameEntry(0,ARCADE_GAMES[arc.game].name+' • '+explain)}arHelp(explain+' · '+(payout?'+'+arNum(payout):'0')+' coins returned.');arSetActions(arButton('PLAY AGAIN • '+(arc.game==='plinko'?(arc.stake||10):10)+' COINS','reset'));}
 function openOrchard(view){
- const scratch=view.game==='scratch',mines=view.game==='mines',apple=view.game!=='cups',rates=mines?[130,170,230]:[130,170,230,320,550,1000],tiles=[];
+ const scratch=view.game==='scratch',mines=view.game==='mines',apple=view.game!=='cups',rates=(mines||scratch)?[130,170,230,320,500]:[130,170,230,320,550,1000],tiles=[];
+ const columns=mines||scratch?5:3,rpcGame=mines?'mines25':scratch?'scratch25':view.game;
  let state=null,busy=false,ready=false,startKey=null;
  const current=()=>screen==='arcade'&&arc===view;
  arPlay.classList.toggle('forestArena',apple&&!mines&&!scratch);arHelp('');
  arActions.innerHTML='<label><span aria-hidden="true" class="orchardCoin">●</span> বেটের কয়েন <input type="number" min="1" value="10" inputmode="numeric"></label><button type="button" data-orchard="start">বেট দিন</button><button type="button" data-orchard="cash" hidden>ক্যাশআউট</button>';
  const input=arActions.querySelector('input'),start=arActions.querySelector('[data-orchard=start]'),cash=arActions.querySelector('[data-orchard=cash]');
  if(scratch){
-  arPlay.innerHTML='<div class="ticketFace"><strong>Scratch Cards</strong><small>জয়ের সম্ভাবনা ২০% · তিন কমলা ৫× · অন্য একই ফল তিনটি ১.৮×</small><div class="ticketCells"></div></div>';const grid=arPlay.querySelector('.ticketCells');
-  for(let i=0;i<15;i++){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','কার্ড '+(i+1));b.onclick=()=>{b.animate([{opacity:.4},{opacity:1}],{duration:320});void submit('pick',i);};tiles.push(b);grid.append(b);}
+  arPlay.innerHTML='<div class="ticketFace"><strong>Scratch Cards</strong><small>প্রথম ৩ টিকিটে বোমা · এরপর ১০০ টিকিটে ২০টি জয় · একই সারিতে ৫টি মেলা ফল প্রয়োজন</small><div class="ticketCells"></div></div>';const grid=arPlay.querySelector('.ticketCells');
+  grid.style.gridTemplateColumns='auto repeat(5,minmax(0,1fr))';
+  for(let i=0;i<25;i++){if(i%5===0){const rate=document.createElement('strong');rate.textContent=(rates[Math.floor(i/5)]/100).toFixed(2)+'×';grid.append(rate);}
+   const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','কার্ড '+(i+1));b.onclick=()=>{b.animate([{opacity:.4},{opacity:1}],{duration:320});void submit('pick',i);};tiles.push(b);grid.append(b);}
  }else if(apple){
   arPlay.innerHTML='<div class="orchardGrid"></div>';const grid=arPlay.firstChild;
+  if(mines)grid.style.gridTemplateColumns='auto repeat(5,minmax(0,1fr))';
   rates.forEach((rate,row)=>{const label=document.createElement('strong');label.textContent=(rate/100).toFixed(2)+'×';grid.append(label);
-   for(let col=0;col<3;col++){const b=document.createElement('button');b.type='button';b.dataset.orchardCell=row*3+col;b.onclick=()=>{if(state?.picks?.length===row){if(mines&&!matchMedia('(prefers-reduced-motion: reduce)').matches){b.classList.remove('mineScratch');void b.offsetWidth;b.classList.add('mineScratch');}void submit('pick',col); }};tiles.push(b);grid.append(b);}
+   for(let col=0;col<columns;col++){const b=document.createElement('button');b.type='button';b.dataset.orchardCell=row*columns+col;b.onclick=()=>{if(state?.picks?.length===row){if(mines&&!matchMedia('(prefers-reduced-motion: reduce)').matches){b.classList.remove('mineScratch');void b.offsetWidth;b.classList.add('mineScratch');}void submit('pick',col); }};tiles.push(b);grid.append(b);}
   });
  }else view.table=createCupTable(arPlay);
  {
@@ -2141,7 +2145,7 @@ function openOrchard(view){
   const live=!!state?.id&&state.paid===null,depth=state?.picks?.length||0;
   start.disabled=busy||!ready||(!apple&&Date.now()>=deadline);start.hidden=input.parentElement.hidden=live;input.disabled=start.disabled;{const chips=arActions.querySelector('.cupStakeChips');chips.hidden=live;for(const b of chips.children)b.disabled=start.disabled;}cash.hidden=!(apple&&!scratch&&live&&depth);cash.disabled=busy;
   if(!cash.hidden)cash.textContent='ক্যাশআউট · '+Math.floor(state.stake*rates[depth-1]/100)+' কয়েন';
-  tiles.forEach((b,i)=>{if(scratch){const fruit=state?.symbols?.[i];b.disabled=busy||!live||fruit!=null;b.textContent=fruit!=null?['🍎','🍒','🍋','🍇','🍊'][fruit]:'✧';b.classList.toggle('opened',fruit!=null);return;}const row=Math.floor(i/3),picked=state?.picks?.[row]===i%3;b.disabled=busy||!live||row!==depth;b.textContent=picked?(state.paid===0&&row===depth-1?(mines?'💣':'🔥'):(mines?'💎':'🍎')):'✦';});
+  tiles.forEach((b,i)=>{if(scratch){const fruit=state?.symbols?.[i];b.disabled=busy||!live||fruit!=null;b.textContent=fruit!=null?['🍎','🍒','🍋','🍇','🍊','💣'][fruit]:'✧';b.classList.toggle('opened',fruit!=null);return;}const row=Math.floor(i/columns),picked=state?.picks?.[row]===i%columns;b.disabled=busy||!live||row!==depth;b.textContent=picked?(state.paid===0&&row===depth-1?(mines?'💣':'🔥'):(mines?'💎':'🍎')):'✦';});
  }
  async function submit(action,cell=null){
   if(!current()||busy||(!apple&&action==='start'&&Date.now()>=deadline))return;
@@ -2149,7 +2153,7 @@ function openOrchard(view){
   if(action==='start'&&!startKey){const x=crypto.getRandomValues(new Uint8Array(16));x[6]=(x[6]&15)|64;x[8]=(x[8]&63)|128;const h=Array.from(x,b=>b.toString(16).padStart(2,'0')).join('');startKey=[h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-');}
   busy=true;paint();const prior=state;
   try{
-   const row=await window.play80Orchard({p_game:view.game,p_action:action,p_id:action==='start'?startKey:state?.id||null,p_stake:action==='start'?amount:null,p_step:state?.picks?.length||0,p_cell:cell});
+   const row=await window.play80Orchard({p_game:rpcGame,p_action:action,p_id:action==='start'?startKey:state?.id||null,p_stake:action==='start'?amount:null,p_step:state?.picks?.length||0,p_cell:cell});
    if(!current())return;state=row;ready=true;startKey=null;
    arHelp(!row.id?'':row.paid===null?'বেট · '+row.stake+' কয়েন':row.paid>0?'ওয়ালেটে যোগ হয়েছে '+row.paid+' কয়েন':'বেট হারিয়েছেন');
    if(!apple&&action==='read'){
