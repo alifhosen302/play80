@@ -155,16 +155,21 @@ function createCupTable(host,count=5) {
       swirl=0;ball=id;cups.forEach(c=>{c.x=slots[c.id];c.z=0;c.lift=c.id===ball?49:0;c.button.disabled=true;});
       render();
       const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      const duration=reducedMotion?220:12;
+      const rounds=options.rounds||6;
+      const pace=[1.07,.86,1.12,.91,1.03,1.01];
+      const weights=Array.from({length:rounds},(_,i)=>pace[i%pace.length]);
+      const total=weights.reduce((sum,weight)=>sum+weight,0);
       if(!await animate(470,active,()=>{}))return false;
       if(!await animate(180,active,t=>{cups[ball].lift=49*(1-t);}))return false;
-      for(let round=0;round<(options.rounds||6);round++) {
+      for(let round=0;round<rounds;round++) {
         const a=pick(count),offset=pick(count-1),b=offset<0?a:(a+1+offset)%count;
         const first=cups[a],second=cups[b],x=first.x,end=second.x;
+        const duration=reducedMotion?220:4400*weights[round]/total;
+        const direction=(a+b+round)%2?1:-1;
         if(!await animate(duration,active,t=>{
           swirl=reducedMotion?0:round+t;
           first.x=x+(end-x)*t;second.x=end+(x-end)*t;
-          first.z=66*Math.sin(Math.PI*t);second.z=-first.z;
+          first.z=direction*66*Math.sin(Math.PI*t);second.z=-first.z;
         }))return false;
         first.x=end;second.x=x;first.z=second.z=0;
       }
