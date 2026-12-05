@@ -26,12 +26,12 @@
 | Endpoint selection | GET + `X-PLAY80-Shell-Version: 1238` → `releases/production-1238.p8b`; কোনো default/current fallback নেই |
 | Endpoint security checks | missing key 401, non-GET 405, missing/malformed shell 400, unpublished shell 1237 → 404; valid 1238 request → 200 |
 | Resource allowlist | `android/remote_modules.txt`-এ ৬১টি Resource; JS/CSS/image/audio/SVG মিশ্রণ। এটি ৬১টি সম্পূর্ণ গেম নয় এবং ২৪টি game inventory-এর সমানও নয় |
-| Latest signed staging | GitHub Actions run [47475231474](https://github.com/alifhosen302/play80/actions/runs/47475231474), job success; permanent signing certificate দিয়ে envelope self-verification passed |
-| Latest package SHA-256 | `abcda4840ea1cc0d42eb46840e482585abeb0fb9281c6777d7a72262a11eb524` |
+| Latest signed staging | GitHub Actions run [47479308562](https://github.com/alifhosen302/play80/actions/runs/47479308562), job success; permanent signing certificate দিয়ে envelope self-verification passed |
+| Latest package SHA-256 | `cc879bf99b4193fc43da9899ce6cdc50ae38bb6b9cbcc9d76fe13869eee0e65e` |
 | Latest artifact | `PLAY80-remote-modules`, artifact ID `15913616497`; outer artifact ZIP SHA-256 `2a6e686537ef0a52138348b297c70fa91636b5b9ef65858d885f0535b18977e7` |
 | Latest payload | ৬১টি allowlisted Resource; expanded module payload + metadata 2,666,498 bytes; shell compatibility 1238 only |
 | Production Storage object | private bucket `play80-game-bundles`, path `releases/production-1238.p8b`; 2,458,064 bytes; sequence `474732777770`; SHA-256 `cc51c0172dbeeccc4e2caa4f719c8349dd773d4ca34efb9bf39b745908dbd1a7`; object updated `2026-12-05 03:39:54.194526 UTC` |
-| Latest Artifact creation | staged `.p8b` sequence `474752314740`, SHA-256 `abcda4840ea1cc0d42eb46840e482585abeb0fb9281c6777d7a72262a11eb524`, created `2026-12-05 03:49:28 UTC`; this differs from the older Storage object |
+| Latest Artifact creation | staged `.p8b` sequence `474793085620`, SHA-256 `abcda4840ea1cc0d42eb46840e482585abeb0fb9281c6777d7a72262a11eb524`, created `2026-12-05 04:35:05 UTC`; this differs from the older Storage object |
 | Latest endpoint verification | run [47478718317](https://github.com/alifhosen302/play80/actions/runs/47478718317) passed at 04:27 UTC and logged Storage sequence `474732777770` / SHA `cc51...`; this conclusively confirms the endpoint still serves the older valid package, not latest Artifact sequence `474752314740` |
 | Physical Android phone | owner testing pending; emulator success is not a substitute |
 
@@ -44,7 +44,7 @@ To prevent this recurring, main now contains:
 - `scripts/publish_remote_bundle.py`: checks the permanent signing certificate, envelope signature, exact shell version, run sequence, all ৬১ allowlisted Resource names, and then verifies the exact bytes through the Production endpoint after upload.
 - Required GitHub repository secret: `PLAY80_SUPABASE_STORAGE_ADMIN_KEY`. It must contain the Supabase `sb_secret_*` key (preferred) or legacy `service_role` JWT and must never be committed or sent in chat. The existing `PLAY80_SIGNING_PASSWORD` is also required by the publisher to verify the permanent certificate.
 
-**One-time owner action:** add the secret in GitHub repository Settings → Secrets and variables → Actions, then manually run “Publish signed PLAY80 remote bundle to Supabase Storage” with source run ID `47475231474`. Future successful staging runs will publish automatically. The secret's current presence cannot be read through the connected GitHub interface, so no upload is claimed yet.
+**One-time owner action:** add the secret in GitHub repository Settings → Secrets and variables → Actions, then re-run the failed publisher run [47479439141](https://github.com/alifhosen302/play80/actions/runs/47479439141) (or manually run the publisher with source run ID `47479308562`). The publisher was attempted automatically and failed because `PLAY80_SUPABASE_STORAGE_ADMIN_KEY` was empty. After the secret is added, use Re-run failed jobs on run `47479439141`; it will fetch the already staged Artifact. Future successful staging runs will publish automatically.
 
 ### Verification after publication
 
@@ -54,13 +54,14 @@ The publisher must report the exact package SHA-256 and HTTP 200 from the Produc
 
 - Latest source checks passed on commit `5c6e5ff441eeefe7bd1ddf71fecc7620c178f76d` (run [47478718316](https://github.com/alifhosen302/play80/actions/runs/47478718316)).
 - The read-only Production endpoint check passed in run [47478718317](https://github.com/alifhosen302/play80/actions/runs/47478718317); its logged sequence and SHA prove the object is the older bundle described above.
+- Latest staging run [47479308562](https://github.com/alifhosen302/play80/actions/runs/47479308562) passed source/database/browser checks and permanent signing. Automatic publisher run [47479439141](https://github.com/alifhosen302/play80/actions/runs/47479439141) failed before upload because the required Storage secret was not configured; no Storage write occurred.
 - APK workflow was skipped for publisher-only changes (run [47478718324](https://github.com/alifhosen302/play80/actions/runs/47478718324)); no unnecessary APK build was performed.
 - Mobile-browser smoke run [47478718294](https://github.com/alifhosen302/play80/actions/runs/47478718294) passed. Source checks [47478718316](https://github.com/alifhosen302/play80/actions/runs/47478718316) and read-only endpoint verification [47478718317](https://github.com/alifhosen302/play80/actions/runs/47478718317) passed. APK workflow [47478718324](https://github.com/alifhosen302/play80/actions/runs/47478718324) was skipped; no APK rebuild occurred.
 - Production Function version 5 is active. Do not deploy a new function version just to upload a Storage object.
 
 ### Current release gates
 
-1. Add the GitHub secret and publish the exact latest Artifact from run `47475231474`.
+1. Add the GitHub secret and re-run Publisher run `47479439141` for the exact latest Artifact from staging run `47479308562`.
 2. Confirm the Production endpoint returns the same SHA-256 as the Artifact.
 3. On the installed Build 1238 phone, keep internet connected, allow the remote refresh, fully close and reopen PLAY80, and verify the updated modules load. Do not clear app data or uninstall.
 4. Verify cache/restart/offline fallback and that invalid/tampered bundles are rejected.
