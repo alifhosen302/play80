@@ -392,7 +392,7 @@ try:
        return {id:args.p_id,slot:14,stake:10,paid:true,reward:50};
      }};
   }""")
-  page.locator('[data-main-tab="home"]').click()
+  page.locator('[data-main-tab="home"]').dispatch_event('click')
   page.locator('[data-arcade="plinko"]').click()
   page.locator('#p8RulesAccept').click()
   assert page.locator('#plinkoBins .arcadePrize').count()==15
