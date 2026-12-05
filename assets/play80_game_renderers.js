@@ -313,7 +313,8 @@ function installSpinTime(){
    if(button.disabled)return;
    snapshot.textContent=balance.textContent;
    document.body.setAttribute('data-spin-time-pending','');
-   queueMicrotask(unlock);
+   // A trusted click can run microtasks between capture and bubble listeners.
+   setTimeout(unlock,0);
  },true);
  const observer=new MutationObserver(records=>{
    if(records.some(record=>record.target===wheel)&&button.disabled){
