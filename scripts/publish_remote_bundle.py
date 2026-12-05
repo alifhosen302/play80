@@ -135,9 +135,11 @@ def main():
     bundle = candidates[0].read_bytes()
 
     supabase_url = os.environ.get("SUPABASE_URL", "").rstrip("/")
-    service_key = os.environ.get("PLAY80_SUPABASE_SERVICE_ROLE_KEY", "")
-    if not re.fullmatch(r"https://[a-z0-9-]+\.supabase\.co", supabase_url) or not service_key:
-        raise SystemExit("Missing SUPABASE_URL or PLAY80_SUPABASE_SERVICE_ROLE_KEY GitHub repository secret.")
+    storage_admin_key = os.environ.get("PLAY80_SUPABASE_STORAGE_ADMIN_KEY", "")
+    legacy_jwt = bool(re.fullmatch(r"[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+", storage_admin_key))
+    opaque_secret = storage_admin_key.startswith("sb_secret_")
+    if not re.fullmatch(r"https://[a-z0-9-]+\\.supabase\\.co", supabase_url) or not (legacy_jwt or opaque_secret):
+        raise SystemExit("Missing SUPABASE_URL or valid PLAY80_SUPABASE_STORAGE_ADMIN_KEY GitHub repository secret.")
 
     loader = (ROOT / "android/RemoteModuleLoader.java").read_text(encoding="utf-8")
     endpoint_match = re.search(r'ENDPOINT="(https://[^"]+)"', loader)
@@ -162,18 +164,16 @@ def main():
             raise SystemExit(f"Production endpoint preflight failed with HTTP {status}.")
 
         object_url = f"{supabase_url}/storage/v1/object/play80-game-bundles/releases/{expected_name}"
-        upload = urllib.request.Request(
-            object_url,
-            data=bundle,
-            method="POST",
-            headers={
-                "apikey": service_key,
-                "Authorization": "Bearer " + service_key,
+        upload_headers = {
+            "apikey": storage_admin_key,
                 "Content-Type": "application/octet-stream",
                 "Cache-Control": "no-store",
-                "x-upsert": "true",
-            },
-        )
+            "x-upsert": "true",
+        }
+        # Legacy service_role is a JWT and uses Authorization; new sb_secret keys must be apikey-only.
+        if legacy_jwt:
+            upload_headers["Authorization"] = "Bearer " + storage_admin_key
+        upload = urllib.request.Request(object_url, data=bundle, method="POST", headers=upload_headers)
         try:
             with urllib.request.urlopen(upload, timeout=60) as response:
                 if response.status not in (200, 201):
