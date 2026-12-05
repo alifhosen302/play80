@@ -172,6 +172,9 @@ function installShowReveal(){
  .cwReel small{display:block;color:#ffe197;font-size:11px}.cwReel>div{overflow:hidden;height:31px;background:linear-gradient(#a88651,#ffedc5 35%,#fff3cd 56%,#c49a62);border-radius:6px;color:#49223b;font:bold 19px/31px system-ui}
  .cwReel b,.cwReel i{display:block;font-style:normal}.cwDrawNote{grid-column:1/-1;font-size:12px;color:#ffe6b1}
  #cwBetChoices [data-quote]::after{content:attr(data-quote);display:block;font:bold 11px/1.2 system-ui;color:#ffe296}
+ #cwBetChoices [data-spot]{position:relative}
+ #cwBetChoices .cwLandedFactor{position:absolute;inset:3px 4px auto auto;border-radius:8px;background:#ffd264;color:#381928;padding:1px 5px;font:bold 12px/1.2 system-ui;visibility:hidden;pointer-events:none}
+ #cwBetChoices [data-boosted] .cwLandedFactor{visibility:visible}
  #cwBetChoices [data-boosted]{outline:2px solid #ffcf58;outline-offset:-3px}
  .cwFlyingFactor{position:fixed;z-index:10000;pointer-events:none;padding:3px 9px;color:#381928;background:#ffd264;border-radius:12px;font-weight:bold}
  .cwWheelCenter[data-spinning]>*{display:none!important}.cwWheelCenter[data-spinning]::after{content:attr(data-spinning);color:white;font-weight:700}
@@ -185,6 +188,7 @@ function installShowReveal(){
  function clearQuotes(){
    for(const el of choices.querySelectorAll('[data-spot]')){
      el.removeAttribute('data-quote');el.removeAttribute('data-boosted');
+     el.querySelector('.cwLandedFactor')?.remove();
    }
  }
  function idle(){
@@ -243,8 +247,14 @@ function installShowReveal(){
    await Promise.all([roll(spotReel,spots.map(k=>labels[k]),label,reduced?60:780),roll(factorReel,factors.map(n=>n+'×'),factor+'×',reduced?80:1100)]);
    if(!current())return;
    const dest=Array.from(choices.querySelectorAll('[data-spot]')).find(el=>el.dataset.spot===row.boost);
-   if(factor>1&&dest&&!reduced){
-     const from=factorReel.parentElement.getBoundingClientRect(),to=dest.getBoundingClientRect();
+   let landed=null;
+   if(factor>1&&dest){
+     landed=document.createElement('span');landed.className='cwLandedFactor';landed.textContent=factor+'×';
+     // The shell updates the final child with the stake on every countdown tick.
+     dest.insertBefore(landed,dest.lastChild);
+   }
+   if(landed&&!reduced){
+     const from=factorReel.parentElement.getBoundingClientRect(),to=landed.getBoundingClientRect();
      const badge=document.createElement('span');flight=badge;badge.className='cwFlyingFactor';badge.textContent=factor+'×';
      badge.style.left=(from.left+from.width/2)+'px';badge.style.top=(from.top+from.height/2)+'px';document.body.append(badge);
      const move=badge.animate([{transform:'translate(-50%,-50%)'},{transform:'translate(calc(-50% + '+(to.left+to.width/2-from.left-from.width/2)+'px),calc(-50% + '+(to.top+to.height/2-from.top-from.height/2)+'px))'}],{duration:520,easing:'ease-in-out'});
