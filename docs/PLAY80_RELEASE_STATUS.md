@@ -55,7 +55,7 @@ The publisher must report the exact package SHA-256 and HTTP 200 from the Produc
 - Latest source checks passed on commit `5c6e5ff441eeefe7bd1ddf71fecc7620c178f76d` (run [47478718316](https://github.com/alifhosen302/play80/actions/runs/47478718316)).
 - The read-only Production endpoint check passed in run [47478718317](https://github.com/alifhosen302/play80/actions/runs/47478718317); its logged sequence and SHA prove the object is the older bundle described above.
 - APK workflow was skipped for publisher-only changes (run [47478718324](https://github.com/alifhosen302/play80/actions/runs/47478718324)); no unnecessary APK build was performed.
-- Latest mobile-browser smoke run [47478718294](https://github.com/alifhosen302/play80/actions/runs/47478718294) was still running at this snapshot. Previous publisher code/browser checks passed in run [47478595806](https://github.com/alifhosen302/play80/actions/runs/47478595806).
+- Mobile-browser smoke run [47478718294](https://github.com/alifhosen302/play80/actions/runs/47478718294) passed. Source checks [47478718316](https://github.com/alifhosen302/play80/actions/runs/47478718316) and read-only endpoint verification [47478718317](https://github.com/alifhosen302/play80/actions/runs/47478718317) passed. APK workflow [47478718324](https://github.com/alifhosen302/play80/actions/runs/47478718324) was skipped; no APK rebuild occurred.
 - Production Function version 5 is active. Do not deploy a new function version just to upload a Storage object.
 
 ### Current release gates
