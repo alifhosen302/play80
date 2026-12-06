@@ -132,7 +132,9 @@ function legacyEnhance(){
   head.append(title,refresh);inbox.prepend(head);
  }
 }
-const observer=new MutationObserver(()=>legacyEnhance());
-observer.observe(document.documentElement,{childList:true,subtree:true});
+if(typeof MutationObserver!=='undefined'&&document.documentElement){
+ const observer=new MutationObserver(()=>legacyEnhance());
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+}
 legacyEnhance();
 })();
