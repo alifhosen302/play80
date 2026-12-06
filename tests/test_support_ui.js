@@ -12,5 +12,6 @@ for (const token of [
 ]) assert.ok(source.includes(token), 'Missing support UI requirement: '+token);
 for (const token of ['p8-support-image-button','p8-support-image-preview','p8-support-refresh','p8-thread-card-meta'])
   assert.ok(styles.includes(token), 'Missing support style: '+token);
-assert.ok(allowlist.includes('play80_online.js'), 'Android remote update must include the shared account/support module');
+assert.ok(allowlist.includes('play80_support_bubbles_styles.js'), 'Android remote update must use the existing compatible support module');
+assert.ok(!allowlist.includes('play80_online.js'), 'Do not require a new APK allowlist for the support release');
 console.log('PLAY80 support chat UI source checks passed');

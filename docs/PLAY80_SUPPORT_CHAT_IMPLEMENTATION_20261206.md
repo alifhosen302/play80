@@ -27,7 +27,7 @@ The owner explicitly requested implementation of the revised player support flow
 
 ## Delivery
 - Web/PWA deploys from main through the existing Cloudflare Pages integration.
-- Android uses the existing signed, version-pinned remote-module pipeline; assets/play80_online.js is allowlisted so support changes can reach the installed shell without a new APK.
+- Android uses the existing signed, version-pinned remote-module pipeline; the already-allowlisted assets/play80_support_bubbles_styles.js carries the legacy-shell support enhancement, while assets/play80_online.js remains a Web/PWA source change. This avoids changing the installed APK allowlist.
 - The native shell, login, wallet, owner permissions and game settlement remain bundled/server-authoritative and are not remotely replaced.
 - Android remote publication must pass the existing signature, shell compatibility, sequence and SHA-256 checks.
 

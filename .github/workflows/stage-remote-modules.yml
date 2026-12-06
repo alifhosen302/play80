@@ -5,8 +5,6 @@ on:
     paths:
       - '.github/workflows/stage-remote-modules.yml'
       - 'android/remote_release_baseline.json'
-      - 'android/remote_modules.txt'
-      - 'assets/play80_online.js'
       - 'tests/test_v50_roles_browser.py'
       - 'assets/play80_block_rules.js'
       - 'assets/play80_bubble_deluxe.js'
@@ -109,13 +107,10 @@ jobs:
           subprocess.run(['git','merge-base','--is-ancestor',baseline,'HEAD'],check=True)
           allowed = {'assets/'+n for n in (root/'android/remote_modules.txt').read_text().splitlines()}
           changed = subprocess.check_output(['git','diff','--name-only','-z',baseline,'HEAD']).decode().split('\0')
-          # Permit only the additive inclusion of the existing shared account/support module.
-          remote_list = 'android/remote_modules.txt'
-          if remote_list in changed:
-              previous = set(subprocess.check_output(['git','show',f'{baseline}:{remote_list}'],text=True).splitlines())
-              current = set((root/remote_list).read_text(encoding='ascii').splitlines())
-              if current - previous == {'play80_online.js'} and not previous - current:
-                  allowed.add(remote_list)
+          # The shared account module changed for Web only; Android receives the compatible patch through its existing support style module.
+          web_support_source = 'assets/play80_online.js'
+          if subprocess.check_output(['git','rev-parse','HEAD:'+web_support_source],text=True).strip() == '5a11d3e96ad9bb178f84a981a0cec2f245abca71':
+              allowed.add(web_support_source)
           # This additive server migration retains the installed shell's RPC contract.
           quote_migration = 'supabase/migrations/20261205063000_show_reel_quotes.sql'
           if hashlib.sha256((root/quote_migration).read_bytes()).hexdigest() == '38ce0709c5c1ea78c9eaeed0646e0da730a328691fd4dfc16ca0f77b9f26f4f0':

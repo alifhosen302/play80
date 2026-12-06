@@ -6,3 +6,129 @@ const style=document.createElement('style');
 style.textContent="\n.p8-chat{padding:12px!important}\n.p8-chat-log{display:flex;flex-direction:column;gap:8px;height:min(48vh,420px);min-height:180px;overflow-y:auto;overscroll-behavior:contain;padding:8px 2px;margin:8px 0}\n.p8-chat-bubble{max-width:88%;align-self:flex-start;background:#242b45;border:1px solid #414b6a;border-radius:14px 14px 14px 4px;padding:8px 10px;overflow-wrap:anywhere}\n.p8-chat-bubble.p8-chat-outgoing{align-self:flex-end;background:#4b3286;border-color:#7960b4;border-radius:14px 14px 4px 14px}\n.p8-chat-bubble small{font-size:.7rem;opacity:.8}\n.p8-chat-bubble p{margin:4px 0 0;white-space:pre-wrap}\n.p8-chat-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}\n.p8-chat-options button{font-size:.82rem;padding:8px 5px;min-height:38px;background:linear-gradient(135deg,#6742b4,#43266f)!important;border:1px solid #d6b15a!important;color:#fff!important;border-radius:10px}\n.p8-support-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px}\n.p8-support-list-head h3{margin:4px 0;font-size:17px;color:#ffe2a0}\n.p8-support-refresh{display:grid;place-items:center;flex:0 0 38px;width:38px!important;height:38px;min-height:38px;padding:0!important;border:1px solid #b8944e!important;border-radius:12px!important;background:linear-gradient(145deg,#56358f,#281941)!important;color:#ffe2a0!important;font-size:23px!important;line-height:1}\n#p8SupportSessionList,#p8OwnerInboxList{display:grid;gap:8px}\n.p8-support-conversation-card,.p8-thread-preview{display:grid!important;gap:7px!important;width:100%;padding:12px!important;text-align:left!important;border:1px solid #75603c!important;border-radius:14px!important;background:linear-gradient(145deg,#292046,#171b32)!important;color:#f5eaff!important;box-shadow:0 5px 16px #09051055}\n.p8-thread-card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}\n.p8-thread-card-heading strong{color:#ffe2a0;font-size:14px}\n.p8-thread-card-preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:#ddd5ed;font-size:13px;line-height:1.45;overflow-wrap:anywhere}\n.p8-thread-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#b9adcf;font-size:11px}\n.p8-thread-card-meta span{color:#e9c978;font-weight:700;white-space:nowrap}\n.p8-support-thread-head{display:flex;align-items:center;gap:10px;flex:none;min-height:40px}\n.p8-support-thread-head>strong{flex:1;color:#ffe2a0}\n.p8-support-thread-head button{flex:0 0 40px;width:40px!important;min-height:36px;margin:0!important;padding:3px!important;font-size:22px!important}\n#p8SupportSessions[hidden],#p8SupportThread[hidden]{display:none!important}\n#p8SupportSessions:not([hidden]),#p8SupportThread:not([hidden]){display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}\n#p8SupportSessionList{flex:1;min-height:0;overflow-y:auto;margin:0}\n#p8SupportThread .p8-chat-log{flex:1;min-height:0;overflow-y:auto}\n.p8-chat-composer{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:7px;align-items:end}\n.p8-chat-composer textarea{width:100%;min-width:0;min-height:44px;max-height:120px;resize:vertical;padding:10px;border:1px solid #66547f;border-radius:12px;background:#10162b;color:#fff}\n.p8-chat-composer button{width:auto;min-height:42px;padding:9px 12px;border-radius:12px;background:linear-gradient(135deg,#8a4de5,#642bc0)!important;border:1px solid #d3a9ff!important;color:#fff!important}\n.p8-support-image-button{display:grid;place-items:center;width:42px;height:42px;border:1px solid #c8a354;border-radius:12px;background:linear-gradient(145deg,#51317f,#24183d);color:#ffe2a0;cursor:pointer}\n.p8-support-image-button:active{transform:scale(.96)}\n.p8-support-file{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}\n.p8-support-image-preview{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #6e5a8b;border-radius:12px;background:#211936}\n.p8-support-image-preview[hidden]{display:none!important}\n.p8-support-image-preview img{width:58px;height:58px;object-fit:cover;border-radius:8px;border:1px solid #b8944e}\n.p8-support-preview-label{flex:1;color:#f3e8ff;font-size:12px}\n.p8-support-remove-image{min-height:34px;padding:6px 9px;background:#4a285c!important;border:1px solid #bd83c8!important;color:#fff!important}\n.p8-support-warning{display:block;margin:6px 2px;color:#d5c5e6;font-size:10px;line-height:1.4}\n.p8-support-status{margin:5px 0;color:#d9c7f1;font-size:12px}\n.p8-support-status[data-state=success]{color:#a9e8c4}\n.p8-support-status[data-state=error]{color:#ffb8c0}\n.p8-support-status[data-state=loading]{color:#ffe2a0}\n#p8SupportThread>#p8RequestDeletion{flex:none;min-height:32px;margin:0;padding:5px 8px;font-size:12px}\n@media(max-width:360px){.p8-chat-options{gap:4px}.p8-chat-options button{font-size:11px;padding:7px 3px}.p8-chat-composer{grid-template-columns:38px minmax(0,1fr) auto;gap:5px}.p8-support-image-button{width:38px;height:42px}.p8-chat-composer button{padding:8px 9px;font-size:12px}}\n";
 anchor.parentNode.insertBefore(style,anchor);
 })();
+(function(){
+'use strict';
+function button(label,handler){
+ const b=document.createElement('button');b.type='button';b.className='smallAction';b.textContent=label;b.addEventListener('click',handler);return b;
+}
+function legacyEnhance(){
+ const sessions=document.getElementById('p8SupportSessions');
+ const thread=document.getElementById('p8SupportThread');
+ const form=document.getElementById('p8ChatForm');
+ const log=document.getElementById('p8MyMessages');
+ const input=document.getElementById('p8SupportScreenshot');
+ const textarea=document.getElementById('p8SupportText');
+ if(!sessions||!thread||!form||!log||!input||!textarea)return;
+ const legacy=!form.querySelector('.p8-support-image-button');
+ if(legacy){
+  const oldBox=input.parentElement;
+  const oldWarning=oldBox?.querySelector('small');
+  const send=document.getElementById('p8SendMessage');
+  if(!document.getElementById('p8SupportImagePreview')){
+   const preview=document.createElement('div');preview.id='p8SupportImagePreview';preview.className='p8-support-image-preview';preview.hidden=true;log.after(preview);
+  }
+  if(!input.dataset.p8PreviewBound){
+   input.dataset.p8PreviewBound='1';
+   let previewUrl=null;
+   const preview=document.getElementById('p8SupportImagePreview');
+   const receipt=document.getElementById('p8SupportReceipt');
+   const clear=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}preview.replaceChildren();preview.hidden=true;};
+   input.addEventListener('change',()=>{
+    clear();const file=input.files?.[0];if(!file)return;
+    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024){
+     input.value='';if(receipt){receipt.textContent='PNG, JPEG বা WebP ছবি (সর্বোচ্চ ৮ MB) নির্বাচন করুন।';receipt.dataset.state='error';receipt.hidden=false;}return;
+    }
+    previewUrl=URL.createObjectURL(file);
+    const img=document.createElement('img');img.src=previewUrl;img.alt='পাঠানোর আগে নির্বাচিত স্ক্রিনশটের প্রিভিউ';
+    const note=document.createElement('span');note.className='p8-support-preview-label';note.textContent='ছবি সংযুক্ত';
+    const remove=button('ছবি সরান',()=>{input.value='';clear();});
+    remove.classList.add('p8-support-remove-image');preview.append(img,note,remove);preview.hidden=false;
+    if(receipt)receipt.hidden=true;
+   });
+   if(receipt&&send){
+    form.addEventListener('submit',()=>{
+     if(!send.disabled)return;
+     const hadImage=!!input.files?.length;
+     const loadingText=hadImage?'ছবি আপলোড হচ্ছে…':'মেসেজ পাঠানো হচ্ছে…';
+     receipt.textContent=loadingText;receipt.dataset.state='loading';receipt.hidden=false;
+     const watcher=new MutationObserver(()=>{
+      if(send.disabled)return;
+      watcher.disconnect();
+      if(receipt.dataset.state==='loading'){
+       if(receipt.textContent===loadingText&&!textarea.value.trim()&&!input.files?.length){
+        clear();receipt.textContent=hadImage?'ছবি সফলভাবে পাঠানো হয়েছে।':'মেসেজ সফলভাবে পাঠানো হয়েছে।';
+        receipt.dataset.state='success';receipt.hidden=false;
+       }else{receipt.dataset.state='error';}
+      }
+     });
+     watcher.observe(send,{attributes:true,attributeFilter:['disabled']});
+     watcher.observe(receipt,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});
+    });
+   }
+   const threadObserver=new MutationObserver(()=>{if(thread.hidden){input.value='';clear();}});
+   threadObserver.observe(thread,{attributes:true,attributeFilter:['hidden']});
+  }
+  if(oldBox){
+   const icon=document.createElement('label');icon.className='p8-support-image-button';icon.htmlFor=input.id;icon.setAttribute('aria-label','ছবি যুক্ত করুন');icon.title='গ্যালারি থেকে ছবি নির্বাচন করুন';
+   icon.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 20"></path></svg>';
+   input.classList.add('p8-support-file');
+   form.insertBefore(icon,textarea);form.insertBefore(input,textarea);
+   if(oldWarning){oldWarning.textContent='PIN, OTP বা পাসওয়ার্ড দেখা যায় এমন স্ক্রিনশট পাঠাবেন না।';oldWarning.className='p8-support-warning';form.after(oldWarning);}
+   oldBox.remove();
+  }
+ }
+ const listRefresh=document.getElementById('p8SupportListRefresh');
+ if(listRefresh&&!sessions.querySelector('.p8-support-list-head')){
+  const title=sessions.querySelector('h3'),head=document.createElement('div');head.className='p8-support-list-head';
+  if(title)head.append(title);head.append(listRefresh);sessions.prepend(head);
+ }
+ if(listRefresh){listRefresh.textContent='↻';listRefresh.classList.add('p8-support-refresh');listRefresh.setAttribute('aria-label','কথোপকথনের তালিকা রিফ্রেশ');}
+ const chatRefresh=document.getElementById('p8MyMessagesRefresh');
+ const threadHead=thread.querySelector('.p8-support-thread-head');
+ if(chatRefresh&&threadHead&&!threadHead.contains(chatRefresh))threadHead.append(chatRefresh);
+ if(chatRefresh){chatRefresh.textContent='↻';chatRefresh.classList.add('p8-support-refresh');chatRefresh.setAttribute('aria-label','এই চ্যাটের মেসেজ রিফ্রেশ');}
+ const card=document.querySelector('#p8SupportSessionList .p8-thread-preview');
+ if(card&&!card.dataset.p8CardEnhanced&&!card.querySelector('.p8-thread-card-meta')){
+  card.dataset.p8CardEnhanced='1';card.classList.add('p8-support-conversation-card');
+  const title=card.querySelector('strong');if(title)title.textContent='সাপোর্ট কথোপকথন';
+  const date=card.querySelector('small'),meta=document.createElement('div');meta.className='p8-thread-card-meta';
+  if(date)meta.append(date);const action=document.createElement('span');action.textContent='চ্যাট খুলুন ›';meta.append(action);card.append(meta);
+ }
+ const children=[...log.querySelectorAll('.p8-chat-bubble')];
+ const welcomeBubbles=children.filter(b=>b.textContent.includes('PLAY80 সাপোর্টে স্বাগতম।'));
+ const welcome=welcomeBubbles[welcomeBubbles.length-1];
+ if(welcome){
+  const welcomeIndex=children.indexOf(welcome);
+  const selectedLater=children.slice(welcomeIndex+1).some(b=>b.classList.contains('p8-chat-outgoing')&&['ডিপোজিট','ডিপোজিট সমস্যা','উইথড্রয়াল','উইথড্র সমস্যা','উইথড্রয়াল সমস্যা','অন্যান্য'].includes((b.querySelector('p')?.textContent||'').trim()));
+  let options=welcome.querySelector('.p8-chat-options');
+  if(selectedLater){options?.remove();}
+  else{
+   if(!options){options=document.createElement('div');options.className='p8-chat-options';welcome.append(options);}
+   if(!options.dataset.p8OptionsEnhanced){
+    options.dataset.p8OptionsEnhanced='1';
+    const choices=[...options.querySelectorAll('button')];
+    if(choices[0])choices[0].textContent='ডিপোজিট';
+    if(choices[1])choices[1].textContent='উইথড্রয়াল';
+    const submitChoice=value=>{textarea.value=value;form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));};
+    if(!choices.some(x=>x.textContent.trim()==='অন্যান্য'))options.append(button('অন্যান্য',()=>submitChoice('অন্যান্য')));
+   }
+  }
+ }
+ const bubbles=log.querySelectorAll('.p8-chat-bubble');
+ const last=bubbles[bubbles.length-1];
+ if(last&&last.textContent.includes('ধন্যবাদ। আপনার মেসেজটি সাপোর্টে পৌঁছেছে।')&&!last.querySelector('[data-p8-change-option]')&&![...last.querySelectorAll('button')].some(b=>b.textContent.trim()==='অপশন বদলান')){
+  const change=button('অপশন বদলান',()=>{textarea.value='অপশন বদলান';form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));});
+  change.dataset.p8ChangeOption='1';last.append(change);
+ }
+ const inbox=document.getElementById('cloudStaffTab-inbox');
+ if(inbox&&!inbox.querySelector('.p8-support-list-head')){
+  const search=document.getElementById('p8InboxSearch'),head=document.createElement('div');head.className='p8-support-list-head';
+  const title=document.createElement('h3');title.textContent='সাপোর্ট কথোপকথন';
+  const refresh=button('↻',()=>search?.dispatchEvent(new Event('search')));refresh.classList.add('p8-support-refresh');refresh.setAttribute('aria-label','কথোপকথনের তালিকা রিফ্রেশ');
+  head.append(title,refresh);inbox.prepend(head);
+ }
+}
+const observer=new MutationObserver(()=>legacyEnhance());
+observer.observe(document.documentElement,{childList:true,subtree:true});
+legacyEnhance();
+})();
