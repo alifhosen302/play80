@@ -976,6 +976,7 @@
     const file=supportScreenshot.input.files?.[0]||null;
     if(!body&&!file)return;
     supportSending=true;button.disabled=true;
+    let sent=false;
     supportReceipt.textContent=file?'ছবি আপলোড হচ্ছে…':'মেসেজ পাঠানো হচ্ছে…';
     supportReceipt.dataset.state='loading';supportReceipt.hidden=false;
     try{
@@ -983,8 +984,10 @@
         const picture=await screenshotPayload(file);
         if(!verifiedAuth||session?.user?.id!==viewer)return;
         await db('rpc/play80_send_support_screenshot','POST',{p_body:body,p_image:picture});
+        sent=true;
       }else{
         await db('rpc/play80_send_support_message','POST',{p_body:body,p_category:'general'});
+        sent=true;
       }
       if(!verifiedAuth||session?.user?.id!==viewer)return;
       if(field.value.trim()===body)field.value='';
@@ -992,10 +995,13 @@
       clearSupportPreview();supportSignature='';
       supportReceipt.textContent=file?'ছবি সফলভাবে পাঠানো হয়েছে।':'মেসেজ সফলভাবে পাঠানো হয়েছে।';
       supportReceipt.dataset.state='success';supportReceipt.hidden=false;
-      await loadMyMessages();
+      try{await loadMyMessages();}catch(refreshError){
+        supportReceipt.textContent='পাঠানো হয়েছে, তবে চ্যাট আপডেট হয়নি। রিফ্রেশ আইকনে চাপ দিন।';
+        supportReceipt.dataset.state='success';supportReceipt.hidden=false;
+      }
     }catch(e){
-      supportReceipt.textContent='পাঠানো যায়নি: '+e.message;
-      supportReceipt.dataset.state='error';supportReceipt.hidden=false;
+      supportReceipt.textContent=(sent?'পাঠানো হয়েছে, কিন্তু চ্যাট আপডেট হয়নি: ':'পাঠানো যায়নি: ')+e.message;
+      supportReceipt.dataset.state=sent?'success':'error';supportReceipt.hidden=false;
     }finally{
       supportSending=false;button.disabled=false;
     }

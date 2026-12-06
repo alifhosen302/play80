@@ -15,7 +15,7 @@ The owner explicitly requested implementation of the revised player support flow
 - Deposit, withdrawal and other prompts use the exact text in the latest play80_send_support_message migration.
 - A successfully submitted issue receives: “ধন্যবাদ। আপনার মেসেজটি সাপোর্টে পৌঁছেছে। উত্তর এই চ্যাটেই দেখতে পাবেন।”
 - “অপশন বদলান” returns to the three choices. Direct free-text support remains allowed.
-- The welcome is persisted once per conversation; existing historical messages are not retroactively changed.
+- The welcome is persisted once per conversation; the server checks for any prior thread message so legacy conversations do not receive a second welcome. Existing historical messages are not retroactively changed.
 
 ## UI requirements
 - Gallery image icon beside the composer, optional image selection, local preview and remove/reselect, upload loading/success/error feedback.

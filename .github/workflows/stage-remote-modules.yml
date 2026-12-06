@@ -129,9 +129,15 @@ jobs:
           support_sql = (root/support_migration).read_text(encoding='utf-8')
           if (support_sql.startswith('-- PLAY80 support welcome flow: preserve all existing messages') and
               "automatic_step in ('choose','deposit','withdraw','other','received')" in support_sql and
-              'CREATE OR REPLACE FUNCTION public.play80_send_support_message' in support_sql and
+              'CREATE OR REPLACE FUNCTION PUBLIC.PLAY80_SEND_SUPPORT_MESSAGE' in support_sql.upper() and
               not any(word in support_sql.upper() for word in ('DROP TABLE','DELETE FROM','TRUNCATE'))):
               allowed.add(support_migration)
+          legacy_support_migration = 'supabase/migrations/20261206103000_support_welcome_once_existing_threads.sql'
+          legacy_support_sql = (root/legacy_support_migration).read_text(encoding='utf-8')
+          if (legacy_support_sql.startswith('-- Prevent the new welcome from being replayed') and
+              'CREATE OR REPLACE FUNCTION PUBLIC.PLAY80_SEND_SUPPORT_MESSAGE' in legacy_support_sql.upper() and
+              not any(word in legacy_support_sql.upper() for word in ('DROP TABLE','DELETE FROM','TRUNCATE'))):
+              allowed.add(legacy_support_migration)
           # Reviewed removal of the manual refresh UI and native callback. None of
           # these files ship in the remote package; the 1238 auto-loader contract is unchanged.
           auto_only = {"assets/play80_online.js":"1c9a8ed08bbad96b41335f699539c8a7bf5ee7dc","android/MainActivity.java":"a14463df3adff910979189375720eafff921377d","android/RemoteModuleLoader.java":"2a3c0cdaedb544dbe5a10948c97339679ae90d98"}

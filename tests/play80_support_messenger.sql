@@ -12,13 +12,15 @@ create view private.play80_support_threads as select user_id,id as latest_id,bod
 create function private.play80_require_staff_read() returns void language plpgsql as $$ begin if not exists(select 1 from auth.users where id=auth.uid() and raw_app_meta_data->>'role'='owner') then raise exception 'staff only'; end if; end $$;
 \i /work/supabase/migrations/20261127193000_support_messenger.sql
 \i /work/supabase/migrations/20261206100000_support_welcome_categories.sql
+\i /work/supabase/migrations/20261206103000_support_welcome_once_existing_threads.sql
 do $$
 declare a uuid:=gen_random_uuid();
 declare b uuid:=gen_random_uuid();
 declare owner_id uuid:=gen_random_uuid();
+declare legacy_id uuid:=gen_random_uuid();
 declare denied boolean:=false;
 begin
-  insert into auth.users(id,email_confirmed_at,raw_app_meta_data) values(a,now(),'{}'),(b,now(),'{}'),(owner_id,now(),'{"role":"owner"}');
+  insert into auth.users(id,email_confirmed_at,raw_app_meta_data) values(a,now(),'{}'),(b,now(),'{}'),(owner_id,now(),'{"role":"owner"}'),(legacy_id,now(),'{}');
   perform set_config('test.uid',a::text,true);
   perform public.play80_send_support_message('হ্যালো','general');
   assert (public.play80_my_support_messages()->0->>'automatic_step')='choose';
@@ -55,5 +57,11 @@ begin
   perform set_config('test.uid',a::text,true);
   perform public.play80_send_support_message('আরেকটি তথ্য দিলাম','general');
   assert (select count(*) from public.play80_support_messages where user_id=a and automatic_step='choose')=1,'Welcome must be sent once per conversation';
+  perform set_config('test.uid',legacy_id::text,true);
+  insert into public.play80_support_messages(user_id,sender_id,sender_role,body,category)
+    values(legacy_id,legacy_id,'player','পুরোনো কথোপকথনের মেসেজ','general');
+  perform public.play80_send_support_message('আরও তথ্য দিলাম','general');
+  assert (select count(*) from public.play80_support_messages where user_id=legacy_id and automatic_step='choose')=0,'Legacy threads must not receive a second welcome';
+  assert (public.play80_my_support_messages()->0->>'automatic_step')='received';
   assert not has_function_privilege('anon','public.play80_send_support_message(text,text)','execute');
 end $$;
