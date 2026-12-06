@@ -36,6 +36,9 @@ tags = [
     '<meta property="og:type" content="website">',
     '<link rel="manifest" href="./manifest.webmanifest">',
 ]
+if base == "https://alifhosen302.github.io/play80":
+    # The Search Console URL-prefix property covers the GitHub Pages site only.
+    tags.append('<meta name="google-site-verification" content="4L8TvSTXZi99VQtyWG7eM3JVLFPzAuzSwAmDD8S-VZw">')
 if canonical:
     tags.extend(['<link rel="canonical" href="' + canonical + '">','<meta property="og:url" content="' + canonical + '">'])
     tags.append('<meta property="og:image" content="' + canonical + 'play80-icon-512.png">')
