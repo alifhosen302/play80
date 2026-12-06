@@ -1,10 +1,10 @@
 # PLAY80 — Android ফোনে Task 02 পরীক্ষা তালিকা
 
-**পরীক্ষার লক্ষ্য:** Build 1238, Remote Resource delivery, game controls, result integrity এবং demo-coin balance/ledger consistency যাচাই। PLAY80-এর coins non-redeemable demo currency; বাস্তব টাকা ব্যবহার বা cash redemption নেই।
+**পরীক্ষার লক্ষ্য:** Build 1285, Remote Resource delivery, game controls, result integrity এবং demo-coin balance/ledger consistency যাচাই। PLAY80-এর coins non-redeemable demo currency; বাস্তব টাকা ব্যবহার বা cash redemption নেই।
 
 ## A. পরীক্ষা শুরুর আগে
 
-- [ ] ফোনে ইনস্টল করা অ্যাপটি PLAY80, Build 1238।
+- [ ] ফোনে ইনস্টল করা অ্যাপটি PLAY80, Build 1285।
 - [ ] সঠিক test player account-এ login হয়েছে।
 - [ ] স্থিতিশীল internet আছে।
 - [ ] শুরুর Coin Balance-এর screenshot নাও।

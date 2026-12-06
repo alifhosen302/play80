@@ -60,7 +60,7 @@
 
 Task 02 সম্পন্ন হবে কেবল যখন:
 1. সর্বশেষ ৬১-Resource signed package Storage-এ প্রকাশ ও endpoint SHA-256 মিলবে;
-2. Build 1238 Android ফোনে package fetch/verify/activate হবে;
+2. Build 1285 Android ফোনে package fetch/verify/activate হবে;
 3. cache/restart/offline/tamper checks pass;
 4. Spin Time এবং অন্যান্য game-এর প্রাসঙ্গিক gameplay/coin settlement regression pass;
 5. বাস্তব পরীক্ষার প্রমাণ এই নথি ও release status-এ লেখা হবে।
