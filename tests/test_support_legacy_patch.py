@@ -57,7 +57,7 @@ with sync_playwright() as p:
     page.set_content(html, wait_until='load')
     page.add_script_tag(content=module)
     page.wait_for_selector('.p8-support-image-button')
-    page.wait_for_selector('#p8SupportImagePreview')
+    page.wait_for_selector('#p8SupportImagePreview', state='attached')
     assert page.locator('#p8SupportSessions h3').inner_text() == 'সাপোর্ট কথোপকথন'
     assert page.locator('#p8SupportListRefresh').evaluate("b=>b.parentElement.classList.contains('p8-support-list-head')")
     assert page.locator('#p8MyMessagesRefresh').evaluate("b=>b.parentElement.classList.contains('p8-support-thread-head')")
