@@ -66,3 +66,11 @@ Task 02 সম্পন্ন হবে কেবল যখন:
 5. বাস্তব পরীক্ষার প্রমাণ এই নথি ও release status-এ লেখা হবে।
 
 কোনো test চালানো না হলে status হবে “বাকি”, “সম্পন্ন” নয়।
+
+
+## Support Chat — 6 December 2026
+**Implementation in progress; do not mark complete until both delivery paths and tests pass.**
+- Additive Supabase migration support_welcome_categories_20261206 applied; it extends only the automatic-step constraint and support-message RPC. Historical messages and private screenshot rows are preserved.
+- UI source changes: image icon/preview/remove, loading/success/error, three optional categories, one-time welcome and acknowledgement, separate conversation cards, header refresh icons.
+- Web/PWA Cloudflare deployment and Android signed remote-module publication must be checked separately. Android uses the existing Build 1285-compatible signed bundle; no new APK should be needed if the remote loader accepts the allowlisted shared module.
+- Required verification: scripts/verify.sh source, database, browser; staging and publishing workflows; production web deployment; Android endpoint SHA-256 and real-device next-launch activation.

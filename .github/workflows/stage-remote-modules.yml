@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/stage-remote-modules.yml'
       - 'android/remote_release_baseline.json'
+      - 'android/remote_modules.txt'
+      - 'assets/play80_online.js'
       - 'assets/play80_block_rules.js'
       - 'assets/play80_bubble_deluxe.js'
       - 'assets/play80_candy_match.js'
@@ -106,6 +108,13 @@ jobs:
           subprocess.run(['git','merge-base','--is-ancestor',baseline,'HEAD'],check=True)
           allowed = {'assets/'+n for n in (root/'android/remote_modules.txt').read_text().splitlines()}
           changed = subprocess.check_output(['git','diff','--name-only','-z',baseline,'HEAD']).decode().split('\0')
+          # Permit only the additive inclusion of the existing shared account/support module.
+          remote_list = 'android/remote_modules.txt'
+          if remote_list in changed:
+              previous = set(subprocess.check_output(['git','show',f'{baseline}:{remote_list}'],text=True).splitlines())
+              current = set((root/remote_list).read_text(encoding='ascii').splitlines())
+              if current - previous == {'play80_online.js'} and not previous - current:
+                  allowed.add(remote_list)
           # This additive server migration retains the installed shell's RPC contract.
           quote_migration = 'supabase/migrations/20261205063000_show_reel_quotes.sql'
           if hashlib.sha256((root/quote_migration).read_bytes()).hexdigest() == '38ce0709c5c1ea78c9eaeed0646e0da730a328691fd4dfc16ca0f77b9f26f4f0':
@@ -116,6 +125,13 @@ jobs:
           timed_spin = 'supabase/migrations/20261205121500_timed_spin.sql'
           if hashlib.sha256((root/timed_spin).read_bytes()).hexdigest() == 'cac0a20e3fc61dcc6a9f8397666d3582d29ba93d878578aeeeec6d2efc02d1e1':
               allowed.add(timed_spin)
+          support_migration = 'supabase/migrations/20261206100000_support_welcome_categories.sql'
+          support_sql = (root/support_migration).read_text(encoding='utf-8')
+          if (support_sql.startswith('-- PLAY80 support welcome flow: preserve all existing messages') and
+              "automatic_step in ('choose','deposit','withdraw','other','received')" in support_sql and
+              'CREATE OR REPLACE FUNCTION public.play80_send_support_message' in support_sql and
+              not any(word in support_sql.upper() for word in ('DROP TABLE','DELETE FROM','TRUNCATE'))):
+              allowed.add(support_migration)
           # Reviewed removal of the manual refresh UI and native callback. None of
           # these files ship in the remote package; the 1238 auto-loader contract is unchanged.
           auto_only = {"assets/play80_online.js":"1c9a8ed08bbad96b41335f699539c8a7bf5ee7dc","android/MainActivity.java":"a14463df3adff910979189375720eafff921377d","android/RemoteModuleLoader.java":"2a3c0cdaedb544dbe5a10948c97339679ae90d98"}

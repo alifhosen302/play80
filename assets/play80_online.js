@@ -93,7 +93,7 @@
       firstCreditEligible=false;showFirstCreditOffer();
       dailyStatus.textContent='';referralStatus.textContent='';nextRewardCheck=0;renderDailyClaim();renderReferralClaims();
       $('p8MyMessages').replaceChildren();$('p8OwnerInboxList').replaceChildren();
-      $('p8SupportText').value='';supportScreenshot.input.value='';depositScreenshot.input.value='';supportReceipt.hidden=true;
+      $('p8SupportText').value='';supportScreenshot.input.value='';clearSupportPreview();depositScreenshot.input.value='';supportReceipt.hidden=true;
       supportSignature='';activeOwnerThread=null;showCustomerSupportThread(false);$('p8SupportSessionList').replaceChildren();
     }
     if(on){$('cloudEmail').textContent=session.user?.email||'Signed in';$('cloudRole').textContent=isOwner()?'Owner':(isStaff()?'Admin':isDsr()?'DSR':'Player');}
@@ -888,20 +888,57 @@
   ownerKeyNote.className='tiny';
   ownerKeyNote.textContent='Owner has an unlimited authorised COIN ISSUANCE capability (1–1,000,000 per audited operation), not cash. Other players have finite server balances.';
   $('cloudStaffTab-users').prepend(ownerKeyNote);
+
   const accountSupport=document.createElement('div');
   accountSupport.className='play80Surface';
   accountSupport.style.marginTop='12px';
   accountSupport.classList.add('p8-chat');
-  accountSupport.innerHTML=`<div id="p8SupportSessions"><h3>সাপোর্ট</h3><div id="p8SupportSessionList" class="cloudList" aria-label="কথোপকথনের তালিকা"></div><button class="smallAction" type="button" id="p8SupportListRefresh">রিফ্রেশ</button></div><div id="p8SupportThread" hidden><div class="p8-support-thread-head"><button type="button" id="p8SupportBack" class="smallAction" aria-label="কথোপকথনের তালিকায় ফিরুন">‹</button><strong>সাপোর্ট</strong></div>
-    <div id="p8MyMessages" class="p8-chat-log" role="log" aria-label="সাপোর্ট কথোপকথন"></div>
-    <form id="p8ChatForm" class="p8-chat-composer"><textarea id="p8SupportText" rows="2" maxlength="950" aria-label="মেসেজ লিখুন" placeholder="মেসেজ লিখুন"></textarea>
-    <button class="action" type="submit" id="p8SendMessage">পাঠান</button></form>
-    <p id="p8SupportReceipt" role="status" hidden></p>
-    <button class="smallAction" type="button" id="p8MyMessagesRefresh">রিফ্রেশ</button>
-    <button class="smallAction" type="button" id="p8RequestDeletion">অ্যাকাউন্ট মুছতে অনুরোধ</button></div>`;
+  accountSupport.innerHTML =
+    '<div id="p8SupportSessions">' +
+      '<div class="p8-support-list-head"><h3>সাপোর্ট কথোপকথন</h3><button class="p8-support-refresh" type="button" id="p8SupportListRefresh" aria-label="কথোপকথনের তালিকা রিফ্রেশ">↻</button></div>' +
+      '<div id="p8SupportSessionList" class="cloudList" aria-label="কথোপকথনের তালিকা"></div>' +
+    '</div>' +
+    '<div id="p8SupportThread" hidden>' +
+      '<div class="p8-support-thread-head"><button type="button" id="p8SupportBack" class="smallAction" aria-label="কথোপকথনের তালিকায় ফিরুন">‹</button><strong>সাপোর্ট</strong><button type="button" id="p8MyMessagesRefresh" class="p8-support-refresh" aria-label="এই চ্যাটের মেসেজ রিফ্রেশ">↻</button></div>' +
+      '<div id="p8MyMessages" class="p8-chat-log" role="log" aria-label="সাপোর্ট কথোপকথন"></div>' +
+      '<div id="p8SupportImagePreview" class="p8-support-image-preview" hidden></div>' +
+      '<form id="p8ChatForm" class="p8-chat-composer">' +
+        '<label class="p8-support-image-button" for="p8SupportScreenshot" aria-label="ছবি যুক্ত করুন" title="গ্যালারি থেকে ছবি নির্বাচন করুন"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="8.5" cy="9" r="1.5"></circle><path d="m21 15-5-5L5 20"></path></svg></label>' +
+        '<input id="p8SupportScreenshot" class="p8-support-file" type="file" accept="image/png,image/jpeg,image/webp">' +
+        '<textarea id="p8SupportText" rows="2" maxlength="950" aria-label="মেসেজ লিখুন" placeholder="মেসেজ লিখুন"></textarea>' +
+        '<button class="action" type="submit" id="p8SendMessage">পাঠান</button>' +
+      '</form>' +
+      '<small class="p8-support-warning">PIN, OTP বা পাসওয়ার্ড দেখা যায় এমন স্ক্রিনশট পাঠাবেন না।</small>' +
+      '<p id="p8SupportReceipt" class="p8-support-status" role="status" aria-live="polite" hidden></p>' +
+      '<button class="smallAction" type="button" id="p8RequestDeletion">অ্যাকাউন্ট মুছতে অনুরোধ</button>' +
+    '</div>';
   $('cloudRequests').parentElement.append(accountSupport);
   window.Play80UILayout?.applyChrome(document);
-  let supportSignature='',supportLoading=false, supportSending=false,activeOwnerThread=null,customerThreadOpen=false;
+  let supportSignature='',supportLoading=false,supportSending=false,activeOwnerThread=null,customerThreadOpen=false,supportPreviewUrl=null;
+  const supportReceipt=$('p8SupportReceipt');
+  const supportScreenshot={input:$('p8SupportScreenshot')};
+  function clearSupportPreview(){
+    if(supportPreviewUrl){URL.revokeObjectURL(supportPreviewUrl);supportPreviewUrl=null;}
+    const preview=$('p8SupportImagePreview');
+    if(preview){preview.replaceChildren();preview.hidden=true;}
+  }
+  function showSupportPreview(file){
+    clearSupportPreview();
+    if(!file)return;
+    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>8*1024*1024){
+      supportScreenshot.input.value='';
+      supportReceipt.textContent='PNG, JPEG বা WebP ছবি (সর্বোচ্চ ৮ MB) নির্বাচন করুন।';
+      supportReceipt.dataset.state='error';supportReceipt.hidden=false;return;
+    }
+    supportPreviewUrl=URL.createObjectURL(file);
+    const preview=$('p8SupportImagePreview');
+    const image=document.createElement('img');image.src=supportPreviewUrl;image.alt='পাঠানোর আগে নির্বাচিত স্ক্রিনশটের প্রিভিউ';
+    const details=createText('div','ছবি সংযুক্ত','p8-support-preview-label');
+    const remove=makeButton('ছবি সরান',()=>{supportScreenshot.input.value='';clearSupportPreview();},true);
+    remove.classList.add('p8-support-remove-image');
+    preview.append(image,details,remove);preview.hidden=false;
+    supportReceipt.hidden=true;
+  }
   function showCustomerSupportThread(open){
     customerThreadOpen=!!open;
     $('p8SupportSessions').hidden=customerThreadOpen;
@@ -911,18 +948,21 @@
   function renderCustomerSupportList(ordered){
     const list=$('p8SupportSessionList'),latest=ordered.at(-1);
     const card=makeButton('',async()=>{showCustomerSupportThread(true);await loadMyMessages();},true);
-    card.classList.add('p8-thread-preview');
-    const labels=window.Play80UILayout.supportPreview(!!latest);
-    card.append(createText('strong',labels.title),createText('span',latest?String(latest.body||'').slice(0,140):labels.empty));
-    if(latest?.at)card.append(createText('small',escDate(latest.at)));
+    card.classList.add('p8-thread-preview','p8-support-conversation-card');
+    const heading=createText('div','','p8-thread-card-heading');
+    heading.append(createText('strong','সাপোর্ট কথোপকথন'));
+    const preview=createText('span',latest?String(latest.body||'').slice(0,140):'নতুন কথোপকথন শুরু করুন','p8-thread-card-preview');
+    const meta=createText('div','','p8-thread-card-meta');
+    if(latest?.at)meta.append(createText('small',escDate(latest.at)));
+    meta.append(createText('span','চ্যাট খুলুন ›'));
+    card.append(heading,preview,meta);
     list.replaceChildren(card);
   }
   $('p8SupportBack').addEventListener('click',()=>showCustomerSupportThread(false));
   $('p8SupportListRefresh').addEventListener('click',e=>busy(e.currentTarget,loadMyMessages));
+  $('p8MyMessagesRefresh').addEventListener('click',e=>busy(e.currentTarget,loadMyMessages));
+  supportScreenshot.input.addEventListener('change',()=>showSupportPreview(supportScreenshot.input.files?.[0]||null));
   renderCustomerSupportList([]);
-  const supportReceipt=$('p8SupportReceipt');
-  const supportScreenshot=screenshotField('p8SupportScreenshot','স্ক্রিনশট সংযুক্ত করুন (ঐচ্ছিক)');
-  $('p8ChatForm').before(supportScreenshot.box);
   function supportMessage(sender,at,body,outgoing=false,id=null){
     const card=document.createElement('div');card.className='p8-chat-bubble'+(outgoing?' p8-chat-outgoing':'');
     card.append(createText('small',sender+' · '+escDate(at)),createText('p',body,'p8-support-body'));
@@ -931,26 +971,34 @@
   }
   async function sendChatMessage(body){
     if(!verifiedAuth||supportSending||!customerThreadOpen)return;
-    const viewer=session.user.id;
-    const field=$('p8SupportText');
-    const button=$('p8SendMessage');
+    const viewer=session.user.id,field=$('p8SupportText'),button=$('p8SendMessage');
     body=String(body).trim();
-    const file=supportScreenshot.input.files[0];
+    const file=supportScreenshot.input.files?.[0]||null;
     if(!body&&!file)return;
-    supportSending=true;button.disabled=true;supportReceipt.hidden=true;
+    supportSending=true;button.disabled=true;
+    supportReceipt.textContent=file?'ছবি আপলোড হচ্ছে…':'মেসেজ পাঠানো হচ্ছে…';
+    supportReceipt.dataset.state='loading';supportReceipt.hidden=false;
     try{
       if(file){
         const picture=await screenshotPayload(file);
         if(!verifiedAuth||session?.user?.id!==viewer)return;
         await db('rpc/play80_send_support_screenshot','POST',{p_body:body,p_image:picture});
-      }else await db('rpc/play80_send_support_message','POST',{p_body:body,p_category:'general'});
+      }else{
+        await db('rpc/play80_send_support_message','POST',{p_body:body,p_category:'general'});
+      }
       if(!verifiedAuth||session?.user?.id!==viewer)return;
       if(field.value.trim()===body)field.value='';
-      if(supportScreenshot.input.files[0]===file)supportScreenshot.input.value='';
-      supportSignature='';
+      if(supportScreenshot.input.files?.[0]===file)supportScreenshot.input.value='';
+      clearSupportPreview();supportSignature='';
+      supportReceipt.textContent=file?'ছবি সফলভাবে পাঠানো হয়েছে।':'মেসেজ সফলভাবে পাঠানো হয়েছে।';
+      supportReceipt.dataset.state='success';supportReceipt.hidden=false;
       await loadMyMessages();
-    }catch(e){supportReceipt.textContent=e.message;supportReceipt.hidden=false;}
-    finally{supportSending=false;button.disabled=false;}
+    }catch(e){
+      supportReceipt.textContent='পাঠানো যায়নি: '+e.message;
+      supportReceipt.dataset.state='error';supportReceipt.hidden=false;
+    }finally{
+      supportSending=false;button.disabled=false;
+    }
   }
   async function loadMyMessages(){
     if(!verifiedAuth||isStaff()||supportLoading)return;
@@ -959,8 +1007,7 @@
     try{
       const rows=await db('rpc/play80_my_support_messages','POST',{});
       if(!verifiedAuth||session?.user?.id!==viewer)return;
-      const list=$('p8MyMessages');
-      const ordered=[...(rows||[])].reverse();
+      const list=$('p8MyMessages'),ordered=[...(rows||[])].reverse();
       const signature=JSON.stringify(ordered);
       if(supportSignature===signature&&$('p8SupportSessionList').children.length)return;
       renderCustomerSupportList(ordered);
@@ -969,15 +1016,20 @@
       const first=!list.children.length;
       list.replaceChildren();
       if(!ordered.length)list.append(createText('p','হ্যালো বা যেকোনো মেসেজ লিখে কথোপকথন শুরু করুন।'));
-      for(const r of ordered){
-        const bubble=supportMessage(r.sender==='owner'?(r.automatic_step?'ওনার · স্বয়ংক্রিয় উত্তর':'ওনার'):'আপনি',r.at,r.body,r.sender==='player',r.id);
-        if(r===ordered.at(-1)&&r.automatic_step==='choose'){
-          const options=createText('div','','p8-chat-options');
-          for(const topic of ['ডিপোজিট সমস্যা','উইথড্র সমস্যা']){
-            const option=makeButton(topic,()=>sendChatMessage(topic),true);
-            options.append(option);
+      const categories=['ডিপোজিট','উইথড্রয়াল','অন্যান্য','অপশন বদলান'];
+      for(let index=0;index<ordered.length;index++){
+        const r=ordered[index];
+        const bubble=supportMessage(r.sender==='owner'?(r.automatic_step?'সাপোর্ট · স্বয়ংক্রিয় উত্তর':'সাপোর্ট'):'আপনি',r.at,r.body,r.sender==='player',r.id);
+        if(r.automatic_step==='choose'){
+          const categorySelectedLater=ordered.slice(index+1).some(item=>item.sender==='player'&&categories.includes(String(item.body||'').trim()));
+          if(!categorySelectedLater){
+            const options=createText('div','','p8-chat-options');
+            for(const topic of ['ডিপোজিট','উইথড্রয়াল','অন্যান্য'])options.append(makeButton(topic,()=>sendChatMessage(topic),true));
+            bubble.append(options);
           }
-          bubble.append(options);
+        }
+        if(r.automatic_step==='received'&&index===ordered.length-1){
+          bubble.append(makeButton('অপশন বদলান',()=>sendChatMessage('অপশন বদলান'),true));
         }
         list.append(bubble);
       }
@@ -993,11 +1045,10 @@
     requirePinSuccess(await db('rpc/play80_request_account_review','POST',{p_pin:pin,p_body:body}));
     $('p8SupportText').value='';await loadMyMessages();status('ওনার আপনার অনুরোধটি যাচাই করবেন।');
   }));
-  $('p8MyMessagesRefresh').addEventListener('click',e=>busy(e.currentTarget,loadMyMessages));
   const inbox=document.createElement('div');
   inbox.className='cloudStaffPane hidden';
   inbox.id='cloudStaffTab-inbox';
-  inbox.innerHTML=`<input id="p8InboxSearch" type="search" maxlength="80" aria-label="ইউজার আইডি বা নাম" placeholder="ইউজার আইডি বা নাম দিয়ে খুঁজুন" class="cloudSelect"><div id="p8OwnerInboxList" class="cloudList"></div>`;
+  inbox.innerHTML=`<div class="p8-support-list-head"><h3>সাপোর্ট কথোপকথন</h3><button class="p8-support-refresh" type="button" id="p8OwnerInboxRefresh" aria-label="কথোপকথনের তালিকা রিফ্রেশ">↻</button></div><input id="p8InboxSearch" type="search" maxlength="80" aria-label="ইউজার আইডি বা নাম" placeholder="ইউজার আইডি বা নাম দিয়ে খুঁজুন" class="cloudSelect"><div id="p8OwnerInboxList" class="cloudList"></div>`;
   $('cloudStaffTab-users').parentNode.append(inbox);
   async function getOwnerThreads(search=''){
     if(!isStaff())throw Error('Owner বা Admin অ্যাকাউন্টে লগইন করুন।');
@@ -1021,7 +1072,11 @@
       card.classList.add('p8-menu-item','p8-thread-preview');
       dot(card,r.needs_attention);
       card.append(createText('strong',r.full_name||(r.username?'@'+r.username:'ইউজার')),
-        createText('small',r.user_id),createText('span',r.preview));
+        createText('span',r.preview,'p8-thread-card-preview'));
+      const meta=createText('div','','p8-thread-card-meta');
+      if(r.at)meta.append(createText('small',escDate(r.at)));
+      meta.append(createText('span','চ্যাট খুলুন ›'));
+      card.append(meta);
       if(r.needs_attention)card.append(createText('small','ওনারের মনোযোগ প্রয়োজন'));
       list.append(card);
     }
@@ -1041,7 +1096,7 @@
     const threadHeader=createText('div','','p8-support-thread-head');
     const back=makeButton('‹',async()=>{$('p8InboxSearch').value='';await loadOwnerInbox();},true);
     back.setAttribute('aria-label','ইউজার তালিকায় ফিরুন');
-    threadHeader.append(back,createText('h4',full_name||(username?'@'+username:'ইউজার'),'p8-thread-name'),createText('small',user_id));list.append(threadHeader);
+    threadHeader.append(back,createText('h4',full_name||(username?'@'+username:'ইউজার'),'p8-thread-name'),createText('small',user_id),makeButton('↻',()=>openOwnerThread(thread),true));list.append(threadHeader);
     const chat=createText('div','','p8-chat-log');chat.id='p8OwnerChatLog';
     for(const r of messages){
       const message=supportMessage(r.sender_role==='owner'?(r.automatic_step?'ওনার · স্বয়ংক্রিয় উত্তর':'ওনার'):'প্লেয়ার',r.created_at,r.body,r.sender_role==='owner',r.id);
@@ -1086,6 +1141,7 @@
     }
     await refreshMenuCounts();
   }
+  $('p8OwnerInboxRefresh').addEventListener('click',e=>busy(e.currentTarget,loadOwnerInbox));
   addUserSuggestions('p8InboxSearch',null,getOwnerThreads,openOwnerThread,loadOwnerInbox);
   $('p8InboxSearch').addEventListener('search',()=>{void loadOwnerInbox().catch(e=>ownerStatus(e.message,true));});
 

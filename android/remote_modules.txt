@@ -59,3 +59,4 @@ play80_dice_face_styles.js
 play80_tournament_detail_styles.js
 play80_menu_chat_styles.js
 play80_profile_metrics_styles.js
+play80_online.js

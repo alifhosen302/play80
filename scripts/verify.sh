@@ -16,6 +16,7 @@ source_checks() {
   node tests/test_game_renderers.js
   node tests/test_ui_layout.js
   node tests/test_wallet_refresh.js
+  node tests/test_support_ui.js
   python tests/test_remote_assets.py
   python tests/test_versioned_remote_delivery.py
   node tests/test_skill_score.mjs

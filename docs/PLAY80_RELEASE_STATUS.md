@@ -11,6 +11,12 @@
 - রেজিস্ট্রেশনে ৫৮ কয়েন শুধু নতুন অ্যাকাউন্টের জন্য। প্রথম অনুমোদিত ১,০০০ / ৫,০০০ demo deposit-এ referrer একবার ৫০০ / ৩,০০০ bonus পাবে। Bonus turnover ৩×। Regression passed; বাস্তব নতুন referral deposit/credit স্বাধীনভাবে পর্যবেক্ষণ করা হয়নি।
 - Task 01 মালিক গ্রহণ করেছেন। Task 02-এর package প্রকাশিত। বাস্তব ফোনের remote activation/cache এবং game settlement regression-এর বাকি অংশ [খোলা কাজের তালিকায়](PLAY80_OPEN_ISSUES.md) আছে।
 
+## Support Chat implementation — ৬ ডিসেম্বর ২০২৬ (ঢাকা)
+
+- Additive Supabase migration support_welcome_categories_20261206 applied to the existing PLAY80 project. It extends the automatic support reply state with Others and updates support auto-replies; it does not rewrite or delete historical messages.
+- Shared support UI changes are committed in the current main-line work. Web/PWA and Android remote delivery remain unverified until their respective deployment workflows and production checks succeed.
+- See [support implementation record](PLAY80_SUPPORT_CHAT_IMPLEMENTATION_20261206.md) and [open issues](PLAY80_OPEN_ISSUES.md).
+
 ## ঐতিহাসিক রিমোট রিলিজ — ৫ ডিসেম্বর ২০২৬ (ঢাকা)
 
 **সংরক্ষিত ইতিহাস।** বর্তমান অবস্থা নথির শুরুতে আছে। Task 01 ও Task 02-এর সর্বশেষ অবস্থা এখানে এবং [খোলা কাজের তালিকায়](PLAY80_OPEN_ISSUES.md) রাখা হয়।

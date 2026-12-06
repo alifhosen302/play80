@@ -1,0 +1,35 @@
+# PLAY80 Support Chat — 6 December 2026
+
+## Scope
+The owner explicitly requested implementation of the revised player support flow across the existing Web/PWA and Android app. Keep the current app, repository, main branch and Supabase project; do not create a second app or branch.
+
+## Preserved backend
+- Existing conversations remain in public.play80_support_messages.
+- Existing private screenshots remain in private.play80_support_screenshots; player uploads continue through play80_send_support_screenshot and the existing JPEG validation/downscale path.
+- Screenshot reads remain authorization-checked by play80_read_private_screenshot.
+- No old messages, user records, wallet rows, game results or balances are deleted or rewritten.
+
+## Owner-approved flow
+- First message in a conversation creates one server-stored welcome: “PLAY80 সাপোর্টে স্বাগতম। কী নিয়ে সাহায্য চান? নিচের অপশন থেকে বেছে নিন।”
+- Three optional categories: “ডিপোজিট”, “উইথড্রয়াল”, “অন্যান্য”.
+- Deposit, withdrawal and other prompts use the exact text in the latest play80_send_support_message migration.
+- A successfully submitted issue receives: “ধন্যবাদ। আপনার মেসেজটি সাপোর্টে পৌঁছেছে। উত্তর এই চ্যাটেই দেখতে পাবেন।”
+- “অপশন বদলান” returns to the three choices. Direct free-text support remains allowed.
+- The welcome is persisted once per conversation; existing historical messages are not retroactively changed.
+
+## UI requirements
+- Gallery image icon beside the composer, optional image selection, local preview and remove/reselect, upload loading/success/error feedback.
+- Warn: “PIN, OTP বা পাসওয়ার্ড দেখা যায় এমন স্ক্রিনশট পাঠাবেন না।”
+- Player messages right; support messages left.
+- Separate clickable conversation cards with preview, date/time and “চ্যাট খুলুন”.
+- Small refresh icons in the conversation-list and open-chat headers; no large bottom refresh button and no full-page reload.
+- Preserve PLAY80 dark purple/gold styling and mobile layout.
+
+## Delivery
+- Web/PWA deploys from main through the existing Cloudflare Pages integration.
+- Android uses the existing signed, version-pinned remote-module pipeline; assets/play80_online.js is allowlisted so support changes can reach the installed shell without a new APK.
+- The native shell, login, wallet, owner permissions and game settlement remain bundled/server-authoritative and are not remotely replaced.
+- Android remote publication must pass the existing signature, shell compatibility, sequence and SHA-256 checks.
+
+## Current implementation status
+The additive database migration has been applied to the existing PLAY80 Supabase project. Source changes are committed to main; CI, Cloudflare deployment, Android remote publication and real-device behavior must each be verified before marking the task complete.
