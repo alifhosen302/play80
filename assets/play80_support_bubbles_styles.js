@@ -133,9 +133,14 @@ function legacyEnhance(){
  }
 }
 if(typeof document.getElementById==='function'){
- if(typeof MutationObserver!=='undefined'&&document.documentElement){
-  const observer=new MutationObserver(()=>legacyEnhance());
-  observer.observe(document.documentElement,{childList:true,subtree:true});
+ if(typeof MutationObserver!=='undefined'){
+  const root=document.getElementById('cloudRequests')?.parentElement||document.body;
+  if(root){
+   const observer=new MutationObserver(()=>legacyEnhance());
+   observer.observe(root,{childList:true,subtree:true});
+   const staffInbox=document.getElementById('cloudStaffTab-inbox');
+   if(staffInbox&&staffInbox!==root)observer.observe(staffInbox,{childList:true,subtree:true});
+  }
  }
  legacyEnhance();
 }
