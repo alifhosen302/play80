@@ -15,7 +15,8 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: play80-web
+  # An automatic APK check must not cancel a web release when its follow-up job is skipped.
+  group: ${{ github.event_name == 'workflow_run' && (github.event.workflow_run.event != 'workflow_dispatch' || github.event.workflow_run.conclusion != 'success' || github.event.workflow_run.head_repository.full_name != github.repository) && 'play80-web-skipped' || 'play80-web' }}
   cancel-in-progress: true
 jobs:
   web:
@@ -24,10 +25,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || (github.event_name == 'release' && 'main' || github.sha) }}
+          ref: ${{ (github.event_name == 'workflow_run' || github.event_name == 'release') && 'main' || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/configure-pages@v5
         if: github.event.repository.has_pages
         id: pages
@@ -60,6 +64,17 @@ jobs:
           fi
           python scripts/build_web.py --output dist/web --base-url "$BASE_URL" "${apk_args[@]}"
           python tests/test_web_pwa.py dist/web
+      - name: Audit mobile SEO on the public web build
+        if: github.event.repository.has_pages
+        run: |
+          set -euo pipefail
+          export CHROME_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          python -m http.server 8765 --bind 127.0.0.1 --directory dist/web >"$RUNNER_TEMP/play80-web-audit.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 4 --retry-connrefused http://127.0.0.1:8765/ -o /dev/null
+          npx --yes lighthouse@13.7.0 http://127.0.0.1:8765/ --only-categories=seo --output=json --output-path="$RUNNER_TEMP/play80-lighthouse.json" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage"
+          python -c 'import json, sys; report=json.load(open(sys.argv[1])); score=report["categories"]["seo"]["score"]; print(f"Lighthouse mobile SEO: {score * 100:.0f}/100"); sys.exit(score != 1)' "$RUNNER_TEMP/play80-lighthouse.json"
       - uses: actions/upload-artifact@v4
         with:
           name: PLAY80-web

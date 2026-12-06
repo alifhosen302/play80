@@ -6,6 +6,7 @@
 - Android Build 1285 permanent-signed; Android 14 install/upgrade passed [run 47586811444](https://github.com/alifhosen302/play80/actions/runs/47586811444)। APK SHA-256 `e46db6ed56a61ca526b71282610b888a5881be10585b5accf15f2f77304a7d68`।
 - ৬১ Resource signed Remote Update [run 47588225167](https://github.com/alifhosen302/play80/actions/runs/47588225167)-এ প্রকাশিত। Production shell 1285 থেকে HTTP 200 এবং SHA-256 `64d558ec16504f5ad2c06fa8535f67bc65acf7b86d302111ff56d0ac2a2fd141` মিলেছে। পরে কেবল `releases/production-1238.p8b` মালিকের অনুমোদনে মুছে Storage-এ 1285 থাকা পুনরায় যাচাই হয়েছে।
 - [বর্তমান Web/PWA](https://alifhosen302.github.io/play80/), [পরীক্ষিত deploy 47587250305](https://github.com/alifhosen302/play80/actions/runs/47587250305)। ফ্রি PLAY80 hostname-এর Cloudflare account consent ও deployment, Search Console property এবং indexing বাকি।
+- নতুন ওয়েব build-এ Lighthouse 13.7 mobile SEO স্থানীয় পরীক্ষায় 100/100। মোবাইল ও ডেস্কটপ Chromium, service worker ও APK banner regression পাস। লাইভ নতুন deploy আলাদাভাবে যাচাই করতে হবে।
 - রেজিস্ট্রেশনে ৫৮ কয়েন শুধু নতুন অ্যাকাউন্টের জন্য। প্রথম অনুমোদিত ১,০০০ / ৫,০০০ demo deposit-এ referrer একবার ৫০০ / ৩,০০০ bonus পাবে। Bonus turnover ৩×। Regression passed; বাস্তব নতুন referral deposit/credit স্বাধীনভাবে পর্যবেক্ষণ করা হয়নি।
 - Task 01 মালিক গ্রহণ করেছেন। Task 02-এর package প্রকাশিত। বাস্তব ফোনের remote activation/cache এবং game settlement regression-এর বাকি অংশ [খোলা কাজের তালিকায়](PLAY80_OPEN_ISSUES.md) আছে।
 
