@@ -132,9 +132,11 @@ function legacyEnhance(){
   head.append(title,refresh);inbox.prepend(head);
  }
 }
-if(typeof MutationObserver!=='undefined'&&document.documentElement){
- const observer=new MutationObserver(()=>legacyEnhance());
- observer.observe(document.documentElement,{childList:true,subtree:true});
+if(typeof document.getElementById==='function'){
+ if(typeof MutationObserver!=='undefined'&&document.documentElement){
+  const observer=new MutationObserver(()=>legacyEnhance());
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+ }
+ legacyEnhance();
 }
-legacyEnhance();
 })();
