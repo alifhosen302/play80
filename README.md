@@ -1,6 +1,13 @@
 # PLAY80
 
-Private Android demo-gaming project. The single source of truth for application development is this GitHub repository.
+PLAY80 is one virtual-coin gaming platform with Android and Web/PWA interfaces, one GitHub main codebase and one Supabase backend.
+
+## Current release and next session
+
+- [Live website](https://alifhosen302.github.io/play80/) and [official Android APK](https://github.com/alifhosen302/play80/releases/download/qa-v5.2-unified-login-20261125/PLAY80.apk). The verified Android build is 1285.
+- The 1285 signed Remote Update is live and verified. The old 1238 Storage file was removed with explicit owner approval.
+- Read [AGENTS.md](AGENTS.md), [release evidence](docs/PLAY80_RELEASE_STATUS.md) and [open issues](docs/PLAY80_OPEN_ISSUES.md) at the start of every session. The free branded hostname and search indexing remain tracked there.
+- For server changes verify and deploy to the existing Supabase project. For compatible shared game files, publish the signed Android Remote Update and web build from the same main source. For native/shell changes use the permanent-signed APK workflow. For web-only changes run the Web/PWA workflow. Record evidence for each affected surface.
 
 ## Developer guide
 
@@ -17,7 +24,7 @@ See [Development and release guide](docs/DEVELOPMENT.md) for the source map, int
 ## Single-app release policy
 
 1. All active development and release work uses `main` only, with isolated local/CI tests. Do not create additional branches or app variants. Follow [AGENTS.md](AGENTS.md) and current [release status](docs/PLAY80_RELEASE_STATUS.md).
-2. Keep a stable Android `applicationId` and a stable owner-controlled signing key for in-place updates. The historical V4.1 package `com.play80.arcade.master.tournamentv41qa` is **QA-only**; do not silently treat this as the production ID.
+2. Keep a stable Android `applicationId` and a stable owner-controlled signing key for in-place updates. The current verified APK uses `com.play80.arcade.master.tournamentv41qa`. Preserve this ID for in-place updates.
 3. Never commit keystores, passwords, service-role keys, private JWTs, SMTP credentials or other secrets.
 4. Publish only after source, database, mobile browser, signing, Android clean-install and in-place upgrade checks pass. The same-app release update is owner-authorized; retain one `PLAY80.apk`.
 5. Use GitHub Actions artifacts for testing and GitHub Releases for approved distribution. Avoid creating multiple independent apps.
@@ -53,7 +60,7 @@ The import-era instructions above are historical. For current verification use `
 
 Historical V4.1 instructions and the superseded Work handoff are preserved in [Git history before cleanup](https://github.com/alifhosen302/play80/tree/b070db025da2864e0718c8142bc1c4485b57e4a7). They are not active development instructions.
 
-## Live notices and remote-update policy — 4 December 2026
+## Historical live notices and remote delivery — 4 December 2026
 
 - Live notice migration `20261204080214_play80_live_notice.sql` applied to the existing PLAY80 project. Authenticated users read the singleton; only Owner writes, checked by RLS and an invoker RPC. Expiry is server-timed. The notice is informational, not a server-side maintenance lock. No live announcement has been published during implementation.
 - The Android shell must be installed once before clients can use new shell functionality. Signed compatible allowlisted modules only; no arbitrary remote code, no live replacement during a round. The existing pilot still stages for next launch. Refresh-time activation and remaining games require separate integration and testing. Never equate a Git push with a live deployment. Preserve wallet data and nonredeemable points; no real-money functionality.
@@ -66,7 +73,7 @@ Historical V4.1 instructions and the superseded Work handoff are preserved in [G
 - Existing source migration `20261202002000_verified_skill_scores.sql` was applied verbatim to production as migration version `20261204083751` (same migration name `verified_skill_scores`); do not execute twice. Edge Function `play80-skill-score` v1 deployed from main with JWT verification. Temple Trail, Metro Dash, Coin Quest and Candy Match have a standalone server replay score path, no wallet settlement or tournament payout. Authenticated role cannot execute service-only store RPC. A rollback-only database start/finish fixture passed; zero persisted fixture rounds. Real authenticated device round/Edge replay and reconnect still require verification. No full database backup independently verified; no existing wallet or history modified by these additive changes.
 - APK CI run [47296987809](https://github.com/alifhosen302/play80/actions/runs/47296987809) passed; private artifact 15822273383 (APK SHA-256 `07d6c23316bcfa05fb58cc6bdfb621d91d9548c0309981c1995d80c4cc4065f3`), remote bundle artifact 15823031016. No public release replacement; matching remote bundle not activated. All 56 proposed games and remaining remote modularization are not completed by this work.
 
-## Online-first delivery policy — owner instruction, 4 December 2026
+## Historical online-first delivery records — 4 December 2026
 
 - Defer all 56 proposed new games. Prioritize the existing application, with one main branch and one Supabase project. Preserve accounts, history, balances and the nonredeemable virtual-points boundary. No real-money wagers or cash redemption.
 - Use signed immutable releases and a compatible shell. Download and verify updates while the foreground app is in use; never replace executing modules, reload a live round, or change the terms of an existing tournament or session. Apply a verified snapshot on the next cold launch, or an explicit confirmed safe menu refresh. Native changes still require an APK. No promise of arbitrary live interface replacement.

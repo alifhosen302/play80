@@ -30,6 +30,18 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
                 page.goto(address,wait_until="load")
                 assert page.title().startswith("PLAY80")
                 assert page.locator('link[rel="manifest"]').count()==1
+                assert page.locator('meta[name="description"]').count() == 1
+                assert page.locator('link[rel="icon"][sizes="192x192"]').count() == 1
+                canonical = page.locator('link[rel="canonical"]')
+                if canonical.count():
+                    public_url = canonical.get_attribute("href")
+                    metadata = json.loads(page.locator('script[type="application/ld+json"]').text_content())
+                    site = next(item for item in metadata["@graph"] if item["@type"] == "WebSite")
+                    assert (site["name"], site["alternateName"], site["url"]) == ("PLAY80", "Play 80", public_url)
+                    assert page.locator('meta[property="og:url"]').get_attribute("content") == public_url
+                    assert "<loc>" + public_url + "</loc>" in (output / "sitemap.xml").read_text()
+                else:
+                    assert page.locator('meta[name="robots"]').get_attribute("content") == "noindex"
                 page.wait_for_function("navigator.serviceWorker.controller !== null")
                 assert page.locator("#cloudLoginEmail").count()==1
                 if mobile:

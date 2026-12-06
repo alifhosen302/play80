@@ -23,21 +23,33 @@ parts = urlsplit(base)
 if base and (parts.scheme != "https" or not parts.hostname or parts.username or parts.query or parts.fragment):
     raise SystemExit("Use a public HTTPS base URL")
 canonical = html.escape(base + "/", quote=True) if base else ""
-description = "Play PLAY80 virtual-coin games and tournaments on Android and the web with one account."
+site_name = "PLAY80"
+title = "PLAY80 – Online Games, Tournaments & Android App"
+description = "Play PLAY80 (Play 80) games and tournaments with virtual coins. Use one PLAY80 account on the web and Android, and download the official app."
 tags = [
     '<meta name="description" content="' + description + '">',
     '<meta name="theme-color" content="#28163f">',
-    '<meta property="og:title" content="PLAY80">',
+    '<meta property="og:site_name" content="' + site_name + '">',
+    '<meta property="og:title" content="' + html.escape(title, quote=True) + '">',
+    '<link rel="icon" href="./play80-icon-192.png" type="image/png" sizes="192x192">',
     '<meta property="og:description" content="' + description + '">',
     '<meta property="og:type" content="website">',
     '<link rel="manifest" href="./manifest.webmanifest">',
 ]
 if canonical:
     tags.extend(['<link rel="canonical" href="' + canonical + '">','<meta property="og:url" content="' + canonical + '">'])
-    tags.append('<script type="application/ld+json">' + json.dumps({
-        "@context": "https://schema.org", "@type": "WebApplication",
-        "name": "PLAY80", "url": base + "/", "applicationCategory": "GameApplication"
-    }) + '</script>')
+    tags.append('<meta property="og:image" content="' + canonical + 'play80-icon-512.png">')
+    structured_data = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebSite", "@id": base + "/#website", "name": site_name,
+             "alternateName": "Play 80", "url": base + "/"},
+            {"@type": "WebApplication", "name": site_name, "url": base + "/",
+             "applicationCategory": "GameApplication", "isPartOf": {"@id": base + "/#website"}},
+        ],
+    }
+    encoded = json.dumps(structured_data).replace("<", r"\u003c")
+    tags.append('<script type="application/ld+json">' + encoded + '</script>')
     (target / "sitemap.xml").write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + canonical + '</loc></url></urlset>\n', encoding="utf-8")
     robots = "User-agent: *\nAllow: /\nSitemap: " + base + "/sitemap.xml\n"
 else:
@@ -46,7 +58,7 @@ else:
 (target / "robots.txt").write_text(robots, encoding="utf-8")
 index = target / "index.html"
 source = index.read_text(encoding="utf-8")
-source = re.sub(r"<title>[^<]*</title>", "<title>PLAY80 · Games and Tournaments</title>", source, count=1)
+source = re.sub(r"<title>[^<]*</title>", f"<title>{html.escape(title)}</title>", source, count=1)
 source = source.replace("</head>", "\n".join(tags) + "\n<script defer src=\"./play80-web.js\"></script>\n</head>", 1)
 index.write_text(source, encoding="utf-8")
 manifest = {"id":"./","name":"PLAY80","short_name":"PLAY80","start_url":"./",

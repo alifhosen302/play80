@@ -1,18 +1,18 @@
 # PLAY80 — স্থায়ী Development Guidelines
 
-**Owner-approved policy — updated 4 December 2026.** Applies to all future work in this repository. Later explicitly approved instructions supersede conflicting historical instructions. This document records authorized scope; it does not grant permission for unrelated, destructive, paid or unverified production changes.
+**Owner-approved policy — updated 6 December 2026.** Applies to all future work in this repository. Later explicitly approved instructions supersede conflicting historical instructions. This document records authorized scope; it does not grant permission for unrelated, destructive, paid or unverified production changes.
 
 ## মূল নির্দেশনা (মালিকের অনুমোদিত)
 
 ১. বর্তমান অ্যাপের কার্যকর ফাংশন, ডিজাইন, বৈধ ব্যবসায়িক নিয়ম, হিসাব, ডাটাবেজ এবং ইউজার ফ্লো অক্ষত রাখতে হবে।
 
-২. আলাদা পাবলিক ওয়েবসাইট তৈরি করা যাবে না; ৪ ডিসেম্বর অনুমোদিত Android remote web-game modules এই নিষেধাজ্ঞার অন্তর্ভুক্ত নয়।
+২. Android ও প্রকাশিত Web/PWA একই PLAY80, একই main কোডবেস ও Supabase backend ব্যবহার করবে।
 
 ৩. এখন কোনো বিজ্ঞাপন সংযুক্ত করা যাবে না।
 
 ৪. বর্তমান Framework, GitHub Repository এবং Supabase Project অপ্রয়োজনীয়ভাবে পরিবর্তন করা যাবে না।
 
-৫. নতুন ফিচারের সময় ভবিষ্যতে Android অ্যাপ ও ওয়েবসাইট যেন একই Database, Authentication, API এবং Business Logic ব্যবহার করতে পারে, তা বিবেচনা করতে হবে।
+৫. Android ও Web/PWA-এর Authentication, Database, Game API ও Wallet একই এবং Supabase-নিয়ন্ত্রিত হবে।
 
 ৬. ভবিষ্যতে ৫০,০০০ বা তার বেশি Concurrent User পরিচালনার লক্ষ্য মাথায় রেখে সম্প্রসারণযোগ্য Architecture অনুসরণ করতে হবে। এখনই অপ্রয়োজনীয় জটিল অবকাঠামো তৈরি করা যাবে না।
 
@@ -22,11 +22,11 @@
 
 ৯. Database Reset, Data Delete, Destructive Migration অথবা অননুমোদিত পুরোনো ইউজার তথ্য পরিবর্তন করা যাবে না। প্রমাণভিত্তিক, নির্দিষ্ট মালিক-অনুমোদিত virtual-wallet correction কেবল audit history ও বৈধ বোনাস অক্ষত রেখে করা যাবে।
 
-১০. গুরুত্বপূর্ণ পরিবর্তনের আগে Backup ও Recovery Point তৈরি করতে হবে।
+১০. গুরুত্বপূর্ণ পরিবর্তনের আগে নিরাপদ rollback নথিভুক্ত করুন। এই রিলিজ পর্যায়ে নতুন database backup-এর শর্ত মালিক মওকুফ করেছেন।
 
 ১১. প্রতিটি কার্যকর পরিবর্তনের পর Regression Testing করে নিশ্চিত করতে হবে যে পুরোনো ফাংশন আগের মতো কাজ করছে।
 
-১২. ভবিষ্যতের Website Integration, Cloudflare Hosting, AdSense, AdMob এবং Infrastructure Scaling-এর Roadmap সংরক্ষণ করতে হবে। এখন সেগুলো বাস্তবায়ন করা যাবে না।
+১২. Web/PWA, SEO ও ফ্রি PLAY80-নামের ঠিকানা অনুমোদিত। Paid hosting, domain বা ads-এর জন্য আলাদা অনুমোদন দরকার।
 
 ১৩. বর্তমানে কোনো পেইড সার্ভিস চালু করা যাবে না।
 
@@ -34,15 +34,21 @@
 
 ১৫. ভবিষ্যতের অবকাঠামো প্রস্তুতির নামে বর্তমান অ্যাপের কোনো কার্যকর ফাংশন পরিবর্তন, বাদ বা নষ্ট করা যাবে না।
 
-১৬. Android remote game delivery, authoritative backend ও Realtime এখন একই অনুমোদিত কাজের অংশ। আলাদা পাবলিক ওয়েবসাইট ও ভবিষ্যৎ infrastructure expansion পৃথক পর্যায়ে থাকবে।
+১৬. Android remote delivery, Web/PWA, Supabase ও GitHub main একসঙ্গে বিবেচনা করে প্রযোজ্য deployment ও যাচাই শেষ করুন।
 
-১৭. মালিকের অনুমোদন ছাড়া Website Development শুরু করা যাবে না।
+১৭. নতুন hostname লাইভ যাচাইয়ের পর canonical, sitemap, PWA, APK banner এবং Search Console property সমন্বয় করুন।
+
+## পরের চ্যাট ও সমন্বিত প্রকাশ
+
+- নতুন চ্যাটে কাজ শুরুর আগে main-এর [README](README.md), [বর্তমান রিলিজ](docs/PLAY80_RELEASE_STATUS.md) এবং [খোলা কাজ](docs/PLAY80_OPEN_ISSUES.md) পড়ুন। আগের চ্যাটের স্মৃতির বদলে বর্তমান লাইভ প্রমাণ ব্যবহার করুন।
+- Backend/API বদলালে আগে existing Supabase-এ compatible migration ও regression যাচাই করুন। তারপর একই main source থেকে বদল প্রযোজ্য হলে Android Remote Update বা APK এবং Web/PWA প্রকাশ করুন। Active round-এর নিয়ম মাঝপথে বদলাবেন না।
+- প্রতিটি কাজের জন্য GitHub commit, Supabase status, প্রযোজ্য APK/remote SHA-256 ও web deploy এবং বাকি পরীক্ষার ফল নথিভুক্ত করুন।
 
 ## প্রয়োগ ও release gates
 
 - Repository: `alifhosen302/play80`; branch: `main`; existing Supabase project: `suhpmjqrcqkzaslptpca`. Keep this project separate from Hossain Group. Preserve the current Android application ID and signing identity.
 - Preserve approved Deposit and Withdraw page layout and user flow. Existing PLAY80 demo-only, nonredeemable-point boundary remains in force; do not introduce real-money payments, cash redemption or unlawful functionality.
-- Before a consequential change, record the known-good commit, schema/deployment version and appropriate verified backup/recovery point. Never claim a backup exists without evidence; if backup or recovery cannot be verified, disclose the blocker before proceeding. No secrets or personal records in Git.
+- Before a consequential change, record the known-good commit, schema/deployment version and appropriate recovery point. Never claim a backup exists without evidence; if backup or recovery cannot be verified, disclose the blocker before proceeding. No secrets or personal records in Git.
 - Prefer focused backward-compatible changes. Assess affected consumers and schema/API compatibility; seek approval before risking existing features. No destructive schema or historical data changes.
 - For functional changes use the existing verification workflow: source checks, database fixture tests, mobile browser regression tests and signed Android installation/upgrade tests as appropriate. Record results and unresolved issues. Do not declare final release readiness based on partial tests. Publish/replace distribution APK only with required owner approval.
 - For documentation-only changes, verify the diff contains only documentation; do not trigger an APK build or database deployment merely to record policy.
@@ -52,7 +58,7 @@
 
 একটি PLAY80 অ্যাপ, একটি মূল কোডবেস এবং একই রিপোজিটরির main শাখা ব্যবহার করতে হবে। সংশোধন, নতুন ফিচার ও রিলিজ এই অ্যাপেই হবে। পরবর্তী সেশনে কাজ শুরুর আগে এই নির্দেশনা পড়তে হবে। আগে অনুমোদিত একই কাজের জন্য বারবার অনুমতি চাওয়া যাবে না।
 
-আপডেট চাওয়া হলে পরীক্ষা শেষে GitHub-এ একই application ID ও স্থায়ী signing certificate দিয়ে APK বিল্ড করতে হবে। versionCode প্রতিটি বিতরণযোগ্য আপডেটে বাড়বে। আগের প্রকাশিত APK-এর ওপর আপডেট, সই এবং SHA-256 যাচাই করে একই রিলিজে একটিমাত্র PLAY80.apk রাখতে হবে। একই রিলিজের নিয়মিত APK আপডেট ও প্রকাশের জন্য মালিকের স্থায়ী অনুমতি আছে। সফল ডেলিভারিতে সরাসরি APK ডাউনলোড লিংকটিই দিতে হবে। প্রকৃত বাধা থাকলে সেটি জানাতে হবে। অন্য ফাইল, রিলিজ, ডেটা বা ইতিহাস মুছতে হলে মালিকের নির্দিষ্ট তালিকাভিত্তিক অনুমতির নিয়ম প্রযোজ্য।
+Compatible game resource পরিবর্তনে স্বাক্ষরিত Remote Update প্রকাশ করুন, Production endpoint থেকে নিয়ে SHA-256 মিলান। Native/shell বা bundled Android পরিবর্তনে আগের app ID, স্থায়ী signing key ও বাড়তি versionCode দিয়ে APK প্রকাশ করুন এবং clean install ও upgrade যাচাই করুন। আপডেট safe launch-এ স্বয়ংক্রিয় হবে। ম্যানুয়াল Game Update বাটন থাকবে না।
 
 
 ## চূড়ান্ত ডিজাইন ও বাধ্যতামূলক রেফারেন্স নীতি (১ ডিসেম্বর ২০২৬)
@@ -115,6 +121,6 @@
 ## Online-first delivery policy — owner instruction, 4 December 2026
 
 - Defer all 56 proposed new games. Prioritize the existing application, with one main branch and one Supabase project. Preserve accounts, history, balances and the nonredeemable virtual-points boundary. No real-money wagers or cash redemption.
-- Use signed immutable releases and a compatible shell. Download and verify updates while the foreground app is in use; never replace executing modules, reload a live round, or change the terms of an existing tournament or session. Apply a verified snapshot on the next cold launch, or an explicit confirmed safe menu refresh. Native changes still require an APK. No promise of arbitrary live interface replacement.
+- Use signed immutable releases and a compatible shell. Download and verify updates while the foreground app is in use; never replace executing modules, reload a live round, or change the terms of an existing tournament or session. Apply a verified snapshot on the next safe launch. The earlier manual menu refresh policy is superseded. Native changes still require an APK. No promise of arbitrary live interface replacement.
 - Code commit 2887e688053c9aed00a415cdb87d836f59b97bac expands the signed allowlist from 9 to 12 modules (cup rendering, tournament selection UI and presentation-only module added), adds foreground polling with the existing 15-minute fetch throttle, a staged-update indicator, and avoids reloading when no new verified update exists. Login, wallet, Owner permissions, inline game logic and core HTML remain bundled. Tournament/game terms must not be altered mid-session; future configuration changes require versioned server contracts and independent fairness/compatibility tests.
 - Future work: migrate remaining inline game/UI code and static assets, versioned compatible UI/asset manifests, publish and rollback workflow, per-shell compatible delivery, server maintenance gating, version-pinned tournament state, authenticated end-to-end device tests. A signed bundle for the new allowlist/shell must be published before remote activation; current Storage pilot is not compatible. No production database or balance change in this step. Do not declare all online or publish an unverified APK.

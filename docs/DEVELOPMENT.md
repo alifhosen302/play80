@@ -1,6 +1,6 @@
 # PLAY80 — development and release guide
 
-PLAY80 is one Android application using non-redeemable demo coins. There is no real-money payment, withdrawal or cash conversion. Supabase project: `suhpmjqrcqkzaslptpca`. Hossain Group is unrelated.
+PLAY80 is one shared Android and Web/PWA platform using non-redeemable demo coins. There is no real-money payment, withdrawal or cash conversion. Supabase project: `suhpmjqrcqkzaslptpca`. Hossain Group is unrelated.
 
 ## One source of truth
 
@@ -16,6 +16,12 @@ PLAY80 is one Android application using non-redeemable demo coins. There is no r
 | Shared verification | scripts/verify.sh |
 | Regression cases | tests/ |
 | Deployment history | docs/PLAY80_RELEASE_STATUS.md |
+
+## Cross-platform release and search
+
+Use the [README](../README.md) to identify affected delivery paths. Deploy compatible server contracts to the existing Supabase project before clients that require them. For allowlisted game resources publish a signed Android bundle and the web build from the same main source. Record each public deployment separately.
+
+The web builder generates branding, canonical URLs, structured data, robots and sitemap using its HTTPS base URL. A build without a public canonical is noindex. Once a new hostname is working, validate mobile and desktop pages, real login, PWA cache, the signed APK link and Lighthouse SEO before making it canonical. Verify the URL-prefix property in Google Search Console, submit the sitemap and request indexing. Lighthouse SEO measures page checks, not Google ranking.
 
 ## Demo wallet rules
 
@@ -67,11 +73,11 @@ Migration: `supabase/migrations/20261204080214_play80_live_notice.sql`. Client: 
 
 - Live additive migration `20261204081809_play80_demo_metadata_and_support_screenshots` creates isolated private tables and scoped RPCs, leaving existing wallet requests and ledger unchanged. New simulated requests record the chosen demo provider and method independently of the original reference. Historical requests have no known provider; do not infer it. Optional screenshots are bounded JPEGs, available only to the requester or verified staff; no real payment evidence, PIN or OTP is requested. Support player screenshot messages are atomic with the attachment; staff can open images. Full database backup not independently verified. Security, file picker, browser and signed Android regression tests remain required before distribution. All-game remote refresh and server maintenance gating are not completed by this change.
 
-### Explicit Android game-module refresh
+### Historical manual Android refresh (superseded)
 
 Main adds a menu-only, user-confirmed Game Update action. It invokes a fixed internal URI on the trusted local shell, serializes download with the existing background fetch, preserves signature/allowlist/compatibility/replay verification and reloads the local page from the newly verified cache. Offline and rejected packages use the cached/packaged fallback. This applies only to the existing nine allowlisted modules; the other game code still needs modularization. No arbitrary remote URL or native bridge is added. Device activation and refresh interaction must be tested before distribution. Server maintenance enforcement remains incomplete.
 
-## Online-first delivery policy — owner instruction, 4 December 2026
+## Historical online-first delivery records — 4 December 2026
 
 - Defer all 56 proposed new games. Prioritize the existing application, with one main branch and one Supabase project. Preserve accounts, history, balances and the nonredeemable virtual-points boundary. No real-money wagers or cash redemption.
 - Use signed immutable releases and a compatible shell. Download and verify updates while the foreground app is in use; never replace executing modules, reload a live round, or change the terms of an existing tournament or session. Apply a verified snapshot on the next cold launch, or an explicit confirmed safe menu refresh. Native changes still require an APK. No promise of arbitrary live interface replacement.
