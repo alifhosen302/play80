@@ -82,11 +82,11 @@ function legacyEnhance(){
   const title=sessions.querySelector('h3'),head=document.createElement('div');head.className='p8-support-list-head';
   if(title)head.append(title);head.append(listRefresh);sessions.prepend(head);
  }
- if(listRefresh){listRefresh.textContent='↻';listRefresh.classList.add('p8-support-refresh');listRefresh.setAttribute('aria-label','কথোপকথনের তালিকা রিফ্রেশ');}
+ if(listRefresh){if(listRefresh.textContent.trim()!=='↻')listRefresh.textContent='↻';if(!listRefresh.classList.contains('p8-support-refresh'))listRefresh.classList.add('p8-support-refresh');if(listRefresh.getAttribute('aria-label')!=='কথোপকথনের তালিকা রিফ্রেশ')listRefresh.setAttribute('aria-label','কথোপকথনের তালিকা রিফ্রেশ');}
  const chatRefresh=document.getElementById('p8MyMessagesRefresh');
  const threadHead=thread.querySelector('.p8-support-thread-head');
  if(chatRefresh&&threadHead&&!threadHead.contains(chatRefresh))threadHead.append(chatRefresh);
- if(chatRefresh){chatRefresh.textContent='↻';chatRefresh.classList.add('p8-support-refresh');chatRefresh.setAttribute('aria-label','এই চ্যাটের মেসেজ রিফ্রেশ');}
+ if(chatRefresh){if(chatRefresh.textContent.trim()!=='↻')chatRefresh.textContent='↻';if(!chatRefresh.classList.contains('p8-support-refresh'))chatRefresh.classList.add('p8-support-refresh');if(chatRefresh.getAttribute('aria-label')!=='এই চ্যাটের মেসেজ রিফ্রেশ')chatRefresh.setAttribute('aria-label','এই চ্যাটের মেসেজ রিফ্রেশ');}
  const card=document.querySelector('#p8SupportSessionList .p8-thread-preview');
  if(card&&!card.dataset.p8CardEnhanced&&!card.querySelector('.p8-thread-card-meta')){
   card.dataset.p8CardEnhanced='1';card.classList.add('p8-support-conversation-card');
