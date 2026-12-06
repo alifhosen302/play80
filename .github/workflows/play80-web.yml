@@ -6,6 +6,10 @@ on:
   release:
     types: [published,edited]
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Update the single PLAY80 APK (permanent signing required)']
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
   pages: write
@@ -15,11 +19,12 @@ concurrency:
   cancel-in-progress: true
 jobs:
   web:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'release' && 'main' || github.sha }}
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || (github.event_name == 'release' && 'main' || github.sha) }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
