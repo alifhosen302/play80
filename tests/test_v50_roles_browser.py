@@ -465,7 +465,7 @@ try:
    message=route.request.post_data_json
    sent.append(message)
    conversation.insert(0,{'id':str(len(conversation)+1),'sender':'player','body':message['p_body'],'at':'2026-11-27T12:00:00Z'})
-   steps={'হ্যালো':('choose','হ্যালো! আপনার কী সমস্যা?'),'ডিপোজিট সমস্যা':('deposit','ডেমো ডিপোজিট কখন করেছেন?'),'Demo reference 101':('received','আপনার তথ্য সংরক্ষণ হয়েছে।')}
+   steps={'হ্যালো':('choose','PLAY80 সাপোর্টে স্বাগতম। কী নিয়ে সাহায্য চান? নিচের অপশন থেকে বেছে নিন।'),'ডিপোজিট':('deposit','ডিপোজিটের পর কয়েন যোগ হয়নি, ভুল পরিমাণ দেখাচ্ছে, নাকি অন্য কোনো সমস্যা? কত কয়েনের জন্য অনুরোধ করেছেন ও কখন করেছেন, তা লিখুন। অ্যাপে অনুরোধ নম্বর দেখা গেলে সেটিও দিন।'),'Demo reference 101':('received','ধন্যবাদ। আপনার মেসেজটি সাপোর্টে পৌঁছেছে। উত্তর এই চ্যাটেই দেখতে পাবেন。')}
    step,body=steps[message['p_body']]
    conversation.insert(0,{'id':str(len(conversation)+1),'sender':'owner','body':body,'at':'2026-11-27T12:00:01Z','automatic_step':step})
    route.fulfill(json={'ok':True})
@@ -473,19 +473,25 @@ try:
   page.route('**/rest/v1/rpc/play80_send_support_message',capture_support)
   page.locator('#p8MenuButton').click()
   page.locator('.footerNav [data-p8-footer="support"]').click()
-  assert page.get_by_role('button',name='ডিপোজিট সমস্যা',exact=True).count()==0
+  assert page.get_by_role('button',name='ডিপোজিট',exact=True).count()==0
   assert page.locator('#p8SupportThread').is_hidden()
+  assert page.locator('#p8SupportListRefresh').is_visible()
+  assert page.locator('#p8SupportListRefresh').evaluate("b=>b.parentElement.classList.contains('p8-support-list-head')")
   page.locator('#p8SupportSessionList button').click()
+  assert page.locator('#p8MyMessagesRefresh').is_visible()
+  assert page.locator('#p8MyMessagesRefresh').evaluate("b=>b.parentElement.classList.contains('p8-support-thread-head')")
+  assert page.locator('#p8SupportThread #p8RequestDeletion').is_visible()
   page.locator('#p8SupportText').fill('হ্যালো')
   page.locator('#p8SendMessage').click()
-  page.get_by_role('button',name='ডিপোজিট সমস্যা',exact=True).click()
-  page.locator('#p8MyMessages').get_by_text('ডেমো ডিপোজিট কখন করেছেন?',exact=True).wait_for()
-  assert page.get_by_role('button',name='ডিপোজিট সমস্যা',exact=True).count()==0
+  page.get_by_role('button',name='ডিপোজিট',exact=True).click()
+  page.locator('#p8MyMessages').get_by_text('ডিপোজিটের পর কয়েন যোগ হয়নি, ভুল পরিমাণ দেখাচ্ছে, নাকি অন্য কোনো সমস্যা? কত কয়েনের জন্য অনুরোধ করেছেন ও কখন করেছেন, তা লিখুন। অ্যাপে অনুরোধ নম্বর দেখা গেলে সেটিও দিন।',exact=True).wait_for()
+  assert page.get_by_role('button',name='ডিপোজিট',exact=True).count()==0
   page.locator('#p8SupportText').fill('Demo reference 101')
   page.locator('#p8SendMessage').click()
-  page.locator('#p8MyMessages').get_by_text('আপনার তথ্য সংরক্ষণ হয়েছে।',exact=True).wait_for()
-  assert [r['p_body'] for r in sent]==['হ্যালো','ডিপোজিট সমস্যা','Demo reference 101']
-  assert page.locator('#p8SupportScreenshot').is_visible()
+  page.locator('#p8MyMessages').get_by_text('ধন্যবাদ। আপনার মেসেজটি সাপোর্টে পৌঁছেছে। উত্তর এই চ্যাটেই দেখতে পাবেন。',exact=True).wait_for()
+  assert [r['p_body'] for r in sent]==['হ্যালো','ডিপোজিট','Demo reference 101']
+  assert page.locator('.p8-support-image-button').is_visible()
+  assert page.locator('#p8SupportScreenshot').count()==1
   image_messages=[]
   def capture_screenshot(route):
    request=route.request.post_data_json
@@ -496,6 +502,11 @@ try:
   import base64
   png=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+Xn1sAAAAASUVORK5CYII=')
   page.locator('#p8SupportScreenshot').set_input_files({'name':'demo.png','mimeType':'image/png','buffer':png})
+  page.locator('#p8SupportImagePreview').wait_for(state='visible')
+  page.get_by_role('button',name='ছবি সরান',exact=True).click()
+  assert page.locator('#p8SupportImagePreview').is_hidden()
+  page.locator('#p8SupportScreenshot').set_input_files({'name':'demo.png','mimeType':'image/png','buffer':png})
+  page.locator('#p8SupportImagePreview').wait_for(state='visible')
   page.locator('#p8SendMessage').click()
   page.locator('#p8MyMessages').get_by_role('button',name='সংযুক্ত ছবি দেখুন').wait_for()
   assert image_messages[0]['p_body']=='' and image_messages[0]['p_image'].startswith('/9j/')
