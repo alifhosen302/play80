@@ -69,8 +69,11 @@ Task 02 সম্পন্ন হবে কেবল যখন:
 
 
 ## Support Chat — 6 December 2026
-**Implementation in progress; do not mark complete until both delivery paths and tests pass.**
-- Additive Supabase migration support_welcome_categories_20261206 applied; it extends only the automatic-step constraint and support-message RPC. Historical messages and private screenshot rows are preserved.
-- UI source changes: image icon/preview/remove, loading/success/error, three optional categories, one-time welcome and acknowledgement, separate conversation cards, header refresh icons.
-- Web/PWA Cloudflare deployment and Android signed remote-module publication must be checked separately. Android uses the existing Build 1285-compatible signed bundle; no new APK should be needed if the remote loader accepts the allowlisted shared module.
-- Required verification: scripts/verify.sh source, database, browser; staging and publishing workflows; production web deployment; Android endpoint SHA-256 and real-device next-launch activation.
+**Code, automated regression and signed Android publication passed. Physical-device activation and Cloudflare live-revision verification remain open.**
+- Supabase migrations `support_welcome_categories_20261206` and `support_welcome_once_existing_threads_20261206` applied. Existing messages and private screenshots preserved.
+- Web source and the existing Build 1285 Android legacy-shell remote patch are committed. The installed APK allowlist remains unchanged; no new APK was built.
+- Source/database tests passed: run [47637991594](https://github.com/alifhosen302/play80/actions/runs/47637991594). Mobile browser, navigation and legacy support preview/category tests passed: run [47637990672](https://github.com/alifhosen302/play80/actions/runs/47637990672).
+- Web build, SEO audit and GitHub Pages deployment passed: run [47637990769](https://github.com/alifhosen302/play80/actions/runs/47637990769). Cloudflare Pages is configured to deploy from main; direct Dashboard/live-revision verification is still pending because no connected Browser session was available.
+- Signed Android bundle published and production endpoint verified: shell 1285, 61 resources, sequence `476379907440`, SHA-256 `b9edf03280dd126337e1c752c657f761a861c3539cc06753f8884b5c33fbdab2`, HTTP 200: run [47638201758](https://github.com/alifhosen302/play80/actions/runs/47638201758).
+- Remaining: verify a real Build 1285 phone downloads the bundle (15-minute check interval), closes/reopens and activates it; then test real gallery screenshot upload, remove/reselect, support receipt and agent reply. Verify the Cloudflare Pages production revision from its Dashboard or connected browser.
+- Do not mark the support task fully closed until these real-device and Cloudflare checks are evidenced.

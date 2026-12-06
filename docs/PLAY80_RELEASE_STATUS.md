@@ -11,11 +11,15 @@
 - রেজিস্ট্রেশনে ৫৮ কয়েন শুধু নতুন অ্যাকাউন্টের জন্য। প্রথম অনুমোদিত ১,০০০ / ৫,০০০ demo deposit-এ referrer একবার ৫০০ / ৩,০০০ bonus পাবে। Bonus turnover ৩×। Regression passed; বাস্তব নতুন referral deposit/credit স্বাধীনভাবে পর্যবেক্ষণ করা হয়নি।
 - Task 01 মালিক গ্রহণ করেছেন। Task 02-এর package প্রকাশিত। বাস্তব ফোনের remote activation/cache এবং game settlement regression-এর বাকি অংশ [খোলা কাজের তালিকায়](PLAY80_OPEN_ISSUES.md) আছে।
 
-## Support Chat implementation — ৬ ডিসেম্বর ২০২৬ (ঢাকা)
+## Support Chat — সর্বশেষ যাচাইকৃত অবস্থা, ৬ ডিসেম্বর ২০২৬
 
-- Additive Supabase migration support_welcome_categories_20261206 applied to the existing PLAY80 project. It extends the automatic support reply state with Others and updates support auto-replies; it does not rewrite or delete historical messages.
-- Shared support UI changes are committed in the current main-line work. Web/PWA and Android remote delivery remain unverified until their respective deployment workflows and production checks succeed.
-- See [support implementation record](PLAY80_SUPPORT_CHAT_IMPLEMENTATION_20261206.md) and [open issues](PLAY80_OPEN_ISSUES.md).
+- Supabase-এর additive migration `support_welcome_categories_20261206` এবং `support_welcome_once_existing_threads_20261206` প্রয়োগ হয়েছে। পুরোনো মেসেজ/স্ক্রিনশট অক্ষত; পুরোনো কথোপকথনে নতুন Welcome পুনরায় পাঠানো হয় না।
+- বর্তমান source commit: `f30bb33c7a9aabb73df30f54c71eb8ed783f7f11`। Source ও Database Regression সফল: [run 47637991594](https://github.com/alifhosen302/play80/actions/runs/47637991594)। Android-sized Browser Regression এবং legacy-shell support patch test সফল: [run 47637990672](https://github.com/alifhosen302/play80/actions/runs/47637990672)।
+- Web build, mobile SEO audit এবং GitHub Pages deployment সফল: [run 47637990769](https://github.com/alifhosen302/play80/actions/runs/47637990769)। README অনুযায়ী Cloudflare Pages `main` থেকে auto-deploy configured; এই সেশনে connected Browser না থাকায় Cloudflare Dashboard-এর production deployment ID/বর্তমান live revision সরাসরি যাচাই করা যায়নি।
+- Android signed Remote Bundle Production Storage-এ প্রকাশিত: shell 1285, 61 resources, sequence `476379907440`, SHA-256 `b9edf03280dd126337e1c752c657f761a861c3539cc06753f8884b5c33fbdab2`। Production endpoint HTTP 200; exact bytes, signature, allowlist ও shell compatibility verified: [publish run 47638201758](https://github.com/alifhosen302/play80/actions/runs/47638201758)।
+- নতুন APK তৈরি হয়নি। Build 1285-এর bundled allowlist অপরিবর্তিত; Android-এর legacy support UI ইতিমধ্যে allowlisted `play80_support_bubbles_styles.js` দিয়ে remote patch পায়।
+- বাকি বাস্তব পরীক্ষা: ফোনে remote bundle download/stage হওয়া, অ্যাপ restart-এর পর activation, gallery থেকে প্রকৃত screenshot upload এবং Support Agent-এর reply end-to-end দেখা। Loader ১৫ মিনিট অন্তর remote check করে এবং verified bundle পরবর্তী app launch-এ active হয়।
+- পরবর্তী কাজ ও সীমাবদ্ধতা: [Support implementation record](PLAY80_SUPPORT_CHAT_IMPLEMENTATION_20261206.md) এবং [open issues](PLAY80_OPEN_ISSUES.md)।
 
 ## ঐতিহাসিক রিমোট রিলিজ — ৫ ডিসেম্বর ২০২৬ (ঢাকা)
 

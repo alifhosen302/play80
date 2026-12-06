@@ -32,4 +32,4 @@ The owner explicitly requested implementation of the revised player support flow
 - Android remote publication must pass the existing signature, shell compatibility, sequence and SHA-256 checks.
 
 ## Current implementation status
-The additive database migration has been applied to the existing PLAY80 Supabase project. Source changes are committed to main; CI, Cloudflare deployment, Android remote publication and real-device behavior must each be verified before marking the task complete.
+The additive database migrations have been applied to the existing PLAY80 Supabase project. Source/database and Android-sized browser regressions passed. Web build/SEO/GitHub Pages deployment passed. The signed 61-resource Android shell-1285 bundle is published and its production endpoint returned HTTP 200 with signature, exact bytes, allowlist and compatibility verified. Cloudflare Pages is configured to auto-deploy from main, but its Dashboard/live production revision was not directly inspected in this session. Real Build 1285 phone activation, screenshot upload and agent-reply end-to-end checks remain open.
