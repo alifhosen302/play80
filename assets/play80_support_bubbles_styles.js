@@ -80,7 +80,7 @@ function legacyEnhance(){
  const listRefresh=document.getElementById('p8SupportListRefresh');
  if(listRefresh&&!sessions.querySelector('.p8-support-list-head')){
   const title=sessions.querySelector('h3'),head=document.createElement('div');head.className='p8-support-list-head';
-  if(title)head.append(title);head.append(listRefresh);sessions.prepend(head);
+  if(title){title.textContent='সাপোর্ট কথোপকথন';head.append(title);}head.append(listRefresh);sessions.prepend(head);
  }
  if(listRefresh){if(listRefresh.textContent.trim()!=='↻')listRefresh.textContent='↻';if(!listRefresh.classList.contains('p8-support-refresh'))listRefresh.classList.add('p8-support-refresh');if(listRefresh.getAttribute('aria-label')!=='কথোপকথনের তালিকা রিফ্রেশ')listRefresh.setAttribute('aria-label','কথোপকথনের তালিকা রিফ্রেশ');}
  const chatRefresh=document.getElementById('p8MyMessagesRefresh');
@@ -94,6 +94,20 @@ function legacyEnhance(){
   const date=card.querySelector('small'),meta=document.createElement('div');meta.className='p8-thread-card-meta';
   if(date)meta.append(date);const action=document.createElement('span');action.textContent='চ্যাট খুলুন ›';meta.append(action);card.append(meta);
  }
+ const submitChoice=value=>{textarea.value=value;form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));};
+ const enhanceOptions=options=>{
+  if(!options||options.dataset.p8OptionsEnhanced)return;
+  options.dataset.p8OptionsEnhanced='1';
+  const choices=[...options.querySelectorAll('button')];
+  if(choices.length>=2){
+   choices[0].textContent='ডিপোজিট';choices[1].textContent='উইথড্রয়াল';
+   if(!choices.some(x=>x.textContent.trim()==='অন্যান্য'))options.append(button('অন্যান্য',()=>submitChoice('অন্যান্য')));
+  }else{
+   options.replaceChildren();
+   for(const topic of ['ডিপোজিট','উইথড্রয়াল','অন্যান্য'])options.append(button(topic,()=>submitChoice(topic)));
+  }
+ };
+ for(const options of log.querySelectorAll('.p8-chat-options'))enhanceOptions(options);
  const children=[...log.querySelectorAll('.p8-chat-bubble')];
  const welcomeBubbles=children.filter(b=>b.textContent.includes('PLAY80 সাপোর্টে স্বাগতম।'));
  const welcome=welcomeBubbles[welcomeBubbles.length-1];
@@ -104,18 +118,7 @@ function legacyEnhance(){
   if(selectedLater){options?.remove();}
   else{
    if(!options){options=document.createElement('div');options.className='p8-chat-options';welcome.append(options);}
-   if(!options.dataset.p8OptionsEnhanced){
-    options.dataset.p8OptionsEnhanced='1';
-    const choices=[...options.querySelectorAll('button')];
-    const submitChoice=value=>{textarea.value=value;form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));};
-    if(choices.length>=2){
-     choices[0].textContent='ডিপোজিট';choices[1].textContent='উইথড্রয়াল';
-     if(!choices.some(x=>x.textContent.trim()==='অন্যান্য'))options.append(button('অন্যান্য',()=>submitChoice('অন্যান্য')));
-    }else{
-     options.replaceChildren();
-     for(const topic of ['ডিপোজিট','উইথড্রয়াল','অন্যান্য'])options.append(button(topic,()=>submitChoice(topic)));
-    }
-   }
+   enhanceOptions(options);
   }
  }
  const bubbles=log.querySelectorAll('.p8-chat-bubble');
