@@ -4,9 +4,9 @@ PLAY80 is one virtual-coin gaming platform with Android and Web/PWA interfaces, 
 
 ## Current release and next session
 
-- [Live website](https://alifhosen302.github.io/play80/) and [official Android APK](https://github.com/alifhosen302/play80/releases/download/qa-v5.2-unified-login-20261125/PLAY80.apk). The verified Android build is 1285.
+- [Live website](https://play80.pages.dev/) (Cloudflare Pages, auto-deployed from `main`) and [official Android APK](https://github.com/alifhosen302/play80/releases/download/qa-v5.2-unified-login-20261125/PLAY80.apk). The verified Android build is 1285.
 - The 1285 signed Remote Update is live and verified. The old 1238 Storage file was removed with explicit owner approval.
-- Read [AGENTS.md](AGENTS.md), [release evidence](docs/PLAY80_RELEASE_STATUS.md) and [open issues](docs/PLAY80_OPEN_ISSUES.md) at the start of every session. The free branded hostname and search indexing remain tracked there.
+- Read [AGENTS.md](AGENTS.md), [release evidence](docs/PLAY80_RELEASE_STATUS.md) and [open issues](docs/PLAY80_OPEN_ISSUES.md) at the start of every session. The GitHub Pages copy provides the checked APK metadata and declares the Cloudflare URL as canonical. Google indexing status is tracked in release evidence.
 - For server changes verify and deploy to the existing Supabase project. For compatible shared game files, publish the signed Android Remote Update and web build from the same main source. For native/shell changes use the permanent-signed APK workflow. For web-only changes run the Web/PWA workflow. Record evidence for each affected surface.
 
 ## Developer guide

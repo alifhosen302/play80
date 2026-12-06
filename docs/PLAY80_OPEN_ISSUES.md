@@ -18,7 +18,7 @@
 
 ### P0 — অবশিষ্ট বাধ্যতামূলক কাজ
 
-1. **ফ্রি ব্র্যান্ডেড ঠিকানা ও Google যাচাই।** Cloudflare account consent ও deployment বাকি। নতুন ঠিকানায় login, PWA, APK link, canonical, sitemap এবং Lighthouse SEO যাচাই করুন। Google Search Console-এ final URL-prefix property verify করে sitemap submit ও indexing request দিন।
+1. **Google-এর indexing ও sitemap processing ফলো-আপ।** `https://play80.pages.dev/` লাইভ, Google ownership verified, sitemap submitted এবং homepage indexing request পাঠানো হয়েছে। Search Console-এ sitemap processing ও actual indexing দেখুন। নতুন hostname-এ authenticated session এবং physical Android PWA পরীক্ষা আলাদা করে নথিভুক্ত করুন।
 
 2. **বাস্তব Android ফোনে Remote Delivery পরীক্ষা।**
    - Build 1285 অনলাইনে package fetch করে কি না।
