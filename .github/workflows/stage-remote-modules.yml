@@ -7,6 +7,8 @@ on:
       - 'android/remote_release_baseline.json'
       - 'android/remote_modules.txt'
       - 'assets/play80_online.js'
+      - 'assets/play80_online.js'
+      - 'tests/test_v50_roles_browser.py'
       - 'assets/play80_block_rules.js'
       - 'assets/play80_bubble_deluxe.js'
       - 'assets/play80_candy_match.js'
