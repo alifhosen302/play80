@@ -107,10 +107,14 @@ function legacyEnhance(){
    if(!options.dataset.p8OptionsEnhanced){
     options.dataset.p8OptionsEnhanced='1';
     const choices=[...options.querySelectorAll('button')];
-    if(choices[0])choices[0].textContent='ডিপোজিট';
-    if(choices[1])choices[1].textContent='উইথড্রয়াল';
     const submitChoice=value=>{textarea.value=value;form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));};
-    if(!choices.some(x=>x.textContent.trim()==='অন্যান্য'))options.append(button('অন্যান্য',()=>submitChoice('অন্যান্য')));
+    if(choices.length>=2){
+     choices[0].textContent='ডিপোজিট';choices[1].textContent='উইথড্রয়াল';
+     if(!choices.some(x=>x.textContent.trim()==='অন্যান্য'))options.append(button('অন্যান্য',()=>submitChoice('অন্যান্য')));
+    }else{
+     options.replaceChildren();
+     for(const topic of ['ডিপোজিট','উইথড্রয়াল','অন্যান্য'])options.append(button(topic,()=>submitChoice(topic)));
+    }
    }
   }
  }
