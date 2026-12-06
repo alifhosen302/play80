@@ -22,7 +22,8 @@ base = args.base_url.rstrip("/")
 parts = urlsplit(base)
 if base and (parts.scheme != "https" or not parts.hostname or parts.username or parts.query or parts.fragment):
     raise SystemExit("Use a public HTTPS base URL")
-canonical = html.escape(base + "/", quote=True) if base else ""
+primary_base = "https://play80.pages.dev" if base == "https://alifhosen302.github.io/play80" else base
+canonical = html.escape(primary_base + "/", quote=True) if primary_base else ""
 site_name = "PLAY80"
 title = "PLAY80 – Online Games, Tournaments & Android App"
 description = "Play PLAY80 (Play 80) games and tournaments with virtual coins. Use one PLAY80 account on the web and Android, and download the official app."
@@ -36,19 +37,22 @@ tags = [
     '<meta property="og:type" content="website">',
     '<link rel="manifest" href="./manifest.webmanifest">',
 ]
-if base == "https://alifhosen302.github.io/play80":
-    # The Search Console URL-prefix property covers the GitHub Pages site only.
-    tags.append('<meta name="google-site-verification" content="4L8TvSTXZi99VQtyWG7eM3JVLFPzAuzSwAmDD8S-VZw">')
+verification_tokens = {
+    "https://alifhosen302.github.io/play80": "4L8TvSTXZi99VQtyWG7eM3JVLFPzAuzSwAmDD8S-VZw",
+    "https://play80.pages.dev": "IsXqqhfYcBELE4EogoBNEt1aUrjkVHj5iqLIwEh7Ayw",
+}
+if base in verification_tokens:
+    tags.append('<meta name="google-site-verification" content="' + verification_tokens[base] + '">')
 if canonical:
     tags.extend(['<link rel="canonical" href="' + canonical + '">','<meta property="og:url" content="' + canonical + '">'])
     tags.append('<meta property="og:image" content="' + canonical + 'play80-icon-512.png">')
     structured_data = {
         "@context": "https://schema.org",
         "@graph": [
-            {"@type": "WebSite", "@id": base + "/#website", "name": site_name,
-             "alternateName": "Play 80", "url": base + "/"},
-            {"@type": "WebApplication", "name": site_name, "url": base + "/",
-             "applicationCategory": "GameApplication", "isPartOf": {"@id": base + "/#website"}},
+            {"@type": "WebSite", "@id": primary_base + "/#website", "name": site_name,
+             "alternateName": "Play 80", "url": primary_base + "/"},
+            {"@type": "WebApplication", "name": site_name, "url": primary_base + "/",
+             "applicationCategory": "GameApplication", "isPartOf": {"@id": primary_base + "/#website"}},
         ],
     }
     encoded = json.dumps(structured_data).replace("<", r"\u003c")
