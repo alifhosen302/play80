@@ -91,7 +91,7 @@ const style=document.createElement('style');style.textContent=[
 #screen-p8-practice.p8-block-active #p8PracticeScore{margin:5px 0}
 `
 ].join('\n');document.head.append(style);
-function render(){const cells=$('p8PracticeGrid').children;for(let i=0;i<64;i++){let b=cells[i];b.className='';b.style.background='';if(current==='bubble'&&grid[i]>=0){b.className='bubble';b.style.background=colors[grid[i]];}else if(current==='block'&&grid[i]){b.className='blockFilled';b.style.setProperty('--block-color',grid[i]);}}
+function render(){const cells=$('p8PracticeGrid').children;for(let i=0;i<64;i++){let b=cells[i];b.className='';b.style.background='';delete b.dataset.royalBlock;if(current==='bubble'&&grid[i]>=0){b.className='bubble';b.style.background=colors[grid[i]];}else if(current==='block'&&grid[i]){b.className='blockFilled';b.style.setProperty('--block-color',grid[i]);b.dataset.royalBlock=String(colors.indexOf(grid[i]));}}
  $('p8PracticeScore').textContent='Score: '+score;
 }
 function drawBoard(){const root=$('p8PracticeGrid');root.replaceChildren();for(let i=0;i<64;i++){const b=document.createElement('button');b.type='button';b.dataset.cell=i;root.append(b);}
@@ -115,7 +115,7 @@ function mini(piece){
   holder.style.setProperty('--cols',String(cols));holder.style.setProperty('--rows',String(rows));
   const occupied=new Set(piece.shape.map(([r,c])=>r+','+c));
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
-    const tile=document.createElement('i');if(occupied.has(r+','+c))tile.style.background=piece.color;else tile.className='empty';holder.append(tile);
+    const tile=document.createElement('i');if(occupied.has(r+','+c)){tile.style.background=piece.color;tile.dataset.royalBlock=String(colors.indexOf(piece.color));}else tile.className='empty';holder.append(tile);
   }
   return holder;
 }
@@ -218,6 +218,7 @@ function flipLocalMemory(i){
  setTimeout(()=>{if(epoch!==memoryEpoch||screen.classList.contains('hidden')||current!=='memory')return;memoryShown=[];memoryBusy=false;renderLocalMemory();},800);
 }
 function practice(){
+ window.Play80TournamentRoyalTheme?.(screen,current);
  const qa=ownerTest();
  if(window.Play80SkillPreview?.has(current)){window.Play80SkillPreview.open(current);return;}
  if(current==='2048'){navigate('2048');return;}
