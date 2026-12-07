@@ -152,6 +152,10 @@ jobs:
           welcome_pack = 'supabase/migrations/20261207112949_play80_registration_inbox_pack.sql'
           if subprocess.check_output(['git','rev-parse','HEAD:'+welcome_pack],text=True).strip() == '1a9c14fc5be9898e7382abd12b40736aa0252476':
               allowed.add(welcome_pack)
+          # Additive guided support; existing chat and wallet API contracts unchanged.
+          guided_support = 'supabase/migrations/20261207125928_play80_guided_support_tickets.sql'
+          if subprocess.check_output(['git','rev-parse','HEAD:'+guided_support],text=True).strip() == '5eac8cea5a6d5722536801370e57c946cee4fc2f':
+              allowed.add(guided_support)
           # Reviewed additive Scratch Path RPC; old shell RPCs and signing allowlist unchanged.
           scratch_path = 'supabase/migrations/20261207040956_play80_scratch_path_v1.sql'
           if subprocess.check_output(['git','rev-parse','HEAD:'+scratch_path],text=True).strip() == '05b0d661c636e3f66f9a45e080bb673697f24e7e':

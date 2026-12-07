@@ -215,3 +215,114 @@ document.addEventListener('change',event=>{
  warning.textContent=(name?'সংযুক্ত ছবি: '+name+' · ':'')+warning.dataset.p8OriginalWarning;
 });
 })();
+
+/* Guided support: compatible with installed Android shell and shared Web/PWA.
+ * Information is local/read-only; only explicitly confirmed complaints create server tickets. */
+(function(){
+'use strict';
+if(typeof document==='undefined'||!document.createElement)return;
+const topics={
+ 'ডিপোজিট':{info:'মেনু → ডিপোজিট। ডেমো কয়েনের পরিমাণ ও ডেমো ট্রানজেকশন নম্বর লিখে রিকোয়েস্ট জমা দিন। প্রথম যোগ্য ১,০০০ কয়েনে ৫,০০০ বোনাস (মোট ৬,০০০), অথবা ৫,০০০ কয়েনে ২৫,০০০ বোনাস (মোট ৩০,০০০)। বাস্তব টাকা পাঠাবেন না।',issues:['কয়েন যোগ হয়নি','বোনাস পাইনি','রিকোয়েস্ট বাতিল','ভুল পরিমাণ','অন্যান্য সমস্যা'],fields:['ডেমো কয়েনের পরিমাণ','রিকোয়েস্টের তারিখ ও সময়','ডেমো ট্রানজেকশন নম্বর']},
+ 'উইথড্র':{info:'মেনু → উইথড্র। ব্যবহারযোগ্য কয়েন, বাকি টার্নওভার ও অপেক্ষমাণ রিকোয়েস্টের অবস্থা দেখুন। এটি নগদ মূল্যহীন ডেমো কয়েন অপসারণ, বাস্তব টাকা উত্তোলন নয়।',issues:['রিকোয়েস্ট হচ্ছে না','রিকোয়েস্ট অপেক্ষমাণ','রিকোয়েস্ট বাতিল','কয়েন ফেরত পাইনি','অন্যান্য সমস্যা'],fields:['কয়েনের পরিমাণ','রিকোয়েস্টের তারিখ ও সময়','ডেমো ট্রানজেকশন নম্বর']},
+ 'গেমস':{info:'গেমের Rules Panel-এ বর্তমান নিয়ম, কয়েনের খরচ, ফলাফলের শর্ত ও পূর্বনির্ধারিত ঝুঁকির ব্যাখ্যা দেখুন। সব কয়েন নগদ মূল্যহীন।',issues:['গেম চালু হচ্ছে না','কয়েন ভুল কেটেছে','ফলাফলে সমস্যা','ফলাফলের কয়েন যোগ হয়নি','গেম আটকে গেছে','অন্যান্য সমস্যা'],fields:['রাউন্ডের তারিখ ও সময়','রাউন্ডের কয়েন ও ID']},
+ 'রেফারেল':{info:'মেনু → রেফার বোনাস → নিজের রেফার কোড কপি করুন। নতুন অ্যাকাউন্ট নিবন্ধনের সময় কোডটি ব্যবহার করতে হবে। ইমেইল যাচাই ও প্রথম যোগ্য অনুমোদিত ডেমো ডিপোজিটের পর রেফারকারী ১,০০০ কয়েনে ৫০০ অথবা ৫,০০০ কয়েনে ৩,০০০ বোনাস পাবেন। প্রতি যোগ্য অ্যাকাউন্টে একবার; রেফার বোনাসের টার্নওভার ৩ গুণ।',issues:['কোড কাজ করছে না','নতুন প্লেয়ার তালিকায় নেই','রেফার বোনাস পাইনি','পরিমাণ ভুল','অন্যান্য সমস্যা'],fields:['রেফার করা প্লেয়ারের ইউজারনেম','নিবন্ধন বা ডেমো ডিপোজিটের সময়']},
+ 'বোনাস ও রিওয়ার্ড':{info:'ইমেইল যাচাইয়ের পর ৫৮ নিবন্ধন কয়েন। প্রতি ২৪ ঘণ্টায় ৫০ কয়েনের রিওয়ার্ড Bonus পেজ থেকে Claim করুন। প্রথম যোগ্য ১,০০০ বা ৫,০০০ ডেমো কয়েনে যথাক্রমে ৫,০০০ বা ২৫,০০০ বোনাস। রেফার বোনাস যোগ্যতার নিয়ম অনুযায়ী ৫০০ বা ৩,০০০।',issues:['রেজিস্ট্রেশন বোনাস','প্রথম ডিপোজিট বোনাস','দৈনিক রিওয়ার্ড','রেফার বোনাস','অন্যান্য বোনাস'],fields:['প্রত্যাশিত বোনাসের পরিমাণ','কবে পাওয়ার কথা ছিল']},
+ 'টার্নওভার':{info:'মেনু → টার্নওভার। সাধারণ ডেমো ডিপোজিট ১ গুণ; ৬,০০০-এর প্রথম বোনাসসহ টার্নওভার ১৮,০০০; ৩০,০০০-এর ক্ষেত্রে ১,৫০,০০০। ৫৮ নিবন্ধন কয়েন → ১৭৪; রেফার ৫০০ → ১,৫০০, ৩,০০০ → ৯,০০০; দৈনিক ৫০ → ১৫০।',issues:['টার্নওভার আপডেট হয়নি','হিসাব ভুল','পূরণ করেও উইথড্র হচ্ছে না','অন্যান্য সমস্যা'],fields:['সংশ্লিষ্ট ডেমো ডিপোজিট বা বোনাস','সমস্যার সময়']},
+ 'অ্যাকাউন্ট':{info:'Sign Up থেকে নিবন্ধন ও ইমেইল যাচাই করুন। PIN ভুললে Sign In → Reset PIN। ইমেইলের Inbox ও Spam ফোল্ডার দেখুন। প্রোফাইল থেকে নিজের তথ্য দেখুন। কখনো PIN, OTP বা পাসওয়ার্ড পাঠাবেন না।',issues:['লগইন সমস্যা','PIN রিসেট সমস্যা','ইমেইল যাচাই সমস্যা','প্রোফাইল সমস্যা','সাসপেন্ড পর্যালোচনা','অন্যান্য সমস্যা'],fields:['সমস্যা কখন শুরু হয়েছে','স্ক্রিনে দেখা Error (গোপন তথ্য ছাড়া)']},
+ 'টুর্নামেন্ট':{info:'টুর্নামেন্ট পেজে গেম বাছুন। নিবন্ধনের সময়, বর্তমান ফি, সময়সূচি ও পুরস্কারের শর্ত দেখুন। Practice Mode-এ Wallet পুরস্কার নিশ্চিত নয়।',issues:['নিবন্ধন সমস্যা','স্কোর সমস্যা','পুরস্কার সমস্যা','গেম চালু হচ্ছে না','অন্যান্য সমস্যা'],fields:['টুর্নামেন্ট বা রাউন্ডের সময়','স্কোর বা রিকোয়েস্টের তথ্য']},
+ 'কয়েন ট্রান্সফার':{info:'অনুমোদিত Owner বা Staff ভার্চুয়াল কয়েন ট্রান্সফার করতে পারেন। নিজের লেনদেনের ইতিহাস দেখুন। এটি বাস্তব অর্থ স্থানান্তর নয়।',issues:['কয়েন পাইনি','ভুল পরিমাণ','অন্যান্য সমস্যা'],fields:['কয়েনের পরিমাণ','কে পাঠিয়েছেন','তারিখ ও সময়','ডেমো ট্রানজেকশন নম্বর']},
+ 'অন্যান্য':{info:'অ্যাপের আপডেট, ওয়েবসাইট বা অন্যান্য প্রশ্নের জন্য Support ব্যবহার করুন।',issues:['অ্যাপ সমস্যা','ওয়েবসাইট সমস্যা','Remote Update সমস্যা','APK সমস্যা','মেসেজ সমস্যা','পরামর্শ','অন্যান্য সমস্যা'],fields:['সমস্যার সময় বা অ্যাপ সংস্করণ']},
+ 'Owner-এর সাহায্য':{info:'বিস্তারিত লিখে সরাসরি Management-এর কাছে পাঠান।',issues:['সরাসরি সাহায্য'],fields:[]}
+};
+const gameHelp={
+ 'Spin Time':'ছয় সেকেন্ডের মধ্যে একটি স্টেক। Bomb শূন্য, ১× মূল কয়েন ফেরত, ৫× মোট ফেরত। প্রকাশিত প্রতি ১০০ স্টেকের ব্লকে ৬০ Bomb, ৩৫ একগুণ ও ৫ পাঁচগুণ।',
+ 'Plinko':'ছয় সেকেন্ডে একটি স্টেক গ্রহণ হয়। বলের ফল সার্ভার নির্ধারণ করে। প্রকাশিত ১০০ স্টেকের তিন পর্যায়ে মোট ৬৬ শূন্য, ২০ একগুণ, ১০ দুইগুণ, ৪ পাঁচগুণ। নতুন ভিজিটে চক্র শুরু হয়।',
+ 'Avatar Dice':'বর্তমান Rules Panel-এ প্রথম ৫০ স্টেকের পূর্বনির্ধারিত ঝুঁকি এবং পরবর্তী ফলাফলের নিয়ম ব্যাখ্যা করা আছে। সম্মতির আগে পড়ুন।',
+ 'Sky Flight':'স্টেক গ্রহণের পর Crash হওয়ার আগে Cash Out করতে হয়। ফলাফল ও Cash Out সার্ভার নির্ধারণ করে; Auto Cash Out-এর বর্তমান সীমা Rules Panel-এ দেখুন।',
+ 'Scratch Cards':'পাঁচ সারির প্রথম সারি থেকে একটি ঘর বেছে নিন। প্রথম তিন স্টেকের পূর্বনির্ধারিত ক্ষতি; এরপর সঠিক ঘর পেলে পরের সারি বা সংগ্রহ করা যায়।',
+ 'Cup Shuffle':'বল কোন কাপের নিচে আছে অনুসরণ করুন। বর্তমান Practice বা Rules Panel অনুসরণ করুন।',
+ 'Fruit Slots':'তিন রিলের প্রতীক মিলিয়ে ফল নির্ধারিত হয়; প্রথম তিন ক্ষতি ও পরবর্তী ব্লকের পূর্বনির্ধারিত ফলের ব্যাখ্যা Rules Panel-এ রয়েছে।',
+ 'Carnival Wheel':'চাকা ঘোরানোর ফল ও প্রথম তিন ক্ষতিসহ পরবর্তী ব্লকের বণ্টন Rules Panel-এ দেখুন।',
+ 'Apple Tree':'প্রথম তিন ক্ষতির পর প্রতি সারিতে নিরাপদ আপেল বাছুন; Fire হলে রাউন্ড শেষ।',
+ 'Mines':'প্রথম তিন ক্ষতির পর প্রতি সারিতে একটি নিরাপদ ঘর। নিরাপদ ঘর পেলে সংগ্রহ বা পরের সারি।',
+ 'Roulette':'সংখ্যা বাছাই; প্রথম তিন স্টেকের পূর্বনির্ধারিত ক্ষতির নিয়ম প্রযোজ্য।',
+ 'Blackjack':'২১ অতিক্রম না করে ডিলারের চেয়ে কাছাকাছি যাওয়ার চেষ্টা। প্রথম তিন ক্ষতি এবং পরিবর্তিত কার্ড বণ্টনের নিয়ম পড়ুন।',
+ 'Keno':'১–২০ থেকে চারটি সংখ্যা নির্বাচন। ছয়টি সংখ্যা ড্র করা হয়। প্রথম তিন ক্ষতি ও পরবর্তী ব্লকের নিয়ম দেখুন।',
+ 'Crazy Wheel Show':'সময়ের মধ্যে অপশন নির্বাচন; সার্ভারে গ্রহণ করা স্টেক ও প্রদর্শিত নিয়ম অনুযায়ী ফল নিষ্পত্তি হয়।',
+ 'Color Ludo':'ডাইস ও টোকেনের নিয়ম অনুসরণ করুন। বর্তমান Arena নিয়ম দেখুন।',
+ 'Chess':'সাদা প্রথম চাল দেয়; চেকমেট লক্ষ্য। বর্তমান Arena নিয়ম দেখুন।'
+};
+const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=String(text);if(cls)x.className=cls;return x;};
+const num=n=>Number(n||0).toLocaleString('bn-BD');
+const stamp=v=>v&&Number.isFinite(Date.parse(v))?new Intl.DateTimeFormat('bn-BD',{timeZone:'Asia/Dhaka',dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'—';
+const statusName=s=>({approved:'অনুমোদিত',pending:'অপেক্ষমাণ',rejected:'বাতিল',new:'নতুন অভিযোগ',reviewing:'যাচাই চলছে',resolved:'সমাধান হয়েছে'})[s]||String(s||'অজানা');
+function install(){
+ if(!document.body||document.getElementById('p8GuidedSupport'))return;
+ const style=el('style');style.textContent='#p8GuidedSupport{box-sizing:border-box;width:min(94vw,570px);max-height:89dvh;overflow:auto;margin:auto;padding:16px;background:#21182f;color:#f5edff;border:1px solid #af88dd;border-radius:18px}#p8GuidedSupport::backdrop{background:#090510cf}#p8GuidedSupport h2{color:#ffe2a1;margin:0 0 9px}#p8GuidedSupport p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}#p8GuidedSupport button,.p8-guided-launch,.p8-ticket-controls button{min-height:42px;border:1px solid #987bc6!important;border-radius:10px!important;background:#4b327b!important;color:#fff!important;padding:8px;font-weight:650;white-space:normal}#p8GuidedSupport button:disabled{opacity:.5}#p8GuidedSupport .p8-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0}#p8GuidedSupport input,#p8GuidedSupport textarea{box-sizing:border-box;width:100%;min-height:44px;background:#15152b;color:#f3eaff;border:1px solid #9278ba;border-radius:9px;padding:10px;font:inherit;margin:5px 0}#p8GuidedSupport textarea{min-height:95px}#p8GuidedSupport label{display:block;margin-top:10px;font-size:.9rem}#p8GuidedSupport .p8-guide-panel{background:#302344;border:1px solid #69517e;border-radius:11px;padding:12px;margin:8px 0}#p8GuidedSupport .p8-guide-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.p8-ticket-controls{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.p8-ticket-controls small{color:#ffe2a1;width:100%}.p8-ticket-card{border-color:#c7a15a!important}.p8-guided-launch{flex:none!important;width:100%}';document.head.append(style);
+ const d=el('dialog');d.id='p8GuidedSupport';d.setAttribute('aria-label','PLAY80 Customer Support');
+ const heading=el('h2'),content=el('div'),nav=el('div',null,'p8-guide-nav');d.append(heading,content,nav);document.body.append(d);
+ const cloud=()=>window.Play80Cloud,user=()=>cloud()?.user?.();
+ let viewer=null,topic='',mode='',game='',issue='',values=[],step=0,detail='',ticketId='',file=null,busy=false,rev=0;
+ const valid=()=>d.open&&viewer&&viewer===user()?.id;
+ const key=()=>viewer?'play80.support.draft.v1:'+viewer:'';
+ function save(){try{if(key()&&mode==='issue'&&issue)sessionStorage.setItem(key(),JSON.stringify({topic,mode,game,issue,values,step,detail,ticketId}));}catch(_){}}
+ function clearDraft(){try{sessionStorage.removeItem(key());}catch(_){}}
+ function reset(){topic='';mode='';game='';issue='';values=[];step=0;detail='';ticketId='';file=null;}
+ function btn(label,fn,root=content){const b=el('button',label);b.type='button';b.onclick=()=>{if(!busy&&valid())fn();};root.append(b);return b;}
+ function grid(items,fn){const g=el('div',null,'p8-guide-grid');for(const item of items)btn(item,()=>fn(item),g);content.append(g);}
+ function panel(text){const p=el('p',text,'p8-guide-panel');content.append(p);return p;}
+ function base(title,back){++rev;heading.textContent=title;content.replaceChildren();nav.replaceChildren();if(back)btn('← আগের অপশন',back,nav);if(title!=='PLAY80 Customer Support')btn('প্রধান মেনু',()=>{save();reset();main();},nav);btn('বন্ধ করুন',()=>{save();d.close();},nav);d.scrollTop=0;}
+ function main(){base('PLAY80 Customer Support');panel('PLAY80 সাপোর্টে স্বাগতম। কোন বিষয়ে জানতে চান অথবা সমস্যার সম্মুখীন হয়েছেন?');grid(Object.keys(topics),selectTopic);try{const draft=JSON.parse(sessionStorage.getItem(key())||'null');if(draft&&topics[draft.topic]?.issues.includes(draft.issue)&&draft.mode==='issue'&&Array.isArray(draft.values)&&typeof draft.ticketId==='string')btn('অসম্পূর্ণ অভিযোগ চালিয়ে যান',()=>{({topic,mode,game,issue,values,step,detail,ticketId}=draft);fieldStep();});}catch(_){}}
+ function selectTopic(t){reset();topic=t;base(t,main);panel(t+' সম্পর্কে কী জানতে চান?');if(t==='Owner-এর সাহায্য'){mode='issue';startIssue(topics[t].issues[0]);return;}btn('বিস্তারিত তথ্য জানতে চাই',()=>choose('info'));btn('আমার বর্তমান হিসাব বা স্ট্যাটাস',()=>choose('status'));btn('সমস্যা হয়েছে / অভিযোগ করুন',()=>choose('issue'));}
+ function gameNames(t){const set=new Set();if(t==='গেমস'){for(const x of document.querySelectorAll('#screen-home [data-game-id]')){const n=x.querySelector('strong')?.textContent.trim();if(n&&getComputedStyle(x).display!=='none')set.add(n);}for(const x of document.querySelectorAll('[data-arena-info]')){const n=x.querySelector('strong')?.textContent.trim();if(n)set.add(n);}}else for(const x of document.querySelectorAll('[data-tour-choice]')){const n=x.getAttribute('aria-label');if(n)set.add(n);}return [...set];}
+ function choose(m){mode=m;game='';if(topic==='গেমস'||topic==='টুর্নামেন্ট'){base(topic,()=>selectTopic(topic));panel('সংশ্লিষ্ট গেমটি নির্বাচন করুন।');grid(gameNames(topic),g=>{game=g;afterGame();});btn('অন্যান্য / তালিকায় নেই',()=>{game='অন্যান্য';afterGame();});}else afterGame();}
+ function afterGame(){if(mode==='issue')issueMenu();else void info();}
+ function issueMenu(){base(topic,()=>choose('issue'));panel((game?game+' গেমে ':'')+'কী ধরনের সমস্যা হয়েছে?');grid(topics[topic].issues,startIssue);}
+ function startIssue(i){issue=i;values=[];step=0;detail='';ticketId=crypto.randomUUID();file=null;save();fieldStep();}
+ async function info(){
+  base(topic+(game?' · '+game:''),()=>selectTopic(topic));panel(topics[topic].info+(gameHelp[game]?'\n\n'+gameHelp[game]:''));
+  if(mode==='status'||topic==='রেফারেল'||topic==='টুর্নামেন্ট'){
+   const r=rev,box=panel('সার্ভারের তথ্য লোড হচ্ছে…');
+   try{
+    const x=await cloud().rpc('play80_support_my_snapshot',{});if(!valid()||r!==rev)return;
+    let lines=[];
+    if(topic==='ডিপোজিট'||topic==='উইথড্র')lines=x.requests.filter(q=>q.request_kind===(topic==='ডিপোজিট'?'demo_credit':'demo_debit')).map(q=>num(q.amount)+' কয়েন · '+statusName(q.status)+'\n'+stamp(q.created_at)+'\nডেমো ট্রানজেকশন নম্বর: '+q.id);
+    else if(topic==='রেফারেল'){const y=await cloud().rpc('play80_my_rewards',{});if(!valid()||r!==rev)return;lines=['আপনার রেফার কোড: '+(y?.referral_code||'পাওয়া যায়নি'),...x.referrals.map(q=>(q.username||'অজানা')+' · '+(q.awarded_at?num(q.bonus)+' কয়েন':'অপেক্ষমাণ')+' · '+stamp(q.registered_at))];if(y?.referral_code)btn('রেফার কোড কপি করুন',()=>{navigator.clipboard?.writeText(y.referral_code).then(()=>{if(valid()&&r===rev)box.textContent=lines.join('\n\n')+'\nকপি হয়েছে।';}).catch(()=>{});});}
+    else if(topic==='টার্নওভার'){const t=await cloud().rpc('play80_my_turnover',{});if(!valid()||r!==rev)return;lines=['মোট বাকি: '+num(t.items.reduce((s,i)=>s+Math.max(0,Number(i.required)-Number(i.completed)),0)),'উইথড্রযোগ্য কয়েন: '+num(t.withdrawable_coins),...t.items.map(i=>i.source+': '+num(i.completed)+' / '+num(i.required))];}
+    else if(topic==='বোনাস ও রিওয়ার্ড'){const y=await cloud().rpc('play80_my_rewards',{});if(!valid()||r!==rev)return;lines=['প্রথম ডেমো বোনাস: '+num(y.first_bonus_amount)+' কয়েন','অপেক্ষমাণ দৈনিক রিওয়ার্ড: '+num(y.pending_periods.length*50)+' কয়েন','পরবর্তী রিওয়ার্ড: '+stamp(y.next_at)];}
+    else if(topic==='কয়েন ট্রান্সফার')lines=x.transfers.map(q=>num(q.delta)+' কয়েন · '+stamp(q.created_at)+'\nডেমো ট্রানজেকশন নম্বর: '+q.id);
+    else if(topic==='অ্যাকাউন্ট')lines=['প্রোফাইল: '+(x.name||'—'),'ইউজারনেম: '+(x.username||'—')];
+    else if(topic==='টুর্নামেন্ট')lines=x.tournaments.filter(t=>String(t.title).toLowerCase().includes(game.toLowerCase())).map(t=>t.title+' · '+statusName(t.status)+'\nফি: '+num(t.entry_fee)+' কয়েন\nশুরু: '+stamp(t.starts_at)+'\nশেষ: '+stamp(t.ends_at)+'\nপুরস্কারের শর্ত টুর্নামেন্ট পেজে দেখুন।');
+    box.textContent=lines.length?lines.join('\n\n'):'সংশ্লিষ্ট বর্তমান রেকর্ড পাওয়া যায়নি।';
+   }catch(_){if(valid()&&r===rev)box.textContent='সার্ভারের তথ্য এখন লোড হয়নি। আবার চেষ্টা করুন।';}
+  }
+  if(!valid())return;btn('সমাধান হয়েছে',()=>{reset();main();});btn('না, অভিযোগ করতে চাই',()=>{mode='issue';issueMenu();});
+ }
+ function fieldStep(){const fields=topics[topic].fields;if(step>=fields.length)return describe();base(topic+' · অভিযোগ',()=>{if(step>0){step--;fieldStep();}else issueMenu();});panel(fields[step]+' লিখুন।');const input=el('input');input.maxLength=70;input.autocomplete='off';input.value=values[step]||'';input.setAttribute('aria-label',fields[step]);content.append(input);btn('পরবর্তী',()=>{const v=input.value.trim();if(!v){input.focus();return;}values[step++]=v;save();fieldStep();});btn('জানা নেই',()=>{values[step++]='জানা নেই';save();fieldStep();});}
+ function describe(){base(topic+' · বিস্তারিত',()=>{if(!topics[topic].fields.length){issueMenu();return;}step=topics[topic].fields.length-1;fieldStep();});panel('সমস্যাটি বিস্তারিত লিখুন। PIN, OTP, পাসওয়ার্ড বা বাস্তব পেমেন্টের তথ্য দেবেন না।');const area=el('textarea');area.maxLength=250;area.value=detail;area.setAttribute('aria-label','সমস্যার বিস্তারিত');area.oninput=()=>{detail=area.value;save();};content.append(area);const label=el('label','অ্যাপের স্ক্রিনশট (ঐচ্ছিক)');const input=el('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.onchange=()=>{file=input.files?.[0]||null;};label.append(input);content.append(label);if(file)panel('নির্বাচিত ছবি: '+file.name);btn('অভিযোগ পর্যালোচনা করুন',()=>{detail=area.value.trim();if(!detail){area.focus();return;}save();review();});}
+ function body(){return [game?'গেম: '+game:'','সমস্যা: '+issue,...topics[topic].fields.map((q,i)=>q+': '+(values[i]||'জানা নেই')),'বিস্তারিত: '+detail].filter(Boolean).join('\n');}
+ async function picture(f){if(!f)return null;if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>8*1024*1024)throw Error('সর্বোচ্চ ৮ MB PNG/JPEG/WebP ছবি দিন।');const url=URL.createObjectURL(f);try{const img=new Image();img.src=url;await img.decode();if(img.naturalWidth*img.naturalHeight>30000000)throw Error('ছবির আকার বেশি।');const canvas=el('canvas'),k=Math.min(1,1100/Math.max(img.naturalWidth,img.naturalHeight));canvas.width=Math.max(1,Math.round(img.naturalWidth*k));canvas.height=Math.max(1,Math.round(img.naturalHeight*k));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);const v=canvas.toDataURL('image/jpeg',.65);if(v.length>900000)throw Error('ছবিটি আরও ছোট করুন।');return v;}finally{URL.revokeObjectURL(url);}}
+ function review(){base('অভিযোগ নিশ্চিত করুন',describe);panel(body());if(file)panel('স্ক্রিনশট: '+file.name);const err=el('p','');err.setAttribute('role','alert');content.append(err);const send=btn('Owner-এর কাছে অভিযোগ জমা দিন',async()=>{const payload=body();if(payload.length>750){err.textContent='অভিযোগ ৭৫০ অক্ষরের মধ্যে সংক্ষিপ্ত করুন।';return;}busy=true;send.disabled=true;err.textContent='পাঠানো হচ্ছে…';try{const image=await picture(file);if(!valid())return;const r=await cloud().rpc('play80_support_ticket_submit',{p_id:ticketId,p_topic:topic,p_details:payload,p_image:image});if(!valid())return;if(!r?.ok||r.id!==ticketId)throw Error('সার্ভার নিশ্চিত করেনি');clearDraft();const id=ticketId;reset();base('অভিযোগ গ্রহণ করা হয়েছে');panel('ধন্যবাদ। PLAY80 Management আপনার অভিযোগ যাচাই করে যত দ্রুত সম্ভব সমস্যাটি সমাধানের চেষ্টা করবে।\nTicket ID: '+id);document.getElementById('p8MyMessagesRefresh')?.click();document.getElementById('p8SupportListRefresh')?.click();}catch(e){if(valid())err.textContent='পাঠানো নিশ্চিত হয়নি: '+e.message+'। একই টিকেট পুনরায় চেষ্টা করুন।';}finally{busy=false;send.disabled=false;}});}
+ function open(t){const u=user();if(d.open||!u?.id||!['player','dsr'].includes(u.app_metadata?.role||'player'))return;viewer=u.id;reset();d.showModal();if(t)selectTopic(t);else main();}
+ d.addEventListener('cancel',e=>{if(busy){e.preventDefault();return;}save();});
+ d.addEventListener('close',()=>{++rev;viewer=null;reset();});
+ document.addEventListener('play80:screen-changed',()=>{if(d.open&&!valid())d.close();});
+ function enhance(){
+  const label=document.querySelector('label[for="cloudNote"]'),input=document.getElementById('cloudNote');
+  if(label&&label.textContent!=='ডেমো ট্রানজেকশন নম্বর')label.textContent='ডেমো ট্রানজেকশন নম্বর';
+  if(input&&input.placeholder!=='যেমন DEMO-TXN-1001')input.placeholder='যেমন DEMO-TXN-1001';
+  const warning=document.querySelector('#play80DemoReferenceField small');if(warning&&warning.textContent!=='এখানে রেফার কোড বা বাস্তব পেমেন্টের তথ্য দেবেন না।')warning.textContent='এখানে রেফার কোড বা বাস্তব পেমেন্টের তথ্য দেবেন না।';
+  for(const [id,target] of [['p8SupportSessions','p8GuideListLaunch'],['p8SupportThread','p8GuideChatLaunch']]){const root=document.getElementById(id);if(root&&!document.getElementById(target)){const b=el('button','স্বয়ংক্রিয় সহায়তা মেনু','p8-guided-launch');b.id=target;b.type='button';b.onclick=()=>open();root.firstElementChild?.after(b);}}
+  const u=user();if(!u?.id)return;
+  for(const card of document.querySelectorAll('#p8MyMessages .p8-chat-bubble,#p8OwnerInboxList .p8-chat-bubble')){
+   const m=(card.querySelector('p')?.textContent||'').match(/^(?:\[স্ক্রিনশট সংযুক্ত\] )?PLAY80 SUPPORT TICKET #([0-9a-f-]{36})/i);
+   if(!m||card.dataset.p8TicketBound)continue;card.dataset.p8TicketBound='1';card.classList.add('p8-ticket-card');const ctl=el('div',null,'p8-ticket-controls'),state=el('small','টিকেট স্ট্যাটাস লোড হচ্ছে…');ctl.append(state);card.append(ctl);
+   const id=m[1],actor=u.id;let loading=false;const refresh=async(next=null)=>{if(loading||user()?.id!==actor)return;loading=true;try{const r=await cloud().rpc('play80_support_ticket_status',{p_id:id,p_status:next});if(card.isConnected&&user()?.id===actor)state.textContent='স্ট্যাটাস: '+statusName(r.status);}catch(_){if(card.isConnected)state.textContent='স্ট্যাটাস যাচাই করা যায়নি।';}finally{loading=false;}};
+   if(['owner','admin'].includes(u.app_metadata?.role)){for(const [s,l] of [['reviewing','যাচাই চলছে'],['resolved','সমাধান হয়েছে']]){const b=el('button',l);b.type='button';b.onclick=()=>refresh(s);ctl.append(b);}}void refresh();
+  }
+ }
+ document.addEventListener('click',e=>{const b=e.target?.closest?.('#p8MyMessages .p8-chat-options button');if(!b||d.open||!user()?.id)return;const t=({'ডিপোজিট':'ডিপোজিট','উইথড্রয়াল':'উইথড্র','অন্যান্য':'অন্যান্য'})[b.textContent.trim()];if(t){e.preventDefault();e.stopImmediatePropagation();open(t);}},true);
+ enhance();if(typeof MutationObserver!=='undefined')new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+})();

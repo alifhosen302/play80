@@ -555,9 +555,33 @@ try:
   assert page.locator('#p8MyMessagesRefresh').is_visible()
   assert page.locator('#p8MyMessagesRefresh').evaluate("b=>b.parentElement.classList.contains('p8-support-thread-head')")
   assert page.locator('#p8SupportThread #p8RequestDeletion').is_visible()
+  ticket_calls=[]
+  def guided_ticket(route):
+   data=route.request.post_data_json;ticket_calls.append(data)
+   route.fulfill(json={'ok':True,'id':data['p_id'],'status':'new'})
+  page.route('**/rest/v1/rpc/play80_support_ticket_submit',guided_ticket)
+  page.locator('#p8GuideChatLaunch').click()
+  guide=page.locator('#p8GuidedSupport')
+  guide.get_by_role('button',name='গেমস',exact=True).click()
+  guide.get_by_role('button',name='সমস্যা হয়েছে / অভিযোগ করুন').click()
+  guide.get_by_role('button',name='Plinko',exact=True).click()
+  guide.get_by_role('button',name='ফলাফলে সমস্যা',exact=True).click()
+  for _ in range(2): guide.get_by_role('button',name='জানা নেই',exact=True).click()
+  guide.get_by_label('সমস্যার বিস্তারিত').fill('QA only')
+  guide.get_by_role('button',name='অভিযোগ পর্যালোচনা করুন').click()
+  assert not ticket_calls
+  guide.get_by_role('button',name='Owner-এর কাছে অভিযোগ জমা দিন').click()
+  guide.get_by_text('অভিযোগ গ্রহণ করা হয়েছে',exact=True).wait_for()
+  assert len(ticket_calls)==1 and ticket_calls[0]['p_topic']=='গেমস' and 'Plinko' in ticket_calls[0]['p_details']
+  guide.get_by_role('button',name='বন্ধ করুন',exact=True).click()
+  assert page.locator('label[for="cloudNote"]').text_content()=='ডেমো ট্রানজেকশন নম্বর'
+
   page.locator('#p8SupportText').fill('হ্যালো')
   page.locator('#p8SendMessage').click()
-  page.get_by_role('button',name='ডিপোজিট',exact=True).click()
+  page.locator('#p8MyMessages .p8-chat-options').get_by_role('button',name='ডিপোজিট',exact=True).click()
+  guide.get_by_role('button',name='বন্ধ করুন',exact=True).click()
+  page.locator('#p8SupportText').fill('ডিপোজিট')
+  page.locator('#p8SendMessage').click()
   page.locator('#p8MyMessages').get_by_text('ডিপোজিটের পর কয়েন যোগ হয়নি, ভুল পরিমাণ দেখাচ্ছে, নাকি অন্য কোনো সমস্যা? কত কয়েনের জন্য অনুরোধ করেছেন ও কখন করেছেন, তা লিখুন। অ্যাপে অনুরোধ নম্বর দেখা গেলে সেটিও দিন।',exact=True).wait_for()
   assert page.get_by_role('button',name='ডিপোজিট',exact=True).count()==0
   page.locator('#p8SupportText').fill('Demo reference 101')
