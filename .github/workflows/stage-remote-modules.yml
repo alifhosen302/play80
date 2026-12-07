@@ -7,6 +7,7 @@ on:
       - 'android/remote_release_baseline.json'
       - 'tests/test_v50_roles_browser.py'
       - 'tests/test_support_legacy_patch.py'
+      - 'tests/test_plinko_rules_gate.py'
       - 'assets/play80_block_rules.js'
       - 'assets/play80_bubble_deluxe.js'
       - 'assets/play80_candy_match.js'
