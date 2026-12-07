@@ -148,3 +148,42 @@ if(typeof document.getElementById==='function'){
  legacyEnhance();
 }
 })();
+
+/* Pull-to-refresh on the existing customer support view; no navigation or reload. */
+(function(){
+'use strict';
+if(typeof document.addEventListener!=='function'||document.documentElement?.dataset.p8SupportPullBound)return;
+if(document.documentElement)document.documentElement.dataset.p8SupportPullBound='1';
+let gesture=null,lastRefresh=-Infinity;
+const byId=id=>document.getElementById(id);
+function current(){
+ if(document.body?.dataset.play80Screen!=='account')return null;
+ const thread=byId('p8SupportThread'),sessions=byId('p8SupportSessions');
+ const visible=node=>node&&!node.hidden&&node.getClientRects().length>0;
+ if(visible(thread))return {panel:thread,button:byId('p8MyMessagesRefresh'),scroller:byId('p8MyMessages')};
+ if(visible(sessions))return {panel:sessions,button:byId('p8SupportListRefresh'),scroller:byId('p8SupportSessionList')};
+ return null;
+}
+function start(e){
+ gesture=null;
+ const view=current(),target=e.target;
+ if(!view||e.touches.length!==1||!view.panel.contains(target)||target.closest?.('input,textarea,button,label,select,a,[contenteditable]'))return;
+ if(window.scrollY>2||view.scroller?.scrollTop>2)return;
+ for(let n=target;n&&n!==document.body;n=n.parentElement)if(n.scrollTop>2)return;
+ const t=e.touches[0];gesture={panel:view.panel,id:t.identifier,x:t.clientX,y:t.clientY};
+}
+function end(e){
+ const g=gesture;gesture=null;if(!g||e.touches.length)return;
+ const view=current();if(!view||view.panel!==g.panel||!view.button||view.button.disabled)return;
+ const t=Array.from(e.changedTouches).find(t=>t.identifier===g.id);if(!t)return;
+ const dy=t.clientY-g.y,dx=Math.abs(t.clientX-g.x),now=Date.now();
+ if(dy<75||dx>dy*.5||now-lastRefresh<1500)return;
+ if(window.scrollY>2||view.scroller?.scrollTop>2)return;
+ lastRefresh=now;view.button.click();
+}
+document.addEventListener('touchstart',start,{passive:true});
+document.addEventListener('touchmove',e=>{if(e.touches.length!==1)gesture=null;},{passive:true});
+document.addEventListener('touchend',end,{passive:true});
+document.addEventListener('touchcancel',()=>{gesture=null;},{passive:true});
+document.addEventListener('play80:screen-changed',()=>{gesture=null;});
+})();
