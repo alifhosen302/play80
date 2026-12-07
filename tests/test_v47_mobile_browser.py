@@ -377,6 +377,9 @@ try:
     document.dispatchEvent(new CustomEvent('play80:screen-changed',{detail:'wheel'}));
   }""")
   assert page.locator('#spinBtn').is_hidden()
+  assert page.locator('.footerNav').is_hidden(), 'Spin Time must not show the bottom navigation'
+  page.locator('#p8SpinConfirm').scroll_into_view_if_needed()
+  assert page.locator('#p8SpinConfirm').is_visible()
   page.locator('#screen-wheel [data-spin-amount="1000"]').click()
   assert page.evaluate("spinCalls.filter(a=>a==='bet').length")==0
   page.locator('#p8SpinConfirm').click()
