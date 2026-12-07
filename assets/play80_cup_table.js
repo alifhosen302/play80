@@ -164,7 +164,7 @@ function createCupTable(host,count=5) {
       for(let round=0;round<rounds;round++) {
         const a=pick(count),offset=pick(count-1),b=offset<0?a:(a+1+offset)%count;
         const first=cups[a],second=cups[b],x=first.x,end=second.x;
-        const duration=reducedMotion?220:4400*weights[round]/total;
+        const duration=reducedMotion?220:220*weights[round]/total; // 20x normal-motion speed; reduced-motion setting preserved.
         const direction=(a+b+round)%2?1:-1;
         if(!await animate(duration,active,t=>{
           swirl=reducedMotion?0:round+t;
