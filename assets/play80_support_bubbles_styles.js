@@ -326,3 +326,102 @@ function install(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
+
+
+/* Support read receipts — shared by Web/PWA and the existing signed Android module.
+ * A receipt acknowledges only a matching incoming message, never another conversation.
+ * Polls the authoritative RPC while the support screen is visible. */
+(function(){
+'use strict';
+if(typeof document==='undefined'||!document.createElement)return;
+if(window.Play80SupportReceiptsInstalled)return;
+window.Play80SupportReceiptsInstalled=true;
+const byId=id=>document.getElementById(id);
+const visible=n=>!!(n&&n.isConnected&&!n.hidden&&n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden');
+const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+const style=document.createElement('style');
+style.textContent='.p8-message-receipt{display:block;text-align:right;margin-top:4px;font-size:10px;line-height:1.3;color:#ded0ef}.p8-message-receipt[data-state=seen]{color:#73d6ff}.p8-message-receipt[data-state=delivered]{color:#d7c7ee}.p8-support-unread-count{display:inline-block;font-size:11px;color:#ffe09b;font-weight:600}';
+(document.head||document.documentElement).append(style);
+function current(){
+ const cloud=window.Play80Cloud,u=cloud?.user?.();
+ if(!u?.id||typeof cloud.rpc!=='function'||document.hidden)return null;
+ const screen=document.body?.dataset.play80Screen;
+ const staff=['owner','admin'].includes(u.app_metadata?.role);
+ if(staff){
+  const panel=byId('cloudStaffTab-inbox'),log=byId('p8OwnerChatLog');
+  if(screen!=='remote-owner'||!visible(panel)||!visible(log))return null;
+  const id=[...panel.querySelectorAll('.p8-support-thread-head small')].map(n=>n.textContent.trim()).find(s=>uuid.test(s));
+  return id?{cloud,actor:u.id,target:id,staff,log,panel}:null;
+ }
+ const panel=byId('p8SupportThread'),sessions=byId('p8SupportSessions'),log=byId('p8MyMessages');
+ if(screen!=='account'||byId('cloudSignedIn')?.dataset.section!=='support'||(!visible(panel)&&!visible(sessions)))return null;
+ return {cloud,actor:u.id,target:null,staff,log,panel,sessions};
+}
+function same(a,b){return b&&a.actor===b.actor&&a.target===b.target&&a.log===b.log&&a.panel===b.panel;}
+function match(log,rows,staff){
+ const nodes=[...log.querySelectorAll('.p8-chat-bubble')];
+ const byMessageId=new Map(rows.map(r=>[r.id,r]));
+ if(nodes.length&&nodes.every(n=>uuid.test(n.dataset.p8MessageId||''))){
+  return nodes.flatMap(n=>{const r=byMessageId.get(n.dataset.p8MessageId);return r?[[n,r]]:[];});
+ }
+ // Older Android shells lack IDs. Match the complete ordered suffix, including
+ // server timestamp, body and direction. Do not guess when the DOM differs.
+ if(nodes.length<rows.length)return [];
+ const tail=nodes.slice(nodes.length-rows.length);
+ if(!rows.length)return [];
+ const pairs=tail.map((n,i)=>[n,rows[i]]);
+ if(pairs.some(([n,r])=>n.querySelector('p')?.textContent!==r.body||
+  n.classList.contains('p8-chat-outgoing')!==(r.sender_role===(staff?'owner':'player'))||
+  !n.querySelector('small')?.textContent.endsWith(new Date(r.created_at).toLocaleString())))return [];
+ return pairs;
+}
+function inViewport(n,log){
+ if(!visible(n)||!visible(log)||!visible(log.closest('.p8-chat-log')||log))return false;
+ const a=n.getBoundingClientRect(),b=log.getBoundingClientRect();
+ return a.bottom>Math.max(0,b.top)&&a.top<Math.min(innerHeight,b.bottom)&&a.right>Math.max(0,b.left)&&a.left<Math.min(innerWidth,b.right);
+}
+function render(n,r){
+ let el=n.querySelector('.p8-message-receipt');
+ const state=r.seen_at?'seen':r.delivered_at?'delivered':'sent';
+ const label=state==='seen'?'✓✓ Seen':state==='delivered'?'✓✓ Delivered':'✓ Sent';
+ const stamp=r.seen_at?new Date(r.seen_at).toLocaleString():'';
+ if(!el){el=document.createElement('small');el.className='p8-message-receipt';n.append(el);}
+ if(el.dataset.state!==state)el.dataset.state=state;
+ if(el.textContent!==label+(stamp?' · '+stamp:''))el.textContent=label+(stamp?' · '+stamp:'');
+}
+function unread(view,rows){
+ if(view.staff||!visible(view.sessions))return;
+ const card=byId('p8SupportSessionList')?.querySelector('.p8-thread-preview');if(!card)return;
+ const count=rows.filter(r=>r.sender_role==='owner'&&!r.seen_at).length;
+ let node=card.querySelector('.p8-support-unread-count');
+ if(!count){node?.remove();return;}
+ if(!node){node=document.createElement('small');node.className='p8-support-unread-count';card.append(node);}
+ const label=count+' Unread';if(node.textContent!==label)node.textContent=label;
+}
+let busy=false;
+async function refresh(){
+ const view=current();if(!view||busy)return;busy=true;
+ try{
+  const args={p_user:view.target,p_delivered:[],p_seen:[]};
+  let rows=await view.cloud.rpc('play80_support_receipts',args);
+  if(!same(view,current())||!Array.isArray(rows))return;
+  const incoming=view.staff?'player':'owner',outgoing=view.staff?'owner':'player';
+  let pairs=visible(view.panel)&&visible(view.log)?match(view.log,rows,view.staff):[];
+  args.p_delivered=rows.filter(r=>r.sender_role===incoming&&!r.delivered_at).map(r=>r.id);
+  args.p_seen=pairs.filter(([n,r])=>r.sender_role===incoming&&!r.seen_at&&inViewport(n,view.log)).map(([,r])=>r.id);
+  if(args.p_delivered.length||args.p_seen.length){
+   if(!same(view,current()))return;
+   rows=await view.cloud.rpc('play80_support_receipts',args);
+   if(!same(view,current())||!Array.isArray(rows))return;
+  }
+  pairs=visible(view.panel)&&visible(view.log)?match(view.log,rows,view.staff):[];
+  for(const [n,r] of pairs)if(r.sender_role===outgoing)render(n,r);
+  unread(view,rows);
+ }catch(_){/* Never display a fabricated receipt when the RPC is unavailable. */}
+ finally{busy=false;}
+}
+setInterval(refresh,4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});
+document.addEventListener('play80:screen-changed',()=>void refresh());
+void refresh();
+})();
