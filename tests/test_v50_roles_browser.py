@@ -522,7 +522,9 @@ try:
   page.locator('#p8MenuButton').click()
   page.locator('#p8MenuQuick').get_by_role('button',name='ডিপোজিট',exact=True).click()
   page.locator('#p8FirstCreditOffer').wait_for(state='visible')
-  assert 'প্রথম অনুমোদিত ডিপোজিট ঠিক ১,০০০' in page.locator('#p8FirstCreditOffer').inner_text()
+  offer_text=page.locator('#p8FirstCreditOffer').inner_text()
+  assert 'প্রথম অনুমোদিত ডেমো ডিপোজিট ঠিক ১,০০০ অথবা ৫,০০০ কয়েন' in offer_text
+  assert 'পরবর্তী ডিপোজিটে এই বোনাস নেই' in offer_text
   assert page.locator('#cloudEmail').is_hidden()
   assert not page.locator('#p8DepositNumber').is_editable()
   for mode in ['সেন্ড মানি','ক্যাশ আউট']:
