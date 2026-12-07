@@ -7,7 +7,12 @@
 'use strict';
 const config=Object.freeze({
  language:'en',
- translations:Object.freeze({}),
+ translations:Object.freeze({
+  "Reveal all 25 cells. The first three tickets contain bombs and lose. Subsequent shuffled blocks have 20 winning tickets out of 100. One row of five matching fruits wins the displayed 1.30×, 1.70×, 2.30×, 3.20× or 5.00× total return. All other tickets return zero.": "Choose one of five cells in the active row, starting at the bottom. A star unlocks the next row or lets you collect the displayed virtual-coin return. A bomb ends the round and returns zero. Only one cell per row may be opened.",
+  "Reveal the entire ticket to find a matching row.": "This demonstration illustrates the risk of losing virtual coins. Do not use it as training for real-money gambling.",
+  "After the first three losing tickets, each shuffled block of 100 contains 20 winning tickets. A winning ticket pays one row multiplier, at most 5×.": "IMPORTANT: The first three new staked rounds on every visit are scripted losses. Every cell is a bomb; no choice can win. After that, each row independently has one randomly placed star and four bombs (20% chance of a star per choice). Total returns by row are 1.30×, 1.70×, 2.30×, 3.20× and 5.00×, rounded down to whole virtual coins. These rates do not offset the probability of loss.",
+  "Reveal all 25 cells to settle. Each row pays only if all five symbols match.": "A bomb loses the full stake and any uncollected return. You may collect after a star or continue; row five settles automatically. Leaving and re-entering resets the three scripted loss rounds. An unfinished old round must first be completed under its original rules. Coins have no cash value. You may choose not to play."
+}),
  gameOrder:Object.freeze([]),
  tabOrder:Object.freeze([]),
  menuOrder:Object.freeze([]),

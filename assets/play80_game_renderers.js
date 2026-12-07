@@ -379,3 +379,66 @@ if(typeof module==='object'&&module.exports)module.exports=api;else {
  else install();
 }
 })(globalThis);
+
+/* Scratch Path v1 — versioned server-controlled virtual-coin demonstration.
+ * The mandatory English entry gate is retained. Legacy tickets resume under their original rules.
+ */
+(function(){
+'use strict';
+if(typeof window==='undefined'||typeof document==='undefined')return;
+function install(){
+ if(typeof window.openCompatibleOrchard!=='function'||typeof newDemoRoundId!=='function')return;
+ const original=window.openCompatibleOrchard;
+ window.openCompatibleOrchard=function(view){
+  if(view.game!=='scratch')return original.apply(this,arguments);
+  const visit=newDemoRoundId(),cloud=window.Play80Cloud,uid=cloud?.user?.()?.id;
+  const active=()=>screen==='arcade'&&arc===view&&cloud?.user?.()?.id===uid;
+  const rates=[130,170,230,320,500],cells=[];
+  let state=null,busy=false,ready=false,startKey=null;
+  arPlay.classList.remove('forestArena');
+  arPlay.innerHTML='<div class="ticketFace p8ScratchPath"><strong>Scratch Cards</strong><small id="p8ScratchNotice">Virtual coins only. Loading round…</small><div class="ticketCells"></div></div>';
+  arActions.innerHTML='<label>বেটের কয়েন <input type="number" min="1" max="1000000" step="1" value="10" inputmode="numeric"></label><button type="button" data-scratch="start">বেট দিন</button><button type="button" data-scratch="cash" hidden>ক্যাশ আউট</button><button type="button" data-scratch="retry" hidden>আবার চেষ্টা করুন</button><div class="cupStakeChips"></div>';
+  const board=arPlay.querySelector('.ticketCells'),notice=arPlay.querySelector('#p8ScratchNotice'),input=arActions.querySelector('input'),start=arActions.querySelector('[data-scratch=start]'),cash=arActions.querySelector('[data-scratch=cash]'),retry=arActions.querySelector('[data-scratch=retry]'),chips=arActions.querySelector('.cupStakeChips');
+  board.style.gridTemplateColumns='auto repeat(5,minmax(0,1fr))';
+  for(let row=4;row>=0;row--){
+   const label=document.createElement('strong');label.textContent=(rates[row]/100).toFixed(2)+'×';board.append(label);
+   for(let col=0;col<5;col++){
+    const b=document.createElement('button');b.type='button';b.textContent='✧';b.dataset.scratchRow=row;b.setAttribute('aria-label','Row '+(row+1)+', column '+(col+1));b.onclick=()=>{if(ready&&!busy&&state?.id&&state.paid===null&&state.picks.length===row)void send('pick',col);};cells[row*5+col]=b;board.append(b);
+   }
+  }
+  for(const n of [1,2,10,20,50,100,200,500,1000]){
+   const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{if(!start.disabled){input.value=n;paint();}};chips.append(b);
+  }
+  function paint(){
+   const live=!!state?.id&&state.paid===null,depth=state?.picks?.length||0;
+   start.disabled=busy||!ready;start.hidden=input.parentElement.hidden=live;input.disabled=busy||!ready;chips.hidden=live;
+   for(const b of chips.children){b.disabled=busy||!ready;b.setAttribute('aria-pressed',String(Number(b.textContent)===Number(input.value)));}
+   cash.hidden=!(live&&depth>0);cash.disabled=busy||!ready;
+   if(!cash.hidden)cash.textContent='ক্যাশ আউট · '+Math.floor(state.stake*rates[depth-1]/100)+' কয়েন';
+   cells.forEach((b,i)=>{const row=Math.floor(i/5),sym=state?.symbols?.[i];b.disabled=busy||!ready||!live||row!==depth;b.textContent=sym==='star'?'⭐':sym==='bomb'?'💣':'✧';b.classList.toggle('opened',!!sym);b.style.opacity=sym||live&&row===depth?'1':'.38';});
+   if(state)notice.textContent=live&&state.scripted?'CURRENT ROUND: scripted loss, every cell is a bomb. Virtual coins only.':state.intro_remaining>0?'Scripted loss rounds remaining before random play: '+state.intro_remaining+'. Virtual coins only.':'Random play: one star per row, four bombs. Virtual coins only.';
+  }
+  async function send(action,col=null){
+   if(!active()||busy)return;
+   const stake=Number(input.value);
+   if(action==='start'&&(!Number.isSafeInteger(stake)||stake<1||stake>1000000)){arHelp('১ থেকে ১০,০০,০০০ এর মধ্যে পূর্ণসংখ্যা লিখুন।');return;}
+   if(action==='start'&&!startKey)startKey=newDemoRoundId();
+   busy=true;retry.hidden=true;paint();
+   try{
+    if(!uid||!cloud?.rpc)throw Error('প্রথমে লগইন করুন।');
+    const row=await cloud.rpc('play80_scratch_path',{p_visit:visit,p_action:action,p_id:action==='start'?startKey:state?.id||null,p_stake:action==='start'?stake:null,p_step:state?.picks?.length||0,p_cell:col,p_intro_ack:action==='start'});
+    if(!active())return;
+    if(row.legacy_game){arHelp('পুরোনো টিকিটটি শেষ করে আবার গেমে প্রবেশ করুন।');openOrchard(view,row.legacy_game==='scratch');return;}
+    if(!Array.isArray(row.picks)||!Number.isInteger(row.intro_remaining))throw Error('Invalid round response');
+    state=row;startKey=null;ready=true;
+    arHelp(!row.id?'':row.paid===null?'বেট · '+row.stake+' কয়েন':row.paid>0?'ওয়ালেটে যোগ হয়েছে '+row.paid+' কয়েন':'বেট হারিয়েছেন');
+    void cloud.reloadAccount().catch(()=>{});
+   }catch(e){if(active()){ready=false;retry.hidden=false;arHelp(e.message||'সংযোগ যাচাই করুন।');}}
+   finally{busy=false;if(active())paint();}
+  }
+  start.onclick=()=>void send('start');cash.onclick=()=>void send('cash');retry.onclick=()=>void send(startKey?'start':'read');input.oninput=paint;
+  paint();void send('read');
+ };
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+})();

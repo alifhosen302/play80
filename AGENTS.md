@@ -111,7 +111,7 @@ Compatible game resource পরিবর্তনে স্বাক্ষরি
 ### Asset inventory and fair-play verification
 
 - Before changing or packaging game assets, read [asset inventory](docs/PLAY80_ASSET_INVENTORY.md) and regenerate it from the current Git tree when asset contents change. Inventory is not proof of deployment. The uploaded pilot is restricted to shell 1194; new shell versions require separately verified compatible signed bundles.
-- Preserve impartial published game rules; no player-specific outcome manipulation or forced initial losses. Audit legitimate and defective results separately. Do not treat real-money payments or cash redemption as demo coins; no changes to real-money withdrawal eligibility or new wagering requirements.
+- Preserve impartial published game rules; no hidden or player-specific outcome manipulation. Owner-approved exception (7 December 2026): Scratch Path v1 is a disclosed nonredeemable virtual-coin risk demonstration, with three scripted losses on each visit, then independent uniform star placement. The English entry rules must clearly disclose this before any coin stake. Do not extend the exception to other games without separately reviewed rules and tests. Audit legitimate and defective results separately. Do not treat real-money payments or cash redemption as demo coins; no changes to real-money withdrawal eligibility or new wagering requirements.
 
 ## Live notices and remote-update policy — 4 December 2026
 

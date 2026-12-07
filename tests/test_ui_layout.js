@@ -26,3 +26,7 @@ for(const quickArea of [false,true]){
   assert.deepEqual(parent.children,[profile,logout]);
  }
 }
+
+const scratchRules=api.translate('Reveal the entire ticket to find a matching row.');
+assert(scratchRules.includes('risk of losing virtual coins'));
+assert(api.translate('After the first three losing tickets, each shuffled block of 100 contains 20 winning tickets. A winning ticket pays one row multiplier, at most 5×.').includes('every visit are scripted losses'));
