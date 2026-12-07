@@ -50,6 +50,13 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
                     assert page.locator('meta[name="robots"]').get_attribute("content") == "noindex"
                 page.wait_for_function("navigator.serviceWorker.controller !== null")
                 assert page.locator("#cloudLoginEmail").count()==1
+                # Reload under the active worker so versioned scripts are cached for offline shell fallback.
+                page.reload(wait_until="load")
+                page.wait_for_function("""async () => {
+                    const url=document.querySelector('script[src*="play80_account_summary_styles.js"]').src;
+                    return !!(await caches.match(url));
+                }""")
+                assert page.locator("#p8OwnerReferralReport").count()==1
                 if mobile:
                     banner=page.get_by_label("PLAY80 Android app")
                     banner.wait_for()
