@@ -482,31 +482,105 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 'use strict';
 if(typeof window==='undefined'||typeof document==='undefined')return;
+
+function installPlinkoRulesDisclosure(){
+ const render=()=>{
+  const overlay=document.getElementById('p8RulesOverlay');
+  const title=document.getElementById('p8RulesTitle');
+  const body=document.getElementById('p8RulesBody');
+  if(!overlay?.classList.contains('open')||title?.textContent.trim()!=='Plinko'||!body)return;
+  if(body.querySelector('[data-plinko-v2-marker]'))return;
+  body.replaceChildren();
+  const heading=value=>{const h=document.createElement('h3');h.textContent=value;body.append(h);};
+  const paragraph=value=>{const p=document.createElement('p');p.textContent=value;body.append(p);};
+  const list=items=>{const ol=document.createElement('ol');for(const value of items){const li=document.createElement('li');li.textContent=value;ol.append(li);}body.append(ol);};
+  heading('HOW TO PLAY');
+  list([
+   'Choose the virtual-coin stake you want to use with the suggested amount buttons or the amount field.',
+   'Place your bet during the six-second betting countdown. The server accepts one stake for the round.',
+   'When the countdown ends, betting closes and the ball is released automatically. You cannot add or change a stake while the ball is dropping or after the result.',
+   'The accepted stake is deducted once from your main PLAY80 virtual wallet. A round without an accepted bet does not deduct coins.',
+   'Wait for the ball to land. The server-selected slot is the official result; the animation only displays that result.',
+   'Any return is credited once after the result is settled. A new six-second betting window opens for the next round.'
+  ]);
+  heading('MULTIPLIERS AND RETURNS');
+  const returns=document.createElement('ul');
+  for(const value of [
+   '0× — Returns 0 coins. The full accepted stake is lost.',
+   '1× — Returns the original stake. This is a stake return, not a profit.',
+   '2× — Returns 2 times the stake in total, including the original stake.',
+   '5× — Returns 5 times the stake in total, including the original stake.'
+  ]){const li=document.createElement('li');li.textContent=value;returns.append(li);}
+  body.append(returns);
+  heading('FIXED 100-ROUND DISTRIBUTION');
+  paragraph('The server follows the exact outcome counts below for every 100 accepted, coin-funded bets in one visit. Each row shows how many results of each multiplier occur in that stage.');
+  const table=document.createElement('table');
+  table.setAttribute('aria-label','Plinko fixed 100-round outcome distribution');
+  table.style.cssText='width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:13px;text-align:center';
+  const head=document.createElement('thead'),hr=document.createElement('tr');
+  for(const value of ['Accepted rounds','0×','1×','2×','5×']){const th=document.createElement('th');th.textContent=value;th.style.cssText='padding:8px 4px;border-bottom:1px solid #bda6df;color:#ffe3a2';hr.append(th);}
+  head.append(hr);table.append(head);
+  const rows=[
+   ['1–60','43','12','5','0'],
+   ['61–80','13','4','3','0'],
+   ['81–100','10','4','2','4'],
+   ['TOTAL','66','20','10','4']
+  ];
+  const tbody=document.createElement('tbody');
+  for(const values of rows){const tr=document.createElement('tr');values.forEach((value,index)=>{const td=document.createElement('td');td.textContent=value;td.style.cssText='padding:8px 4px;border-bottom:1px solid #8c79aa66'+(index===0?';text-align:left':'');if(values[0]==='TOTAL')td.style.fontWeight='900';tr.append(td);});tbody.append(tr);}
+  table.append(tbody);body.append(table);
+  heading('HOW THE SCHEDULE WORKS');
+  paragraph('Rounds 1–60 contain 43 results of 0×, 12 results of 1× and five results of 2×. No 5× result is scheduled in this stage.');
+  paragraph('Rounds 61–80 contain 13 results of 0×, four results of 1× and three results of 2×. No 5× result is scheduled in this stage.');
+  paragraph('Rounds 81–100 contain ten results of 0×, four results of 1×, two results of 2× and four results of 5×. The 5× multiplier appears only in these final twenty accepted rounds.');
+  paragraph('The server enforces the exact counts for each stage. The order of outcomes is randomized within that stage, but the result is not fully random and is not an independent random Plinko draw.');
+  paragraph('Only accepted bets count toward the 100-round schedule. Empty betting windows and rounds with no accepted stake do not consume a position in the schedule.');
+  heading('VISIT RESET AND ACTIVE ROUNDS');
+  paragraph('Leaving Plinko and entering it again starts a new 100-round visit cycle at round 1. The counter is reset for that new visit.');
+  paragraph('If a bet was already accepted before you left, that recorded round is preserved and settled first. The next new-visit bet then starts at round 1; the accepted old round is not charged again.');
+  paragraph('Only one active Plinko visit is allowed per account. Opening Plinko in another app session or device takes over the active visit. Any already accepted stake remains recorded and is settled.');
+  paragraph('If you remain in the same visit after round 100, the next accepted bet starts a new cycle at round 1.');
+  heading('RETURN SUMMARY');
+  paragraph('With the same stake on all 100 accepted bets, the scheduled total return is 60% of the total stake. For 100 equal one-coin stakes, 60 coins are returned in total: a 40% average net loss over the complete cycle. This is a schedule summary, not a guarantee for an individual visit.');
+  paragraph('If stake amounts differ between rounds, the actual total coin return depends on the amount staked on each result. Leaving and re-entering resets the schedule.');
+  heading('MAIN WALLET AND VIRTUAL COINS');
+  paragraph('Plinko uses the main PLAY80 virtual-coin wallet. There is no separate practice wallet. Virtual coins have no cash value and cannot be redeemed or converted into money.');
+  paragraph('The wallet debit and any server-confirmed return are recorded by the server. Do not treat the displayed ball animation as a separate result from the server record.');
+  const marker=document.createElement('span');marker.hidden=true;marker.dataset.plinkoV2Marker='true';body.append(marker);
+  body.scrollTop=0;
+ };
+ const observer=new MutationObserver(render);
+ observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+ render();
+}
 function install(){
+ installPlinkoRulesDisclosure();
  if(typeof window.openPlinko!=='function')return;
  window.openPlinko=function(view){
  const pegs=document.getElementById('plinkoPegs'),bins=document.getElementById('plinkoBins'),ball=document.getElementById('fallingPegBall'),stakePanel=document.getElementById('tableStake');
  const note=document.createElement('p');note.setAttribute('aria-live','polite');bins.after(note);
- const rates=[5,2,0,1,2,0,1,5,1,0,2,1,0,2,5];
+ const rates=[5,2,0,1,5,0,1,2,5,0,1,2,0,5,0];
  for(const rate of rates){const cell=document.createElement('div');cell.className='arcadePrize';cell.style.cssText='min-width:0;padding:3px 0;font-size:clamp(8px,2vw,12px)';cell.textContent=rate+'×';bins.append(cell);}
  for(let row=0;row<14;row++)for(let right=0;right<=row;right++){
   const peg=document.createElement('i');peg.style.cssText='position:absolute;width:5px;height:5px;border-radius:50%;background:#d5bcfa;transform:translate(-50%,-50%);left:'+((7.5+right-row/2)*100/15)+'%;top:'+((row+1)*100/15)+'%';pegs.append(peg);
  }
  const button=arButton('বেট দিন','start');arSetActions(button);
  const cloud=window.Play80Cloud,uid=cloud?.user?.()?.id,active=()=>arc===view&&screen==='arcade'&&cloud?.user?.()?.id===uid;
- let state=null,deadline=0,busy=false,retryAt=0,shown='',animation=null,timer=null;
+ const visitId=(()=>{try{if(window.crypto?.randomUUID)return window.crypto.randomUUID();}catch(_){}return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const n=Math.random()*16|0;return (c==='x'?n:(n&3|8)).toString(16);});})();
+ let state=null,deadline=0,busy=false,retryAt=0,shown='',animation=null,timer=null,initialized=false;
  const stop=()=>{clearTimeout(timer);animation?.cancel();document.removeEventListener('play80:screen-changed',onScreen);document.removeEventListener('visibilitychange',onVisibility);};
  const onScreen=()=>{if(!active())stop();};
- const onVisibility=()=>{if(active()&&!document.hidden&&!busy){clearTimeout(timer);void sync();tick();}};
+ const onVisibility=()=>{if(active()&&!document.hidden&&!busy){clearTimeout(timer);if(initialized)void sync();else void beginVisit();tick();}};
  function paint(){
   const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));
   const accepting=state?.phase==='bet'&&left>0&&state.stake==null&&!busy;
   button.disabled=!accepting;
   for(const el of stakePanel.querySelectorAll('input,button'))el.disabled=!accepting;
   if(!state){note.textContent='রাউন্ড লোড হচ্ছে…';return;}
-  if(state.phase==='bet'){note.textContent=left?'বেটের সময় · '+left+' সেকেন্ড':'বেট বন্ধ · বল ছাড়া হচ্ছে…';button.textContent=state.stake==null?'বেট দিন':'বেট গ্রহণ হয়েছে · '+state.stake;}
-  else if(state.phase==='drop'){note.textContent='বল পড়ছে…';button.textContent='বেট বন্ধ';}
-  else if(state.phase==='result'){note.textContent=rates[state.slot]+'×'+(state.stake==null?' · কোনো বেট ছিল না':' · ফেরত '+state.reward+' কয়েন');button.textContent='পরবর্তী রাউন্ড';}
+  const cycle=Number(state.cycle_round)>0?'রাউন্ড '+state.cycle_round+'/100':'আগের রাউন্ড';
+  if(state.phase==='bet'){note.textContent=cycle+' · '+(left?'বেটের সময় · '+left+' সেকেন্ড':'বেট বন্ধ · বল ছাড়া হচ্ছে…');button.textContent=state.stake==null?'বেট দিন':'বেট গ্রহণ হয়েছে · '+state.stake;}
+  else if(state.phase==='drop'){note.textContent=cycle+' · বল পড়ছে…';button.textContent='বেট বন্ধ';}
+  else if(state.phase==='result'){note.textContent=state.stake==null?'কোনো বেট ছিল না · পরবর্তী বেট '+cycle:cycle+' · '+rates[state.slot]+'× · ফেরত '+state.reward+' কয়েন';button.textContent='পরবর্তী রাউন্ড';}
  }
  function show(r){
   const key=r.round+':'+r.phase;if(shown===key)return;shown=key;
@@ -523,13 +597,25 @@ function install(){
    animation?.cancel();animation=null;ball.style.left=((r.slot+.5)*100/15)+'%';ball.style.top='100%';bins.querySelector('.landed')?.classList.remove('landed');bins.children[r.slot]?.classList.add('landed');
   }
  }
+ async function beginVisit(){
+  if(!active()||busy||initialized)return;
+  busy=true;note.textContent='নতুন সেশন শুরু হচ্ছে…';
+  try{
+   if(!uid||!cloud?.rpc)throw Error('আগে লগইন করুন');
+   const r=await cloud.rpc('play80_plinko_begin_visit',{p_visit:visitId});
+   if(!active())return;
+   if(!r?.ok)throw Error('Plinko visit could not be started');
+   initialized=true;retryAt=0;
+  }catch(e){if(active()){retryAt=performance.now()+1500;arHelp(e.message||'সংযোগ যাচাই করুন');}}
+  finally{busy=false;if(active())paint();}
+ }
  async function sync(bet=false){
-  if(!active()||busy)return;
+  if(!active()||busy||!initialized)return;
   if(bet&&(state?.phase!=='bet'||state.stake!=null||performance.now()>=deadline||!validTableStake()))return;
   busy=true;paint();const started=performance.now();
   try{
    if(!uid||!cloud?.rpc)throw Error('আগে লগইন করুন');
-   const r=await cloud.rpc('play80_plinko_window',bet?{p_round:state.round,p_stake:view.stake}:{});
+   const r=await cloud.rpc('play80_plinko_window_v2',bet?{p_visit:visitId,p_round:state.round,p_stake:view.stake}:{p_visit:visitId});
    if(!active())return;
    if(!r.round||!['bet','drop','result'].includes(r.phase)||!Number.isFinite(Number(r.ms)))throw Error('Invalid round response');
    state=r;deadline=started+Math.max(0,Number(r.ms));retryAt=0;show(r);
@@ -539,7 +625,7 @@ function install(){
   finally{busy=false;if(active())paint();}
  }
  view.placeTimedBet=()=>void sync(true);
- function tick(){if(!active()){stop();return;}paint();if(!document.hidden&&!busy&&performance.now()>=deadline&&performance.now()>=retryAt)void sync();timer=setTimeout(tick,100);}
+ function tick(){if(!active()){stop();return;}paint();if(!document.hidden&&!busy&&performance.now()>=retryAt){if(!initialized)void beginVisit();else if(performance.now()>=deadline)void sync();}timer=setTimeout(tick,100);}
  document.addEventListener('play80:screen-changed',onScreen);document.addEventListener('visibilitychange',onVisibility);tick();
  };
 }

@@ -147,6 +147,10 @@ jobs:
           plinko_window = 'supabase/migrations/20261207041445_play80_plinko_window_v1.sql'
           if subprocess.check_output(['git','rev-parse','HEAD:'+plinko_window],text=True).strip() == '3d65f2f815792d8a4e6244983702d6edd4495777':
               allowed.add(plinko_window)
+          # Disclosed, staged 100-accepted-stake Plinko cycle with per-visit reset.
+          plinko_cycle = 'supabase/migrations/20261207074843_play80_plinko_disclosed_cycle_v2.sql'
+          if subprocess.check_output(['git','rev-parse','HEAD:'+plinko_cycle],text=True).strip() == '1b8e13fa707675493a152846d8f314ae4051925c':
+              allowed.add(plinko_cycle)
           # Reviewed first-credit tiers and virtual-point removal policy; existing RPC signatures retained.
           first_credit_tiers = 'supabase/migrations/20261207043959_play80_demo_first_credit_tiers_and_turnover_guard.sql'
           if subprocess.check_output(['git','rev-parse','HEAD:'+first_credit_tiers],text=True).strip() == 'daff2ad43c3b20e0d44b16c82adf82b70a20ffaf':

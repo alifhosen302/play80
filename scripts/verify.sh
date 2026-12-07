@@ -69,6 +69,8 @@ database_checks() (
   docker exec -i "$db" psql -h 127.0.0.1 -U postgres -d play80_flight_distribution_test -v ON_ERROR_STOP=1 -f /work/tests/play80_flight_distribution.sql
   docker exec "$db" createdb -h 127.0.0.1 -U postgres play80_wallet_audit_test
   docker exec -i "$db" psql -h 127.0.0.1 -U postgres -d play80_wallet_audit_test -v ON_ERROR_STOP=1 -f /work/tests/play80_wallet_audit.sql
+  docker exec "$db" createdb -h 127.0.0.1 -U postgres play80_plinko_cycle_test
+  docker exec -i "$db" psql -h 127.0.0.1 -U postgres -d play80_plinko_cycle_test -v ON_ERROR_STOP=1 -f /work/tests/play80_plinko_disclosed_cycle_v2.sql
 )
 browser_checks() {
   python tests/test_campaign_dialog.py
@@ -76,6 +78,7 @@ browser_checks() {
   local file
   for file in tests/test_v47_mobile_browser.py tests/test_v50_roles_browser.py tests/test_v51_signup_feedback.py tests/test_account_recovery.py; do python "$file"; done
   python tests/test_support_legacy_patch.py
+  python tests/test_plinko_rules_gate.py
   if [[ -f tests/test_cup_table.py ]]; then python tests/test_cup_table.py; fi
 }
 case "${1:-all}" in
