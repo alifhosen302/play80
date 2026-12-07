@@ -58,6 +58,12 @@ try:
   assert page.locator('#p8TournamentCatalog .p8TourCard').count()==8
   assert not page.locator('#p8TournamentCatalog').inner_text().strip(), 'Catalog shows game icons only'
   assert page.locator('#p8TournamentCatalog button[aria-label] img').count()==8
+  page.wait_for_function("""() => {
+   const logos=[...document.querySelectorAll('#p8TournamentCatalog button[aria-label] img')];
+   return logos.length===8&&logos.every(i=>i.src.startsWith('data:image/webp;base64,')&&i.complete&&i.naturalWidth===420);
+  }""")
+  assert page.evaluate("Object.keys(window.Play80TournamentArt).length")==47
+
   for game in ['temple','candy','subway','coinrun']:
    page.locator('[data-tour-choice="'+game+'"]').click()
    assert page.locator('#p8TourDetail' if False else '#p8TournamentDetail').is_visible()
@@ -73,6 +79,7 @@ try:
    if game=='candy':
     tiles=page.locator('#p8SkillCandy button')
     assert tiles.count()==64
+    assert tiles.first.evaluate("e=>getComputedStyle(e).backgroundImage.startsWith('url(\\\"data:image/webp')")
     assert page.locator('#p8CandyGoal').is_visible()
     pair=page.evaluate("""() => {
       const shapes=Array.from(document.querySelectorAll('#p8SkillCandy button'),b=>b.textContent);
@@ -119,6 +126,7 @@ try:
     page.emulate_media(reduced_motion='no-preference')
    else:
     assert page.locator('#p8SkillCanvas').is_visible()
+    page.wait_for_function("game=>document.getElementById('p8SkillCanvas').dataset.royalSprite===game",arg=game)
     page.wait_for_function("document.getElementById('p8SkillScore').textContent !== 'Score: 0'")
     page.locator('#p8RunnerPause').click()
     assert page.locator('#p8RunnerPause').inner_text()=='আবার চালু'
@@ -141,6 +149,7 @@ try:
   assert page.locator('#p8LocalMemoryGrid button').count()==16
   page.locator('#p8LocalMemoryGrid button').first.click()
   assert page.locator('#p8LocalMemoryGrid .show').count()==1
+  page.locator('#p8LocalMemoryGrid .show[data-royal-symbol]').wait_for(state='visible')
   page.locator('#p8PracticeBack').click()
   assert page.locator('#p8TournamentDetail').is_visible()
   assert preview_calls==[],'Preview must not join or debit a tournament'
@@ -190,6 +199,7 @@ try:
   assert page.locator('#p8RulesOverlay').is_visible(),'Rules are before game'
   page.locator('#p8RulesAccept').click()
   assert page.locator('#p8BubbleCanvas').is_visible(),'Real aimable bubble cannon canvas'
+  page.wait_for_function("document.getElementById('p8BubbleCanvas').dataset.royalCannon==='ready'")
   assert page.locator('#p8BubbleSwap').count()==0,'No separate swap button'
   assert page.locator('#p8BubbleBomb').is_visible()
   canvas=page.locator('#p8BubbleCanvas')
@@ -244,6 +254,7 @@ try:
   assert page.locator('#p8PracticeGrid .blockPreview').count()>0,'Valid drag preview'
   page.mouse.up()
   assert page.locator('#p8PracticeGrid .blockFilled').count()>0,'Dragging a shaped piece fills cells'
+  assert page.locator('#p8PracticeGrid .blockFilled[data-royal-block]').count()>0
   assert page.locator('#p8PracticeScore').inner_text()!='Score: 0'
   page.locator('#p8PracticeBack').click()
   page.locator('#p8TourBack').click()
