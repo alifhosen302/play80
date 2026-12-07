@@ -111,8 +111,12 @@ jobs:
           changed = subprocess.check_output(['git','diff','--name-only','-z',baseline,'HEAD']).decode().split('\0')
           # The shared account module changed for Web only; Android receives the compatible patch through its existing support style module.
           web_support_source = 'assets/play80_online.js'
-          if subprocess.check_output(['git','rev-parse','HEAD:'+web_support_source],text=True).strip() == '5a11d3e96ad9bb178f84a981a0cec2f245abca71':
+          if subprocess.check_output(['git','rev-parse','HEAD:'+web_support_source],text=True).strip() == 'd9bdd338b125ed879936d02f0a08ce6a27138c63':
               allowed.add(web_support_source)
+          # Exact additive receipt RPC migration, existing shell contracts retained.
+          receipts_migration = 'supabase/migrations/20261207235000_play80_support_read_receipts.sql'
+          if subprocess.check_output(['git','rev-parse','HEAD:'+receipts_migration],text=True).strip() == '57cbd3d5fc024ae98b97086c016dca60ed140465':
+              allowed.add(receipts_migration)
           # This additive server migration retains the installed shell's RPC contract.
           quote_migration = 'supabase/migrations/20261205063000_show_reel_quotes.sql'
           if hashlib.sha256((root/quote_migration).read_bytes()).hexdigest() == '38ce0709c5c1ea78c9eaeed0646e0da730a328691fd4dfc16ca0f77b9f26f4f0':
