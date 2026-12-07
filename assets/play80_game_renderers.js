@@ -1,7 +1,7 @@
 /* Signed visual renderers. No wagers, scoring, network, persistence or settlement. */
 (function(root){
 'use strict';
-function drawWheel(canvas,wheelValues,wheelColors,wheelStake){const ctx=canvas.getContext('2d'),w=canvas.width,c=w/2,r=c-3;ctx.clearRect(0,0,w,w);const step=Math.PI*2/wheelValues.length;ctx.textAlign='center';ctx.textBaseline='middle';wheelValues.forEach((v,i)=>{const start=-Math.PI/2+i*step,end=start+step;ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,start,end);ctx.closePath();ctx.fillStyle=wheelColors[i];ctx.fill();ctx.strokeStyle='#f8edffc7';ctx.lineWidth=4;ctx.stroke();ctx.save();ctx.translate(c,c);ctx.rotate(start+step/2);ctx.fillStyle='#fff';ctx.font='900 '+(wheelStake>=1000?'27':'32')+'px system-ui';ctx.shadowColor='#000b';ctx.shadowBlur=3;ctx.fillText(v===0?'💣':Number(v*wheelStake).toLocaleString('en-US'),r*.67,0);ctx.restore()});ctx.beginPath();ctx.arc(c,c,r,0,7);ctx.strokeStyle='#f7d8ff';ctx.lineWidth=10;ctx.stroke()}
+function drawWheel(canvas,wheelValues,wheelColors,wheelStake){const ctx=canvas.getContext('2d'),w=canvas.width,c=w/2,r=c-3;ctx.clearRect(0,0,w,w);const step=Math.PI*2/wheelValues.length;ctx.textAlign='center';ctx.textBaseline='middle';wheelValues.forEach((v,i)=>{const start=-Math.PI/2+i*step,end=start+step;ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,start,end);ctx.closePath();ctx.fillStyle=wheelColors[i];ctx.fill();ctx.strokeStyle='#f8edffc7';ctx.lineWidth=4;ctx.stroke();ctx.save();ctx.translate(c,c);ctx.rotate(start+step/2);ctx.fillStyle='#fff';ctx.font='900 '+(wheelStake>=1000?'27':'32')+'px system-ui';ctx.shadowColor='#000b';ctx.shadowBlur=3;ctx.fillText(v===0?'💣':String(v)+'×',r*.67,0);ctx.restore()});ctx.beginPath();ctx.arc(c,c,r,0,7);ctx.strokeStyle='#f7d8ff';ctx.lineWidth=10;ctx.stroke()}
 function createDice(el,pipPositions){
  const faces3=[['front',1],['back',6],['right',3],['left',4],['top',2],['bottom',5]];
  faces3.forEach(([side,n])=>{const face=document.createElement('div');face.className='diceFace '+side;pipPositions[n].forEach(([x,y])=>{const dot=document.createElement('span');dot.className='pip';dot.style.left='calc('+x+'% - 8.5px)';dot.style.top='calc('+y+'% - 8.5px)';face.append(dot)});el.append(face)});
@@ -286,10 +286,22 @@ function installSpinTime(){
  const screen=document.getElementById('screen-wheel'),wheel=document.getElementById('wheelRot');
  const result=document.getElementById('wheelResult'),header=document.getElementById('headerCoins');
  if(!screen||!wheel||!result||!header)return;
- const options=[...screen.querySelectorAll('[data-stake]')],center=screen.querySelector('.wheelCenter');
+ const center=screen.querySelector('.wheelCenter'),picker=screen.querySelector('#boardPicker');
+ if(!picker)return;
+ const legacy=screen.querySelector('#spinBtn');if(legacy)legacy.hidden=true;
+ picker.replaceChildren();picker.className='p8-spin-stake-panel';
+ const title=document.createElement('label');title.htmlFor='p8SpinStake';title.textContent='বেটের পরিমাণ';
+ const input=document.createElement('input');input.id='p8SpinStake';input.type='number';input.min='1';input.max='1000';input.step='1';input.inputMode='numeric';input.value='10';input.setAttribute('aria-label','বেটের পরিমাণ');
+ const presets=document.createElement('div');presets.className='p8-spin-presets';
+ const options=[1,5,10,20,50,100,200,500,1000].map(n=>{const b=document.createElement('button');b.type='button';b.className='boardBtn';b.dataset.spinAmount=n;b.textContent=n.toLocaleString('bn-BD');presets.append(b);return b;});
+ const bet=document.createElement('button');bet.type='button';bet.id='p8SpinConfirm';bet.className='action';bet.textContent='বেট ধরুন';
+ picker.append(title,input,presets,bet);
+ const headline=screen.querySelector('.eyebrow');if(headline)headline.textContent='SPIN TIME · MULTIPLIERS';
+ const values=[0,5,1,0,5,1,0,5,1,0,1,0],colors=values.map(v=>v===5?'#713bcc':v===1?'#239786':'#b54061');
+ drawWheel(document.getElementById('wheelCanvas'),values,colors,1);
  const snapshot=document.createElement('span');snapshot.id='spinTimeBalance';header.after(snapshot);
  const css=document.createElement('style');
- css.textContent='#spinTimeBalance,#screen-wheel #spinBtn{display:none!important}body[data-play80-screen="wheel"][data-timed-spin] #headerCoins{display:none!important}body[data-play80-screen="wheel"][data-timed-spin] #spinTimeBalance{display:inline!important}#wheelRot{transition:none!important;will-change:transform}#screen-wheel .boardBtn:disabled{pointer-events:none}';
+ css.textContent='#spinTimeBalance,#screen-wheel #spinBtn{display:none!important}body[data-play80-screen="wheel"][data-timed-spin] #headerCoins{display:none!important}body[data-play80-screen="wheel"][data-timed-spin] #spinTimeBalance{display:inline!important}#wheelRot{transition:none!important;will-change:transform}#screen-wheel .boardBtn:disabled{pointer-events:none}#screen-wheel .p8-spin-stake-panel{display:grid;gap:8px;padding:12px;border:1px solid #8a6bab;border-radius:14px;background:linear-gradient(145deg,#302049,#17172d);margin:10px 0}#screen-wheel .p8-spin-stake-panel label{color:#ffe4a7;font-weight:700;font-size:14px}#p8SpinStake{width:100%;box-sizing:border-box;min-height:44px;padding:9px 12px;border:1px solid #796098;border-radius:10px;background:#151329;color:#fff;font-size:17px}#screen-wheel .p8-spin-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#screen-wheel .p8-spin-presets .boardBtn{width:100%;min-width:0;min-height:36px;padding:6px;font-size:14px}#p8SpinConfirm{width:100%;margin:0;min-height:46px;background:linear-gradient(135deg,#874cdb,#6028b1);color:#fff;border:1px solid #c89bf8;border-radius:12px;font-weight:800}';
  document.head.append(css);
  screen.querySelectorAll('.ruleStats strong').forEach((el,i)=>el.textContent=['60%','5%','35%'][i]);
  const amount=n=>Number(n).toLocaleString('bn-BD');
@@ -297,7 +309,7 @@ function installSpinTime(){
  function active(){return !document.hidden&&document.body.dataset.play80Screen==='wheel';}
  function present(){
    const left=Math.max(0,until-performance.now()),open=row?.phase==='bet'&&left>0;
-   for(const btn of options)btn.disabled=!open||busy||row.stake>0;
+   const locked=!open||busy||row.stake>0;input.disabled=locked;bet.disabled=locked||!Number.isInteger(Number(input.value))||Number(input.value)<1||Number(input.value)>1000;for(const btn of options){btn.disabled=locked;btn.classList.toggle('selected',Number(btn.dataset.spinAmount)===Number(input.value));}bet.textContent=row?.stake?'বেট গৃহীত · '+amount(row.stake):'বেট ধরুন';
    if(row?.phase==='bet')center.textContent=open?Math.ceil(left/1000)+' সেঃ':'…';
  }
  function stop(){
@@ -331,14 +343,11 @@ function installSpinTime(){
      const before=row;row=r;until=performance.now()+Number(r.ms);
      snapshot.textContent=amount(r.balance);document.body.dataset.timedSpin='';
      if(r.stake&&r.stake!==before?.stake){
-       const values=[0,5,1,0,5,1,0,5,1,0,1,0];
-       const colors=values.map(v=>v===5?'#713bcc':v===1?'#239786':'#b54061');
-       drawWheel(document.getElementById('wheelCanvas'),values,colors,r.stake);
-       for(const btn of options)btn.classList.toggle('selected',Number(btn.dataset.stake)===r.stake);
+       input.value=String(r.stake);
      }
      if(action==='bet'||(r.phase==='result'&&r.stake>0))void cloud.reloadAccount().catch(()=>{});
      if(r.phase==='bet'){
-       result.className='result';result.textContent=r.stake?'বেট গৃহীত · কর্তন '+amount(r.stake)+' কয়েন':'বেট দিতে কয়েনের পরিমাণে চাপুন';
+       result.className='result';result.textContent=r.stake?'বেট গৃহীত · কর্তন '+amount(r.stake)+' কয়েন':'পরিমাণ নির্বাচন করে বেট ধরুন চাপুন';
        schedule('read',Number(r.ms)+25);
      }else if(r.phase==='spin'){
        if(before?.phase!=='spin'||before.id!==r.id)spin(r);
@@ -357,14 +366,9 @@ function installSpinTime(){
      if(version===epoch){result.textContent=error.message||'সংযোগ আবার যাচাই হচ্ছে';schedule('read',650);}
    }finally{if(version===epoch){busy=false;present();}}
  }
- for(const btn of options){
-   btn.addEventListener('click',event=>{
-     if(!active())return;
-     if(!row||busy||row.phase!=='bet'||row.stake||performance.now()>=until){event.stopImmediatePropagation();return;}
-     // Keep the installed stake selector's wheel artwork; its text is replaced by the receipt.
-     void sync('bet',Number(btn.dataset.stake));
-   },true);
- }
+ for(const btn of options)btn.addEventListener('click',()=>{input.value=btn.dataset.spinAmount;present();});
+ input.addEventListener('input',present);
+ bet.addEventListener('click',()=>{const n=Number(input.value);if(!active()||busy||row?.phase!=='bet'||row.stake||performance.now()>=until||!Number.isInteger(n)||n<1||n>1000)return;void sync('bet',n);});
  function enter(){stop();if(active()){center.textContent='…';result.textContent='রাউন্ড লোড হচ্ছে…';present();void sync('read');}}
  document.addEventListener('play80:screen-changed',enter);document.addEventListener('visibilitychange',enter);
  setInterval(()=>{if(active()){if(account&&root.Play80Cloud?.user?.()?.id!==account)enter();else present();}},100);

@@ -8,7 +8,7 @@ const plane=element(),curve=element();api.flightDraw(plane,curve,0);assert.equal
 api.flightDraw(plane,curve,1);assert.equal(plane.style.left,'75%');assert.equal(plane.style.bottom,'76%');
 const history=element();api.drawHistory(history,[{cents:123},{cents:200}]);assert.deepEqual(history.children.map(x=>x.textContent),['1.23×','2.00×']);
 const face=api.makeLudoCubeFace('top',2,{2:[1,9]});assert.equal(face.children.length,9);assert.equal(face.children.filter(x=>x.className==='cubePip').length,2);
-const labels=[];const ctx=new Proxy({fillText(text){labels.push(text)}},{get(t,k){return k in t?t[k]:()=>{}},set(t,k,v){t[k]=v;return true}});api.drawWheel({width:300,getContext(){return ctx}},[0,2],['#000','#fff'],100);assert.deepEqual(labels,['💣','200']);
+const labels=[];const ctx=new Proxy({fillText(text){labels.push(text)}},{get(t,k){return k in t?t[k]:()=>{}},set(t,k,v){t[k]=v;return true}});api.drawWheel({width:300,getContext(){return ctx}},[0,2],['#000','#fff'],100);assert.deepEqual(labels,['💣','2×']);labels.length=0;api.drawWheel({width:300,getContext(){return ctx}},[0,1,5],['#000','#fff','#fff'],999);assert.deepEqual(labels,['💣','1×','5×']);
 console.log('Signed visual game renderers passed');
 
 const holder=element();api.renderLudoFinished(holder,[{seat:0,done:2},{seat:2,done:0}]);assert.equal(holder.children[0].className,'ludoFinishedCount f0 hasFinished');assert.equal(holder.children[0].children[0].textContent,'🏠2');assert.equal(holder.children[1].children[0].textContent,'');
