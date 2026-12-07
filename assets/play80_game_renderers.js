@@ -384,64 +384,95 @@ if(typeof module==='object'&&module.exports)module.exports=api;else {
 }
 })(globalThis);
 
-/* Scratch Path v1 — versioned server-controlled virtual-coin demonstration.
- * The mandatory English entry gate is retained. Legacy tickets resume under their original rules.
- */
+/* Scratch Path v1 — bridge the bundled IIFE through its exported wallet and screen events. */
 (function(){
 'use strict';
 if(typeof window==='undefined'||typeof document==='undefined')return;
 function install(){
- if(typeof window.openCompatibleOrchard!=='function'||typeof newDemoRoundId!=='function')return;
- const original=window.openCompatibleOrchard;
- window.openCompatibleOrchard=function(view){
-  if(view.game!=='scratch')return original.apply(this,arguments);
-  const visit=newDemoRoundId(),cloud=window.Play80Cloud,uid=cloud?.user?.()?.id;
-  const active=()=>screen==='arcade'&&arc===view&&cloud?.user?.()?.id===uid;
-  const rates=[130,170,230,320,500],cells=[];
-  let state=null,busy=false,ready=false,startKey=null;
-  arPlay.classList.remove('forestArena');
-  arPlay.innerHTML='<div class="ticketFace p8ScratchPath"><strong>Scratch Cards</strong><small id="p8ScratchNotice">Virtual coins only. Loading round…</small><div class="ticketCells"></div></div>';
-  arActions.innerHTML='<label>বেটের কয়েন <input type="number" min="1" max="1000000" step="1" value="10" inputmode="numeric"></label><button type="button" data-scratch="start">বেট দিন</button><button type="button" data-scratch="cash" hidden>ক্যাশ আউট</button><button type="button" data-scratch="retry" hidden>আবার চেষ্টা করুন</button><div class="cupStakeChips"></div>';
-  const board=arPlay.querySelector('.ticketCells'),notice=arPlay.querySelector('#p8ScratchNotice'),input=arActions.querySelector('input'),start=arActions.querySelector('[data-scratch=start]'),cash=arActions.querySelector('[data-scratch=cash]'),retry=arActions.querySelector('[data-scratch=retry]'),chips=arActions.querySelector('.cupStakeChips');
-  board.style.gridTemplateColumns='auto repeat(5,minmax(0,1fr))';
-  for(let row=4;row>=0;row--){
-   const label=document.createElement('strong');label.textContent=(rates[row]/100).toFixed(2)+'×';board.append(label);
-   for(let col=0;col<5;col++){
-    const b=document.createElement('button');b.type='button';b.textContent='✧';b.dataset.scratchRow=row;b.setAttribute('aria-label','Row '+(row+1)+', column '+(col+1));b.onclick=()=>{if(ready&&!busy&&state?.id&&state.paid===null&&state.picks.length===row)void send('pick',col);};cells[row*5+col]=b;board.append(b);
-   }
+ const original=window.play80Orchard;if(typeof original!=='function')return;
+ const screen=document.getElementById('screen-arcade'),play=document.getElementById('arcadePlay'),actions=document.getElementById('arcadeActions'),status=document.getElementById('arcadeStatus');
+ if(!screen||!play||!actions||!status)return;
+ const rates=[130,170,230,320,500];
+ const uuid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);};
+ const onScratch=()=>document.body.dataset.play80Screen==='arcade'&&screen.dataset.table==='scratch';
+ let ctx=null;
+ const active=v=>ctx===v&&onScratch()&&window.Play80Cloud?.user?.()?.id===v.uid;
+ function makeContext(){return {visit:uuid(),uid:window.Play80Cloud?.user?.()?.id,mode:'checking',pending:null,mounted:false};}
+ function text(tag,value,cls){const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;}
+ const css=text('style',`
+ #screen-arcade[data-table="scratch"] .p8-scratch-loading{min-height:100px}
+ #screen-arcade[data-table="scratch"] .p8ScratchPath{box-sizing:border-box;width:100%;padding:14px 9px;border:1px solid #bda063;border-radius:18px;background:radial-gradient(ellipse at top,#4a3067,#17152f 70%);box-shadow:inset 0 0 25px #ac7de31a,0 8px 24px #08061280;color:#f5dfaf}
+ .p8ScratchPath h2{font-size:clamp(19px,5.6vw,28px);text-align:center;margin:0 0 6px;color:#ffe3a0}
+ .p8ScratchPath .p8ScratchStep{text-align:center;font-size:12px;color:#e1c9ef;margin:0 0 12px;min-height:16px}
+ .p8ScratchPath .p8ScratchRows{display:grid;gap:7px}
+ .p8ScratchPath .p8ScratchRow{display:grid;grid-template-columns:clamp(43px,13vw,65px) repeat(5,minmax(0,1fr));align-items:center;gap:4px;padding:5px;border:1px solid transparent;border-radius:10px;opacity:.38}
+ .p8ScratchPath .p8ScratchRow.is-active{opacity:1;border-color:#f7cf76;background:#8d61ba40;box-shadow:0 0 14px #f5cb7060}
+ .p8ScratchPath .p8ScratchRow.is-complete{opacity:.84}
+ .p8ScratchPath .p8ScratchRow strong{font-size:clamp(12px,3.7vw,18px);color:#ffdd90;text-align:center;white-space:nowrap}
+ .p8ScratchPath .p8ScratchRow button{min-width:0;width:100%;aspect-ratio:.9;min-height:35px;height:auto;padding:0!important;margin:0!important;border:1px solid #9a75ca!important;border-radius:8px;background:linear-gradient(140deg,#553983,#251d43)!important;color:#e6d2ff!important;font-size:clamp(16px,5vw,24px);box-shadow:inset 0 0 9px #b794e233}
+ .p8ScratchPath .p8ScratchRow.is-active button:not(:disabled){border-color:#ffda84!important;background:linear-gradient(140deg,#9870cb,#54327d)!important;box-shadow:0 0 10px #e6bd5d55}
+ .p8ScratchPath .p8ScratchRow button:disabled{cursor:default;opacity:1}
+ .p8ScratchPath .p8ScratchRow button.opened{background:linear-gradient(135deg,#584030,#31223e)!important;border-color:#e6b95f!important}
+ #arcadeActions.p8ScratchActions{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+ #arcadeActions.p8ScratchActions label{min-width:0;display:grid;gap:4px}
+ #arcadeActions.p8ScratchActions input{width:100%;min-width:0;box-sizing:border-box}
+ #arcadeActions.p8ScratchActions .cupStakeChips,#arcadeActions.p8ScratchActions [data-scratch="cash"],#arcadeActions.p8ScratchActions [data-scratch="retry"]{grid-column:1/-1}
+ #arcadeActions.p8ScratchActions [hidden]{display:none!important}
+ #screen-arcade[data-table="scratch"] .p8ScratchPath .p8ScratchRow button:focus-visible{outline:2px solid #ffe29c}
+ `);
+ document.head.append(css);
+ function mount(v,initial){
+  if(!active(v)||v.mounted)return;v.mounted=true;v.mode='path';
+  let state=initial,busy=false,ready=!!initial,startKey=null;const cells=[],rows=[];
+  play.classList.remove('forestArena');play.replaceChildren();
+  const panel=text('div','','p8ScratchPath'),title=text('h2','Scratch Cards'),notice=text('p','','p8ScratchStep'),board=text('div','','p8ScratchRows');
+  panel.append(title,notice,board);play.append(panel);
+  actions.replaceChildren();actions.classList.add('p8ScratchActions');
+  const label=text('label','বেটের কয়েন'),input=text('input','');input.type='number';input.min='1';input.max='1000000';input.step='1';input.value='10';input.inputMode='numeric';label.append(input);
+  const button=(value,kind)=>{const b=text('button',value);b.type='button';b.dataset.scratch=kind;return b;};
+  const start=button('বেট দিন','start'),cash=button('ক্যাশ আউট','cash'),retry=button('আবার চেষ্টা করুন','retry'),chips=text('div','','cupStakeChips');
+  actions.append(label,start,cash,retry,chips);retry.hidden=ready;
+  for(let row=0;row<5;row++){
+   const line=text('div','','p8ScratchRow');line.dataset.scratchRow=row;line.append(text('strong',(rates[row]/100).toFixed(2)+'×'));board.append(line);rows.push(line);
+   for(let col=0;col<5;col++){const b=text('button','✧');b.type='button';b.dataset.scratchCell=col;b.setAttribute('aria-label','Row '+(row+1)+', column '+(col+1));b.onclick=()=>{if(!busy&&ready&&state?.id&&state.paid===null&&state.picks.length===row)void send('pick',col);};cells.push(b);line.append(b);}
   }
-  for(const n of [1,2,10,20,50,100,200,500,1000]){
-   const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{if(!start.disabled){input.value=n;paint();}};chips.append(b);
-  }
+  for(const n of [1,2,10,20,50,100,200,500,1000]){const b=text('button',String(n));b.type='button';b.onclick=()=>{input.value=n;paint();};chips.append(b);}
   function paint(){
    const live=!!state?.id&&state.paid===null,depth=state?.picks?.length||0;
-   start.disabled=busy||!ready;start.hidden=input.parentElement.hidden=live;input.disabled=busy||!ready;chips.hidden=live;
+   label.hidden=start.hidden=chips.hidden=live;start.disabled=busy||!ready;input.disabled=busy||!ready;
+   cash.hidden=!(live&&depth>0);cash.disabled=busy||!ready;if(!cash.hidden)cash.textContent='ক্যাশ আউট · '+Math.floor(state.stake*rates[depth-1]/100)+' কয়েন';
    for(const b of chips.children){b.disabled=busy||!ready;b.setAttribute('aria-pressed',String(Number(b.textContent)===Number(input.value)));}
-   cash.hidden=!(live&&depth>0);cash.disabled=busy||!ready;
-   if(!cash.hidden)cash.textContent='ক্যাশ আউট · '+Math.floor(state.stake*rates[depth-1]/100)+' কয়েন';
-   cells.forEach((b,i)=>{const row=Math.floor(i/5),sym=state?.symbols?.[i];b.disabled=busy||!ready||!live||row!==depth;b.textContent=sym==='star'?'⭐':sym==='bomb'?'💣':'✧';b.classList.toggle('opened',!!sym);b.style.opacity=sym||live&&row===depth?'1':'.38';});
-   if(state)notice.textContent=live&&state.scripted?'CURRENT ROUND: scripted loss, every cell is a bomb. Virtual coins only.':state.intro_remaining>0?'Scripted loss rounds remaining before random play: '+state.intro_remaining+'. Virtual coins only.':'Random play: one star per row, four bombs. Virtual coins only.';
+   rows.forEach((line,row)=>{line.classList.toggle('is-active',live&&row===depth);line.classList.toggle('is-complete',row<depth);});
+   cells.forEach((b,i)=>{const row=Math.floor(i/5),sym=state?.symbols?.[i];b.disabled=busy||!ready||!live||row!==depth;b.textContent=sym==='star'?'⭐':sym==='bomb'?'💣':'✧';b.classList.toggle('opened',!!sym);});
+   notice.textContent=live?'সারি '+(depth+1)+' · একটি ঘর নির্বাচন করুন':!ready?'বোর্ড লোড হচ্ছে…':state?.id&&state.paid===0?'রাউন্ড শেষ': 'বেট দিয়ে প্রথম সারি শুরু করুন';
   }
   async function send(action,col=null){
-   if(!active()||busy)return;
-   const stake=Number(input.value);
-   if(action==='start'&&(!Number.isSafeInteger(stake)||stake<1||stake>1000000)){arHelp('১ থেকে ১০,০০,০০০ এর মধ্যে পূর্ণসংখ্যা লিখুন।');return;}
-   if(action==='start'&&!startKey)startKey=newDemoRoundId();
-   busy=true;retry.hidden=true;paint();
-   try{
-    if(!uid||!cloud?.rpc)throw Error('প্রথমে লগইন করুন।');
-    const row=await cloud.rpc('play80_scratch_path',{p_visit:visit,p_action:action,p_id:action==='start'?startKey:state?.id||null,p_stake:action==='start'?stake:null,p_step:state?.picks?.length||0,p_cell:col,p_intro_ack:action==='start'});
-    if(!active())return;
-    if(row.legacy_game){arHelp('পুরোনো টিকিটটি শেষ করে আবার গেমে প্রবেশ করুন।');openOrchard(view,row.legacy_game==='scratch');return;}
-    if(!Array.isArray(row.picks)||!Number.isInteger(row.intro_remaining))throw Error('Invalid round response');
-    state=row;startKey=null;ready=true;
-    arHelp(!row.id?'':row.paid===null?'বেট · '+row.stake+' কয়েন':row.paid>0?'ওয়ালেটে যোগ হয়েছে '+row.paid+' কয়েন':'বেট হারিয়েছেন');
-    void cloud.reloadAccount().catch(()=>{});
-   }catch(e){if(active()){ready=false;retry.hidden=false;arHelp(e.message||'সংযোগ যাচাই করুন।');}}
-   finally{busy=false;if(active())paint();}
+   if(!active(v)||busy)return;const stake=Number(input.value);
+   if(action==='start'&&(!Number.isSafeInteger(stake)||stake<1||stake>1000000)){status.textContent='সঠিক পরিমাণ লিখুন।';return;}
+   if(action==='start'&&!startKey)startKey=uuid();busy=true;retry.hidden=true;paint();
+   try{const cloud=window.Play80Cloud;const row=await cloud.rpc('play80_scratch_path',{p_visit:v.visit,p_action:action,p_id:action==='start'?startKey:state?.id||null,p_stake:action==='start'?stake:null,p_step:state?.picks?.length||0,p_cell:col,p_intro_ack:action==='start'});
+    if(!active(v))return;if(row.legacy_game||!Array.isArray(row.picks)||!Number.isInteger(row.intro_remaining))throw Error('Round response not ready');
+    state=row;ready=true;startKey=null;status.textContent=!row.id?'বেট দিয়ে শুরু করুন':row.paid===null?'বেট · '+row.stake+' কয়েন':row.paid>0?'ফেরত '+row.paid+' কয়েন':'বেট হারিয়েছেন';void cloud.reloadAccount().catch(()=>{});
+   }catch(e){if(active(v)){ready=false;retry.hidden=false;status.textContent=e.message||'সংযোগ যাচাই করুন।';}}
+   finally{busy=false;if(active(v))paint();}
   }
   start.onclick=()=>void send('start');cash.onclick=()=>void send('cash');retry.onclick=()=>void send(startKey?'start':'read');input.oninput=paint;
-  paint();void send('read');
+  status.textContent=state?.id?'বেট · '+state.stake+' কয়েন':'বেট দিয়ে শুরু করুন';paint();
+ }
+ document.addEventListener('play80:screen-changed',()=>{actions.classList.remove('p8ScratchActions');ctx=onScratch()?makeContext():null;});
+ window.play80Orchard=async function(payload){
+  if(!onScratch()||!['scratch','scratch25'].includes(payload?.p_game))return original.apply(this,arguments);
+  const v=ctx||(ctx=makeContext());
+  if(payload.p_action!=='read'){if(v.mode==='legacy')return original.apply(this,arguments);throw Error('Use the active Scratch Path board');}
+  if(v.mode==='legacy')return original.apply(this,arguments);
+  if(!v.pending)v.pending=Promise.resolve().then(()=>window.Play80Cloud.rpc('play80_scratch_path',{p_visit:v.visit,p_action:'read'})).then(row=>{
+   if(row.legacy_game){v.mode='legacy';return row;}v.mode='path';return row;
+  }).catch(error=>{v.mode='path';return null;});
+  const row=await v.pending;if(!active(v))throw Error('View closed');
+  if(v.mode==='legacy')return original.apply(this,arguments);
+  // Both bundled legacy read calls finish in microtasks before this task mounts the replacement.
+  setTimeout(()=>mount(v,row),0);
+  return {id:null,paid:null,picks:[],symbols:{},balance:row?.balance,held_balance:row?.held_balance};
  };
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();

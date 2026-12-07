@@ -377,13 +377,15 @@ try:
     document.dispatchEvent(new CustomEvent('play80:screen-changed',{detail:'wheel'}));
   }""")
   assert page.locator('#spinBtn').is_hidden()
-  page.locator('#screen-wheel [data-stake="1000"]').click()
+  page.locator('#screen-wheel [data-spin-amount="1000"]').click()
+  assert page.evaluate("spinCalls.filter(a=>a==='bet').length")==0
+  page.locator('#p8SpinConfirm').click()
   page.wait_for_function("spinTimeBalance.textContent==='৯,০০০'")
-  assert page.locator('#screen-wheel [data-stake="1000"]').is_disabled()
+  assert page.locator('#screen-wheel [data-spin-amount="1000"]').is_disabled()
   page.wait_for_function("wheelRot.getAnimations().length>0")
   assert page.locator('#spinTimeBalance').inner_text()=='৯,০০০'
   page.wait_for_function("wheelResult.textContent.includes('জমা') && spinTimeBalance.textContent==='১০,০০০'")
-  page.wait_for_selector('#screen-wheel [data-stake="1000"]:enabled')
+  page.wait_for_selector('#screen-wheel [data-spin-amount="1000"]:enabled')
   assert page.evaluate("spinCalls.filter(a=>a==='bet').length")==1
   page.evaluate("""() => {
     window.plinkoStarts=0;
@@ -413,12 +415,48 @@ try:
                        'picks':[],'symbols':None,'moves':[],'paid':None,'balance':50,'held_balance':0})
   page.unroute('**/rest/v1/rpc/play80_orchard')
   page.route('**/rest/v1/rpc/play80_orchard',grid_wallet)
-  for game,selector,cells in [('scratch','.ticketCells button',15),('scratch','.ticketCells button',25),('mines','.orchardGrid button',25)]:
-   page.locator('[data-main-tab="home"]').dispatch_event('click')
-   page.locator('[data-arcade="'+game+'"]').click()
-   page.locator('#p8RulesAccept').click()
-   page.wait_for_function("args => document.querySelectorAll(args[0]).length===args[1]",arg=[selector,cells])
-   pending_scratch[0]=False
+  # Exercise the actual bundled closure and its signed remote Scratch bridge.
+  page.evaluate("""() => {
+    let legacy=true,picks=[],paid=null,id=null,stake=0;
+    window.scratchCalls=[];window.Play80Cloud={user:()=>({id:'scratch-fixture'}),reloadAccount:async()=>{},
+      rpc:async(name,p)=>{
+        if(name!=='play80_scratch_path')throw Error(name);
+        scratchCalls.push(p.p_action);
+        if(legacy)return {legacy_game:'scratch',balance:50,held_balance:0};
+        if(p.p_action==='start'){id=p.p_id;stake=p.p_stake;picks=[];paid=null;}
+        if(p.p_action==='pick'){picks.push(p.p_cell);if(picks.length===2)paid=0;}
+        return {id,stake,picks,paid,intro_remaining:0,symbols:Object.fromEntries(picks.map((c,i)=>[i*5+c,i===0?'star':'bomb'])),balance:50,held_balance:0};
+      }};
+    window.endLegacyScratch=()=>{legacy=false;};
+  }""")
+  page.locator('[data-main-tab="home"]').dispatch_event('click')
+  page.locator('[data-arcade="scratch"]').click()
+  page.locator('#p8RulesAccept').click()
+  page.wait_for_function("document.querySelectorAll('.ticketCells button').length===15")
+  pending_scratch[0]=False
+  page.evaluate("endLegacyScratch()")
+  page.locator('[data-main-tab="home"]').dispatch_event('click')
+  page.locator('[data-arcade="scratch"]').click()
+  page.locator('#p8RulesAccept').click()
+  page.wait_for_selector('.p8ScratchPath')
+  assert page.locator('.p8ScratchRow button').count()==25
+  assert page.locator('.p8ScratchRow button:enabled').count()==0
+  page.locator('[data-scratch="start"]').click()
+  page.wait_for_selector('.p8ScratchRow[data-scratch-row="0"].is-active')
+  assert page.locator('.p8ScratchRow button:enabled').count()==5
+  assert page.locator('.p8ScratchRow[data-scratch-row="1"] button').first.is_disabled()
+  page.locator('.p8ScratchRow[data-scratch-row="0"] button').first.click()
+  page.wait_for_selector('.p8ScratchRow[data-scratch-row="1"].is-active')
+  assert page.locator('.p8ScratchRow[data-scratch-row="0"] button:enabled').count()==0
+  assert page.locator('[data-scratch="cash"]').is_visible()
+  page.locator('.p8ScratchRow[data-scratch-row="1"] button').first.click()
+  page.wait_for_selector('[data-scratch="start"]:visible')
+  assert page.locator('.p8ScratchRow button:enabled').count()==0
+  assert page.evaluate("scratchCalls.filter(x=>x==='pick').length")==2
+  page.locator('[data-main-tab="home"]').dispatch_event('click')
+  page.locator('[data-arcade="mines"]').click()
+  page.locator('#p8RulesAccept').click()
+  page.wait_for_function("document.querySelectorAll('.orchardGrid button').length===25")
   assert not errors,'Uncaught JS errors: '+str(errors)
   print('PASS: account-first PIN registration, no blank gap, authenticated-game gate, Bubble cannon/swap/bomb, 4 tournaments, computer bet entry and forfeit')
   browser.close()
