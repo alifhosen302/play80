@@ -106,6 +106,7 @@ Compatible game resource পরিবর্তনে স্বাক্ষরি
 ### বর্তমান Referral ও registration নীতি
 
 - সব অ্যাকাউন্টে Referral পেজ, স্থায়ী কোড এবং copy সুবিধা প্রযোজ্য। শুধু নতুন registration-এ ৫৮ কয়েন। কোডসহ নতুন অ্যাকাউন্টের প্রথম অনুমোদিত যোগ্য ১,০০০ বা ৫,০০০ demo coin deposit-এ referrer একবার যথাক্রমে ৫০০ বা ৩,০০০ পাবে। Bonus turnover ৩×, newest-first এবং server-side। মালিক Referral history দেখতে পারবেন। ৪ ডিসেম্বরের সাময়িক Referral বন্ধের নির্দেশ superseded।
+- ৭ ডিসেম্বর ২০২৬: একই profile mobile number একাধিক distinct account-এ গ্রহণযোগ্য; referral attribution confirmed unique user identity-ভিত্তিক, phone number-ভিত্তিক নয়। Case-insensitive unique username, email uniqueness, self-referral rejection ও একবারের award অপরিবর্তিত।
 
 ### Asset inventory and fair-play verification
 

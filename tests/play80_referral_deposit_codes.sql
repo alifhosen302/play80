@@ -8,7 +8,7 @@ begin
  assert (select required from private.play80_turnover_items where user_id=s)=174;
  initial_balance:=(select balance from public.demo_wallets where user_id=s);
  foreach tier in array array[1000,5000] loop
-  u:=gen_random_uuid();dep:=gen_random_uuid();phone:=case tier when 1000 then '09900000002' else '09900000003' end;
+  u:=gen_random_uuid();dep:=gen_random_uuid();phone:='09900000001'; -- distinct usernames/emails may share a phone
   insert into auth.users(id,email,email_confirmed_at,created_at,raw_app_meta_data,raw_user_meta_data,is_anonymous)
   values(u,u||'@example.invalid',now(),now(),'{"role":"player"}',jsonb_build_object('full_name','Referral player','address','Test address','phone_number',phone,'username','fixture_'||left(replace(u::text,'-',''),12),'play80_referral',replace(s::text,'-','')),false);
   assert (select referrer from private.play80_referral_deposits where new_player=u)=s;

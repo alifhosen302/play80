@@ -135,6 +135,10 @@ jobs:
               'CREATE OR REPLACE FUNCTION PUBLIC.PLAY80_SEND_SUPPORT_MESSAGE' in legacy_support_sql.upper() and
               not any(word in legacy_support_sql.upper() for word in ('DROP TABLE','DELETE FROM','TRUNCATE'))):
               allowed.add(legacy_support_migration)
+          # Account-identity referral change is server-side; installed RPC contracts are unchanged.
+          referral_identity = 'supabase/migrations/20261207035307_play80_referral_account_identity.sql'
+          if subprocess.check_output(['git','rev-parse','HEAD:'+referral_identity],text=True).strip() == '0baa0b3479786d26251f28dca3b697595ee4cdf0':
+              allowed.add(referral_identity)
           # Reviewed removal of the manual refresh UI and native callback. None of
           # these files ship in the remote package; the 1238 auto-loader contract is unchanged.
           auto_only = {"assets/play80_online.js":"1c9a8ed08bbad96b41335f699539c8a7bf5ee7dc","android/MainActivity.java":"a14463df3adff910979189375720eafff921377d","android/RemoteModuleLoader.java":"2a3c0cdaedb544dbe5a10948c97339679ae90d98"}
