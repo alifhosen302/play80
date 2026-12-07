@@ -143,6 +143,10 @@ jobs:
           scratch_path = 'supabase/migrations/20261207040956_play80_scratch_path_v1.sql'
           if subprocess.check_output(['git','rev-parse','HEAD:'+scratch_path],text=True).strip() == '05b0d661c636e3f66f9a45e080bb673697f24e7e':
               allowed.add(scratch_path)
+          # Timed Plinko is an additive API; exact shell compatibility is unchanged.
+          plinko_window = 'supabase/migrations/20261207041445_play80_plinko_window_v1.sql'
+          if subprocess.check_output(['git','rev-parse','HEAD:'+plinko_window],text=True).strip() == '3d65f2f815792d8a4e6244983702d6edd4495777':
+              allowed.add(plinko_window)
           # Reviewed removal of the manual refresh UI and native callback. None of
           # these files ship in the remote package; the 1238 auto-loader contract is unchanged.
           auto_only = {"assets/play80_online.js":"1c9a8ed08bbad96b41335f699539c8a7bf5ee7dc","android/MainActivity.java":"a14463df3adff910979189375720eafff921377d","android/RemoteModuleLoader.java":"2a3c0cdaedb544dbe5a10948c97339679ae90d98"}

@@ -442,3 +442,71 @@ function install(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
+
+/* Timed Plinko uses the existing approved board and server-controlled six-second window. */
+(function(){
+'use strict';
+if(typeof window==='undefined'||typeof document==='undefined')return;
+function install(){
+ if(typeof window.openPlinko!=='function')return;
+ window.openPlinko=function(view){
+ const pegs=document.getElementById('plinkoPegs'),bins=document.getElementById('plinkoBins'),ball=document.getElementById('fallingPegBall'),stakePanel=document.getElementById('tableStake');
+ const note=document.createElement('p');note.setAttribute('aria-live','polite');bins.after(note);
+ const rates=[5,2,0,1,2,0,1,5,1,0,2,1,0,2,5];
+ for(const rate of rates){const cell=document.createElement('div');cell.className='arcadePrize';cell.style.cssText='min-width:0;padding:3px 0;font-size:clamp(8px,2vw,12px)';cell.textContent=rate+'×';bins.append(cell);}
+ for(let row=0;row<14;row++)for(let right=0;right<=row;right++){
+  const peg=document.createElement('i');peg.style.cssText='position:absolute;width:5px;height:5px;border-radius:50%;background:#d5bcfa;transform:translate(-50%,-50%);left:'+((7.5+right-row/2)*100/15)+'%;top:'+((row+1)*100/15)+'%';pegs.append(peg);
+ }
+ const button=arButton('বেট দিন','start');arSetActions(button);
+ const cloud=window.Play80Cloud,uid=cloud?.user?.()?.id,active=()=>arc===view&&screen==='arcade'&&cloud?.user?.()?.id===uid;
+ let state=null,deadline=0,busy=false,retryAt=0,shown='',animation=null,timer=null;
+ const stop=()=>{clearTimeout(timer);animation?.cancel();document.removeEventListener('play80:screen-changed',onScreen);document.removeEventListener('visibilitychange',onVisibility);};
+ const onScreen=()=>{if(!active())stop();};
+ const onVisibility=()=>{if(active()&&!document.hidden&&!busy){clearTimeout(timer);void sync();tick();}};
+ function paint(){
+  const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));
+  const accepting=state?.phase==='bet'&&left>0&&state.stake==null&&!busy;
+  button.disabled=!accepting;
+  for(const el of stakePanel.querySelectorAll('input,button'))el.disabled=!accepting;
+  if(!state){note.textContent='রাউন্ড লোড হচ্ছে…';return;}
+  if(state.phase==='bet'){note.textContent=left?'বেটের সময় · '+left+' সেকেন্ড':'বেট বন্ধ · বল ছাড়া হচ্ছে…';button.textContent=state.stake==null?'বেট দিন':'বেট গ্রহণ হয়েছে · '+state.stake;}
+  else if(state.phase==='drop'){note.textContent='বল পড়ছে…';button.textContent='বেট বন্ধ';}
+  else if(state.phase==='result'){note.textContent=rates[state.slot]+'×'+(state.stake==null?' · কোনো বেট ছিল না':' · ফেরত '+state.reward+' কয়েন');button.textContent='পরবর্তী রাউন্ড';}
+ }
+ function show(r){
+  const key=r.round+':'+r.phase;if(shown===key)return;shown=key;
+  if(r.phase==='bet'){animation?.cancel();animation=null;bins.querySelector('.landed')?.classList.remove('landed');ball.style.left='50%';ball.style.top='0%';}
+  else if(r.phase==='drop'&&Number.isInteger(r.slot)){
+   const slot=r.slot;let right=0;const frames=[{left:'50%',top:'0%',offset:0}];
+   for(let row=0;row<14;row++){const current=7.5+right-row/2,remaining=14-row,goRight=slot-right===remaining||(slot>right&&Math.random()<(slot-right)/remaining),top=(row+1)*100/15;
+    frames.push({left:(current*100/15)+'%',top:'calc('+top+'% - 8px)',offset:(row+1)/15,easing:'cubic-bezier(.25,.08,.65,1)'});
+    frames.push({left:((current+(goRight?.33:-.33))*100/15)+'%',top:(top+1.5)+'%',offset:(row+1.42)/15,easing:'ease-in'});if(goRight)right++;
+   }
+   frames.push({left:((slot+.5)*100/15)+'%',top:'100%',offset:1});ball.style.left=frames.at(-1).left;ball.style.top='100%';
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){animation=ball.animate(frames,{duration:Math.max(0,Math.min(3200,Number(r.ms)||0))});}
+  }else if(r.phase==='result'&&Number.isInteger(r.slot)){
+   animation?.cancel();animation=null;ball.style.left=((r.slot+.5)*100/15)+'%';ball.style.top='100%';bins.querySelector('.landed')?.classList.remove('landed');bins.children[r.slot]?.classList.add('landed');
+  }
+ }
+ async function sync(bet=false){
+  if(!active()||busy)return;
+  if(bet&&(state?.phase!=='bet'||state.stake!=null||performance.now()>=deadline||!validTableStake()))return;
+  busy=true;paint();const started=performance.now();
+  try{
+   if(!uid||!cloud?.rpc)throw Error('আগে লগইন করুন');
+   const r=await cloud.rpc('play80_plinko_window',bet?{p_round:state.round,p_stake:view.stake}:{});
+   if(!active())return;
+   if(!r.round||!['bet','drop','result'].includes(r.phase)||!Number.isFinite(Number(r.ms)))throw Error('Invalid round response');
+   state=r;deadline=started+Math.max(0,Number(r.ms));retryAt=0;show(r);
+   arHelp(r.rejection|| (r.stake!=null&&r.phase==='bet'?'বেট গৃহীত · '+r.stake+' কয়েন':''));
+   if(bet||r.phase==='result')void cloud.reloadAccount().catch(()=>{});
+  }catch(e){if(active()){deadline=0;retryAt=performance.now()+1000;arHelp(e.message||'সংযোগ যাচাই করুন');}}
+  finally{busy=false;if(active())paint();}
+ }
+ view.placeTimedBet=()=>void sync(true);
+ function tick(){if(!active()){stop();return;}paint();if(!document.hidden&&!busy&&performance.now()>=deadline&&performance.now()>=retryAt)void sync();timer=setTimeout(tick,100);}
+ document.addEventListener('play80:screen-changed',onScreen);document.addEventListener('visibilitychange',onVisibility);tick();
+ };
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+})();
