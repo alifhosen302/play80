@@ -333,7 +333,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  * Polls the authoritative RPC while the support screen is visible. */
 (function(){
 'use strict';
-if(typeof document==='undefined'||!document.createElement)return;
+if(typeof window==='undefined'||typeof document==='undefined'||!document.createElement||typeof document.addEventListener!=='function'||!document.head)return;
 if(window.Play80SupportReceiptsInstalled)return;
 window.Play80SupportReceiptsInstalled=true;
 const byId=id=>document.getElementById(id);
