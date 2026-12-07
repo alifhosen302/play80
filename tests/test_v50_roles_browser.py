@@ -432,6 +432,10 @@ try:
   assert page.locator('[aria-label="PLAY80 আমন্ত্রণ লিংক"]').count()==0
   assert page.get_by_role('button',name='লিংক কপি করুন',exact=True).count()==0
   assert page.get_by_role('button',name='আমন্ত্রণ শেয়ার করুন',exact=True).count()==0
+  assert page.locator('#p8ReferralTierCatalog').get_by_role('heading',name='রেফারকারীর সুবিধা',exact=True).is_visible()
+  assert page.locator('#p8ReferralTierCatalog').get_by_role('heading',name='ডিপোজিটকারীর সুবিধা',exact=True).is_visible()
+  assert page.locator('#p8ReferralTierCatalog').get_by_text('৩,০০০ কয়েন',exact=True).is_visible()
+  assert page.locator('#p8ReferralTierCatalog').get_by_text('১,৫০,০০০ কয়েন',exact=True).is_visible()
   assert page.locator('.p8-referral-row').count()==2
   page.locator('.p8-referral-row').first.get_by_role('button',name='ক্লেইম',exact=True).click()
   page.wait_for_function("document.querySelectorAll('.p8-referral-row').length === 1")
@@ -440,8 +444,9 @@ try:
   page.locator('.footerNav [data-p8-footer="bonus"]').click()
   page.locator('#p8FirstCreditBonusRow').get_by_role('button',name='অফারের বিস্তারিত').click()
   offer=page.locator('#p8BonusOfferDialog')
-  assert offer.get_by_role('heading',name='5,000 BONUS COINS',exact=True).is_visible()
-  assert offer.get_by_text('TOTAL 6,000 COINS',exact=True).is_visible()
+  assert offer.get_by_role('heading',name='প্রথম ডিপোজিটের বিস্তারিত',exact=True).is_visible()
+  for value in ['৫,০০০ কয়েন','৬,০০০ কয়েন','১৮,০০০ কয়েন','২৫,০০০ কয়েন','৩০,০০০ কয়েন','১,৫০,০০০ কয়েন']:
+   assert offer.locator('#p8BonusDialogCatalog').get_by_text(value,exact=True).is_visible()
   page.evaluate('window.play80NativeBack()')
   assert offer.is_hidden()
   first_claimed[0]=True
