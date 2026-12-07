@@ -84,3 +84,24 @@ const api=Object.freeze({language:config.language==='bn'?'bn':'en',translate:tra
 if(typeof module==='object'&&module.exports)module.exports=api;
 else{root.Play80UILayout=api;applyStatic(document);}
 })(globalThis);
+
+/* Shell 1285: casino hardware Back returns to the Games list.
+ * The bundled handler still owns overlays, cancellation and game cleanup.
+ */
+(function(){
+'use strict';
+if(typeof window==='undefined'||typeof document==='undefined'||typeof window.play80NativeBack!=='function'||typeof play80NavStack==='undefined')return;
+const original=window.play80NativeBack;
+const casinoScreens=new Set(['arcade','crazyshow','wheel','dice','flight']);
+window.play80NativeBack=function(){
+ const before=document.body.dataset.play80Screen;
+ if(!casinoScreens.has(before))return original.apply(this,arguments);
+ const saved=play80NavStack.slice();
+ // The shell pops this stack only after its overlay and before-back checks.
+ play80NavStack.splice(0,play80NavStack.length,'home');
+ try{return original.apply(this,arguments);}
+ finally{
+  if(document.body.dataset.play80Screen===before)play80NavStack.splice(0,play80NavStack.length,...saved);
+ }
+};
+})();
