@@ -2,6 +2,7 @@
 import functools
 import http.server
 import json
+import hashlib
 import sys
 import threading
 from pathlib import Path
@@ -29,6 +30,11 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
                 page.route("**/play80-apk.json",lambda route:route.fulfill(json={"url":"https://github.com/alifhosen302/play80/releases/download/test/PLAY80.apk","sha256":"a"*64}))
                 page.goto(address,wait_until="load")
                 assert page.title().startswith("PLAY80")
+                assert "__PLAY80_BUILD_CODE__" not in page.locator("#p8BuildLabel").text_content()
+                script = page.locator('script[src*="play80_account_summary_styles.js"]')
+                expected = hashlib.sha256((output / "play80_account_summary_styles.js").read_bytes()).hexdigest()[:16]
+                assert script.get_attribute("src").endswith("?v=" + expected)
+                assert page.locator("#p8OwnerReferralReport").count() == 1
                 assert page.locator('link[rel="manifest"]').count()==1
                 assert page.locator('meta[name="description"]').count() == 1
                 assert page.locator('link[rel="icon"][sizes="192x192"]').count() == 1

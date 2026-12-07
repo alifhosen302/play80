@@ -12,7 +12,12 @@ self.addEventListener('fetch',event=>{
  }
  if(!['script','style','image','audio','font'].includes(request.destination))return;
  event.respondWith(caches.open(name).then(async cache=>{
-   const hit=await cache.match(request);if(hit)return hit;
-   const response=await fetch(request);if(response.ok)cache.put(request,response.clone());return response;
+   const executable=['script','style'].includes(request.destination);
+   if(!executable){const hit=await cache.match(request);if(hit)return hit;}
+   try{
+     const response=await fetch(request,{cache:executable?'no-cache':'default'});
+     if(response.ok)await cache.put(request,response.clone());
+     return response;
+   }catch(error){const hit=await cache.match(request);if(hit)return hit;throw error;}
  }));
 });

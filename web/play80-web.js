@@ -1,7 +1,7 @@
 (()=> {
   'use strict';
   if(location.protocol!=='https:'&&location.hostname!=='localhost')return;
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).catch(()=>{});
   if(!/Android/i.test(navigator.userAgent)||sessionStorage.getItem('play80.install.dismissed'))return;
   const pagesHost = location.hostname === 'play80.pages.dev' || location.hostname.endsWith('.play80.pages.dev');
   // GitHub Actions updates this manifest only after verifying the published APK.

@@ -67,7 +67,23 @@ index = target / "index.html"
 source = index.read_text(encoding="utf-8")
 source = re.sub(r"<title>[^<]*</title>", f"<title>{html.escape(title)}</title>", source, count=1)
 source = source.replace("</head>", "\n".join(tags) + "\n<script defer src=\"./play80-web.js\"></script>\n</head>", 1)
+# Version local script URLs by content. Old workers skip query-string requests.
+def version_script(match):
+    filename = match.group(2)
+    path = target / filename
+    if not path.is_file():
+        return match.group(0)
+    version = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+    return match.group(1) + filename + "?v=" + version + match.group(3)
+
+source = re.sub(r"""(<script\b[^>]*?\bsrc=["'])(?:\./)?([A-Za-z0-9_./-]+\.js)(["'])""",
+                version_script, source, flags=re.IGNORECASE)
+web_version = hashlib.sha256(source.encode()).hexdigest()[:10]
+source = source.replace("__PLAY80_BUILD_CODE__", "WEB-" + web_version)
 index.write_text(source, encoding="utf-8")
+(target / "_headers").write_text(
+    "/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n"
+    "/service-worker.js\n  Cache-Control: no-cache\n", encoding="utf-8")
 manifest = {"id":"./","name":"PLAY80","short_name":"PLAY80","start_url":"./",
             "scope":"./","display":"standalone","background_color":"#171122","theme_color":"#28163f",
             "icons":[{"src":"./play80-icon-192.png","sizes":"192x192","type":"image/png"},
