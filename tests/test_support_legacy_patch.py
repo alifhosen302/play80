@@ -28,8 +28,11 @@ html = """<!doctype html><html><head><meta name="viewport" content="width=device
     <button id="p8MyMessagesRefresh" type="button">রিফ্রেশ</button>
     <button id="p8RequestDeletion" type="button">অ্যাকাউন্ট মুছতে অনুরোধ</button>
   </div>
+<div id="p8OwnerInboxList"><div class="p8-chat-composer p8-owner-composer"><textarea aria-label="Owner reply"></textarea><div><label for="p8OwnerReplyScreenshot">ছবি সংযুক্ত করুন (ঐচ্ছিক)</label><input id="p8OwnerReplyScreenshot" type="file"><small>PIN, OTP বা ব্যক্তিগত তথ্য নয়।</small></div><button type="button">উত্তর পাঠান</button></div></div>
 </div>
+<style>body.p8-support-view .p8-chat-composer{grid-template-columns:minmax(0,1fr) auto;display:grid}body.p8-support-view .p8-chat-composer .action{width:auto}</style>
 <script>
+document.body.classList.add("p8-support-view");
 window.listRefreshCount=0;window.chatRefreshCount=0;window.lastSubmitted='';window.mockFail=false;
 document.getElementById('p8SupportListRefresh').addEventListener('click',()=>window.listRefreshCount++);
 document.getElementById('p8MyMessagesRefresh').addEventListener('click',()=>window.chatRefreshCount++);
@@ -66,6 +69,24 @@ with sync_playwright() as p:
     assert page.locator('#p8SupportSessionList .p8-thread-preview .p8-thread-card-meta span').inner_text() == 'চ্যাট খুলুন ›'
     assert page.locator('#p8MyMessages .p8-chat-options button').all_text_contents() == ['ডিপোজিট','উইথড্রয়াল','অন্যান্য']
     assert page.locator('#p8MyMessages .p8-chat-bubble').last.get_by_role('button', name='অপশন বদলান').is_visible()
+
+
+    for width in [320, 360, 390, 768]:
+        page.set_viewport_size({'width': width, 'height': 844})
+        for form, icon, field, send in [
+            ('#p8ChatForm', '.p8-support-image-button', '#p8SupportText', '#p8SendMessage'),
+            ('.p8-owner-composer', 'label[for="p8OwnerReplyScreenshot"]', 'textarea', 'button')
+        ]:
+            root = page.locator(form)
+            a, b, c, d = [x.bounding_box() for x in [root, root.locator(icon), root.locator(field), root.locator(send)]]
+            assert abs(b['x']-a['x']) < 2
+            assert c['x'] >= b['x']+b['width']-1
+            assert abs(c['x']+c['width']-a['x']-a['width']) < 2
+            assert abs(d['x']-a['x']) < 2 and abs(d['width']-a['width']) < 2
+            assert d['y'] >= max(b['y']+b['height'],c['y']+c['height'])-1
+    page.set_viewport_size({'width':390,'height':844})
+    page.locator('#p8OwnerReplyScreenshot').set_input_files({'name':'owner-demo.png','mimeType':'image/png','buffer':png})
+    assert 'owner-demo.png' in page.locator('.p8-owner-composer small').inner_text()
 
     page.locator('#p8SupportListRefresh').click()
     page.locator('#p8MyMessagesRefresh').click()
