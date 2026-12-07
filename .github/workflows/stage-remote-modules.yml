@@ -151,6 +151,10 @@ jobs:
           plinko_cycle = 'supabase/migrations/20261207074843_play80_plinko_disclosed_cycle_v2.sql'
           if subprocess.check_output(['git','rev-parse','HEAD:'+plinko_cycle],text=True).strip() == '1b8e13fa707675493a152846d8f314ae4051925c':
               allowed.add(plinko_cycle)
+          # Existing additive provisional demo-credit ledger; it preserves the deployed wallet/RPC contract.
+          instant_demo_credit = 'supabase/migrations/20261207061244_play80_safe_instant_demo_credit.sql'
+          if subprocess.check_output(['git','rev-parse','HEAD:'+instant_demo_credit],text=True).strip() == '73eaee253e0f8ac2cd60bae557c76393cbe4d025':
+              allowed.add(instant_demo_credit)
           # Reviewed first-credit tiers and virtual-point removal policy; existing RPC signatures retained.
           first_credit_tiers = 'supabase/migrations/20261207043959_play80_demo_first_credit_tiers_and_turnover_guard.sql'
           if subprocess.check_output(['git','rev-parse','HEAD:'+first_credit_tiers],text=True).strip() == 'daff2ad43c3b20e0d44b16c82adf82b70a20ffaf':
