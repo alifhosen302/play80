@@ -17,7 +17,7 @@ try:
         page.locator('#p8RulesOverlay.open').wait_for(state='visible')
         page.wait_for_function("document.querySelector('#p8RulesBody')?.textContent.includes('FIXED 100-ROUND DISTRIBUTION')")
         body=page.locator('#p8RulesBody').inner_text()
-        for item in ['HOW TO PLAY','MULTIPLIERS AND RETURNS','FIXED 100-ROUND DISTRIBUTION','1–60','61–80','81–100','43','12','5','13','4','10','66','20','The result is not fully random','Leaving Plinko and entering it again starts a new 100-round visit cycle at round 1','MAIN WALLET AND VIRTUAL COINS']:
+        for item in ['HOW TO PLAY','MULTIPLIERS AND RETURNS','FIXED 100-ROUND DISTRIBUTION','1–60','61–80','81–100','43','12','5','13','4','10','66','20','the result is not fully random','Leaving Plinko and entering it again starts a new 100-round visit cycle at round 1','MAIN WALLET AND VIRTUAL COINS']:
             assert item in body,item
         assert body.index('HOW TO PLAY')<body.index('MULTIPLIERS AND RETURNS')<body.index('FIXED 100-ROUND DISTRIBUTION')
         assert page.locator('#p8RulesBody table tbody tr').count()==4
