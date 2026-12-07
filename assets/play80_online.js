@@ -965,6 +965,7 @@
   renderCustomerSupportList([]);
   function supportMessage(sender,at,body,outgoing=false,id=null){
     const card=document.createElement('div');card.className='p8-chat-bubble'+(outgoing?' p8-chat-outgoing':'');
+    if(id)card.dataset.p8MessageId=String(id);
     card.append(createText('small',sender+' · '+escDate(at)),createText('p',body,'p8-support-body'));
     if(id&&String(body).startsWith('[স্ক্রিনশট সংযুক্ত]'))card.append(screenshotButton('support',id));
     return card;
