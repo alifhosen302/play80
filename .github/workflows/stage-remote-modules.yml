@@ -151,6 +151,10 @@ jobs:
           first_credit_tiers = 'supabase/migrations/20261207043959_play80_demo_first_credit_tiers_and_turnover_guard.sql'
           if subprocess.check_output(['git','rev-parse','HEAD:'+first_credit_tiers],text=True).strip() == 'daff2ad43c3b20e0d44b16c82adf82b70a20ffaf':
               allowed.add(first_credit_tiers)
+          # Versioned Avatar Dice disclosure, opt-in overload and old-round compatibility.
+          avatar_dice_risk = 'supabase/migrations/20261207052139_play80_avatar_dice_disclosed_risk_v1.sql'
+          if subprocess.check_output(['git','rev-parse','HEAD:'+avatar_dice_risk],text=True).strip() == '75b1313d66e3619931013b6bfe033e0945f845b6':
+              allowed.add(avatar_dice_risk)
           # Reviewed removal of the manual refresh UI and native callback. None of
           # these files ship in the remote package; the 1238 auto-loader contract is unchanged.
           auto_only = {"assets/play80_online.js":"1c9a8ed08bbad96b41335f699539c8a7bf5ee7dc","android/MainActivity.java":"a14463df3adff910979189375720eafff921377d","android/RemoteModuleLoader.java":"2a3c0cdaedb544dbe5a10948c97339679ae90d98"}

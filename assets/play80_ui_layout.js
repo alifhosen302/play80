@@ -8,6 +8,11 @@
 const config=Object.freeze({
  language:'en',
  translations:Object.freeze({
+"Place stakes on the three available options during the six-second countdown. DOWN covers totals 2–6, SEVEN covers 7, and UP covers 8–12. A winning DOWN or UP stake returns 1.80× with only one side bet, or 1.70× when both sides are bet. Seven returns 5× on its own stake. Only the positive net result across all stakes advances turnover. Each player's block of 100 completed rounds contains exactly fifteen results of 7 in randomized order. This applies from the first round.":"SCRIPTED RISK DEMONSTRATION — the first 50 staked rounds per account under these rules are not fair random dice when one or two options are selected. DOWN alone forces UP; UP alone forces DOWN; SEVEN alone forces a non-seven total. Two selected options force the unselected option. All three selected options use independent random dice. After 50 staked rounds, both dice are independently random. Empty rounds do not count, and leaving does not reset the count. Previously opened legacy rounds finish under their original rules. All stakes and returns use the existing nonredeemable virtual-coin wallet. No actual money or cash redemption.",
+"Predict the total of the two dice.":"Observe how predetermined losing outcomes differ from independent random dice. This is a disclosed educational risk demonstration, not a fair game during the scripted phase.",
+"Fifteen of each 100 rounds total seven. Remaining rounds use non-seven combinations. Winning UP and DOWN returns include the stake; fractional coins round down.":"Six seconds to select DOWN (2–6), SEVEN (7), or UP (8–12). Winning DOWN or UP returns 1.80× when only one side is selected, or 1.70× when both sides are selected. SEVEN returns 5×. Returns include the stake; fractional coins round down.",
+"Predicting both sides costs both stakes. Only positive net winnings advance turnover.":"Every selected stake is deducted. Only positive net winnings advance the existing turnover. Selecting all three does not guarantee profit. You may decline to play. Virtual coins have no monetary value.",
+
 "Choose a virtual coin stake and drop the ball. The server chooses one of fifteen landing slots. The displayed multiplier determines the total coin return. A 1× outcome returns the original stake and 0× loses it.":"Each round opens a six-second virtual-coin betting window. Place one stake before it closes. The ball drops automatically; no stake may be added during the drop or result. The server chooses one of fifteen landing slots and settles the accepted stake. A 1× outcome returns the stake and 0× loses it. A round without a bet costs nothing. A new window opens after the result.",
   "Reveal all 25 cells. The first three tickets contain bombs and lose. Subsequent shuffled blocks have 20 winning tickets out of 100. One row of five matching fruits wins the displayed 1.30×, 1.70×, 2.30×, 3.20× or 5.00× total return. All other tickets return zero.": "Choose one of five cells in the active row, starting at the bottom. A star unlocks the next row or lets you collect the displayed virtual-coin return. A bomb ends the round and returns zero. Only one cell per row may be opened.",
   "Reveal the entire ticket to find a matching row.": "This demonstration illustrates the risk of losing virtual coins. Do not use it as training for real-money gambling.",
@@ -110,4 +115,27 @@ window.play80NativeBack=function(){
   if(document.body.dataset.play80Screen===before)play80NavStack.splice(0,play80NavStack.length,...saved);
  }
 };
+})();
+
+/* The signed disclosure must be accepted before the versioned Avatar Dice RPC is used.
+ * Keep the bundled wallet reconciliation, authentication and transport intact. */
+(function(){
+'use strict';
+if(typeof window==='undefined'||typeof document==='undefined')return;
+function install(){
+ const original=window.play80DiceWallet;if(typeof original!=='function')return;
+ let acknowledged=false,wasDice=false;
+ document.addEventListener('click',e=>{
+  if(e.target?.closest?.('#p8RulesAccept')&&document.getElementById('p8RulesOverlay')?.classList.contains('open')&&document.getElementById('p8RulesTitle')?.textContent==='Avatar Dice'&&document.getElementById('p8RulesBody')?.textContent.includes('SCRIPTED RISK DEMONSTRATION'))acknowledged=true;
+ },true);
+ document.addEventListener('play80:screen-changed',()=>{
+  const nowDice=document.body.dataset.play80Screen==='dice';
+  if(wasDice&&!nowDice)acknowledged=false;
+  wasDice=nowDice;
+ });
+ window.play80DiceWallet=async function(payload){
+  return original.call(this,acknowledged?{...payload,p_ack:true}:payload);
+ };
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();

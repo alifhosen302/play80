@@ -373,11 +373,14 @@ try:
   dice_calls=[]
   def avatar_round(route):
    p=route.request.post_data_json or {}
+   assert p.get('p_ack') is True, 'Disclosed risk rules must be acknowledged'
    if p.get('p_spot'):dice_calls.append((p['p_spot'],p['p_chip']))
    route.fulfill(json={'id':'11111111-aaaa-4111-8111-111111111112','ms':5800,'bets':dict(dice_calls),'accepted':True,
     'balance':300-sum(n for _,n in dice_calls),'held_balance':0,'previous':{'id':'older','a':2,'b':5,'won':0}})
   page.route('**/rest/v1/rpc/play80_avatar_dice',avatar_round)
   catalog.locator('[data-open="dice"]').click()
+  assert 'SCRIPTED RISK DEMONSTRATION' in page.locator('#p8RulesBody').inner_text()
+  assert 'first 50 staked rounds' in page.locator('#p8RulesBody').inner_text()
   page.locator('#p8RulesAccept').click()
   assert page.locator('#diceAmount').is_visible()
   page.locator('#diceAmount').fill('100')
