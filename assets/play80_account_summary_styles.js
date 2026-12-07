@@ -59,3 +59,56 @@ function install(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
+
+
+/* Owner profile action composer: preserve original authorized handlers and PIN checks. */
+(function(){
+'use strict';
+if(typeof window==='undefined'||typeof document==='undefined')return;
+function install(){
+ if(document.getElementById('p8OwnerActionComposer'))return;
+ const style=document.createElement('style');
+ style.textContent='#cloudStaffUsers .p8-user-profile>input{box-sizing:border-box;width:100%;padding:12px;background:#17162d;color:#eee6ff;border:1px solid #665481;border-radius:10px;margin:5px 0}#cloudStaffUsers .p8-user-profile>input::placeholder{color:#c3b6d9}#p8OwnerActionComposer{box-sizing:border-box;width:min(92vw,460px);max-height:85dvh;overflow:auto;margin:auto;padding:18px;background:#21182f;color:#f2eaff;border:1px solid #9c81cf;border-radius:16px}#p8OwnerActionComposer::backdrop{background:#080510b8}#p8OwnerActionComposer h3{margin:0 0 8px;color:#ffe2a1}#p8OwnerActionComposer p{font-size:13px;line-height:1.5;overflow-wrap:anywhere}#p8OwnerActionComposer textarea{box-sizing:border-box;width:100%;min-height:110px;padding:12px;background:#14182b;color:#f4edff;border:1px solid #8973aa;border-radius:10px;resize:vertical;font:inherit}#p8OwnerActionComposer .p8-composer-actions{display:flex;gap:10px;margin-top:12px}#p8OwnerActionComposer button{flex:1;min-height:44px;background:#382c57;color:#fff;border:1px solid #9276c8;border-radius:10px;font-weight:700}#p8OwnerActionSubmit{background:linear-gradient(120deg,#a268ea,#6845d6)!important}#p8OwnerActionError{color:#ffb8b8;min-height:1.3em;margin:4px 0}';
+ document.head.append(style);
+ const dialog=document.createElement('dialog');dialog.id='p8OwnerActionComposer';dialog.setAttribute('aria-labelledby','p8OwnerActionHeading');
+ dialog.innerHTML='<form><h3 id="p8OwnerActionHeading"></h3><p id="p8OwnerActionTarget"></p><label for="p8OwnerActionText" id="p8OwnerActionLabel"></label><textarea id="p8OwnerActionText" maxlength="200" required></textarea><p id="p8OwnerActionError" role="alert"></p><div class="p8-composer-actions"><button type="button" id="p8OwnerActionCancel">বাতিল</button><button type="submit" id="p8OwnerActionSubmit"></button></div></form>';
+ document.body.append(dialog);
+ const field=dialog.querySelector('textarea'),err=dialog.querySelector('#p8OwnerActionError'),form=dialog.querySelector('form'),submit=dialog.querySelector('#p8OwnerActionSubmit');
+ let selected=null,replay=null;
+ function close(){selected=null;field.value='';err.textContent='';if(dialog.open)dialog.close();}
+ dialog.querySelector('#p8OwnerActionCancel').addEventListener('click',close);
+ dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+ document.addEventListener('play80:screen-changed',()=>{if(dialog.open)close();});
+ const configs={
+ '💬 SEND USER NOTICE':{title:'ইউজারকে মেসেজ পাঠান',label:'মেসেজ লিখুন',min:1,confirm:'পাঠান'},
+ '⛔ SUSPEND PLAYER':{title:'প্লেয়ার সাসপেন্ড করুন',label:'সাসপেন্ড করার কারণ (কমপক্ষে ৫ অক্ষর)',min:5,confirm:'PIN দিয়ে নিশ্চিত করুন'},
+ '✅ RESTORE PLAYER':{title:'প্লেয়ার পুনরায় সক্রিয় করুন',label:'রিস্টোর করার কারণ (কমপক্ষে ৫ অক্ষর)',min:5,confirm:'PIN দিয়ে নিশ্চিত করুন'}
+ };
+ document.addEventListener('click',e=>{
+  const button=e.target?.closest?.('#cloudStaffUsers .p8-user-profile button');
+  if(!button||button===replay||button.disabled)return;
+  const config=configs[button.textContent.trim()];if(!config)return;
+  const card=button.closest('.p8-user-profile'),note=card.querySelector('input[aria-label="লেনদেনের নোট"]');
+  if(!note||dialog.open)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  selected={button,card,note,config,actor:window.Play80Cloud?.user?.()?.id};
+  dialog.querySelector('#p8OwnerActionHeading').textContent=config.title;
+  dialog.querySelector('#p8OwnerActionTarget').textContent='নির্বাচিত ইউজার: '+(card.querySelector('h2')?.textContent||'');
+  dialog.querySelector('#p8OwnerActionLabel').textContent=config.label;
+  submit.textContent=config.confirm;field.value='';err.textContent='';
+  dialog.showModal();field.focus();
+ },true);
+ form.addEventListener('submit',e=>{
+  e.preventDefault();const v=selected,value=field.value.trim();
+  if(!v||!v.card.isConnected||!v.button.isConnected||v.button.disabled||!v.actor||v.actor!==window.Play80Cloud?.user?.()?.id){close();return;}
+  if(value.length<v.config.min||value.length>200){err.textContent=v.config.min===1?'মেসেজ লিখুন (সর্বোচ্চ ২০০ অক্ষর)।':'কারণ ৫ থেকে ২০০ অক্ষরের হতে হবে।';field.focus();return;}
+  const previous=v.note.value;
+  close();
+  // The existing action reads the note synchronously, then performs its normal
+  // API and PIN flow. Do not retain the message in the coin transaction field.
+  v.note.value=value;replay=v.button;
+  try{v.button.click();}finally{replay=null;v.note.value=previous;}
+ });
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+})();

@@ -192,6 +192,49 @@ try:
   page.get_by_role('button',name='কয়েন নিন').click()
   assert page.locator('#play80ActionPin').is_visible()
   page.locator('#play80ActionPin button[value="cancel"]').click()
+  # All requests in this fixture are mocked. Never send a real notice or suspend an account.
+  notice_calls=[];account_calls=[]
+  def profile_notice(route):
+   notice_calls.append(route.request.post_data_json);route.fulfill(json={'ok':True})
+  def profile_action(route):
+   account_calls.append(route.request.post_data_json);route.fulfill(json={'ok':True,'result':{'ok':True}})
+  page.route('**/rest/v1/rpc/play80_owner_reply_support',profile_notice)
+  page.route('**/rest/v1/rpc/play80_confirm_staff_action',profile_action)
+  note=page.locator('#cloudStaffUsers').get_by_label('লেনদেনের নোট',exact=True)
+  note.fill('Coin transfer note')
+  page.get_by_role('button',name='SEND USER NOTICE').click()
+  page.locator('#p8OwnerActionComposer').wait_for(state='visible')
+  assert notice_calls==[]
+  page.locator('#p8OwnerActionText').fill('Test support notice')
+  page.locator('#p8OwnerActionSubmit').click()
+  page.wait_for_function("document.getElementById('cloudOwnerNotice').textContent.includes('Message delivered')")
+  assert notice_calls==[{'p_user':'mock-player-uuid','p_note':'Test support notice'}]
+  assert note.input_value()=='Coin transfer note'
+  for label,action in [('SUSPEND PLAYER','suspend'),('RESTORE PLAYER','restore')]:
+   page.get_by_role('button',name=label).click()
+   page.locator('#p8OwnerActionText').fill('x')
+   page.locator('#p8OwnerActionSubmit').click()
+   assert page.locator('#p8OwnerActionError').inner_text()
+   assert page.locator('#p8OwnerActionComposer').is_visible()
+   page.locator('#p8OwnerActionText').fill('QA reason only')
+   page.locator('#p8OwnerActionSubmit').click()
+   page.locator('#play80ActionPin').wait_for(state='visible')
+   before=len(account_calls)
+   page.locator('#play80ActionPinValue').fill('123456')
+   page.locator('#play80ActionPin button[value="confirm"]').click()
+   page.wait_for_function("!document.getElementById('play80ActionPin').open")
+   for _ in range(30):
+    if len(account_calls)>before: break
+    page.wait_for_timeout(100)
+   assert len(account_calls)==before+1
+   assert account_calls[-1]['p_action']=='play80_owner_account_control'
+   assert account_calls[-1]['p_payload']=={'p_target_user':'mock-player-uuid','p_action':action,'p_note':'QA reason only'}
+   page.get_by_role('button',name=label).wait_for()
+   assert note.input_value()=='Coin transfer note'
+  page.get_by_role('button',name='MAKE ADMIN').click()
+  page.locator('#play80ActionPin').wait_for(state='visible')
+  page.locator('#play80ActionPin button[value="cancel"]').click()
+  assert len(account_calls)==2
 
   page.route('**/rest/v1/rpc/play80_open_owner_panel',lambda route:route.fulfill(json={
    'ok':True,'token':'mock-staff-session','expires_in':180
