@@ -140,6 +140,14 @@ jobs:
           referral_identity = 'supabase/migrations/20261207035307_play80_referral_account_identity.sql'
           if subprocess.check_output(['git','rev-parse','HEAD:'+referral_identity],text=True).strip() == '0baa0b3479786d26251f28dca3b697595ee4cdf0':
               allowed.add(referral_identity)
+          # Owner-only additive read-only referral reporting; no award changes.
+          referral_reports = {
+              'supabase/migrations/20261207111718_play80_owner_referral_report.sql':'479f49619554e58271726355fc0440a78c349bfb',
+              'supabase/migrations/20261207111839_play80_owner_referral_report_unverified.sql':'ab542cf1339cba4218e24b7a775aed60a9b200ad',
+          }
+          for path,sha in referral_reports.items():
+              if subprocess.check_output(['git','rev-parse','HEAD:'+path],text=True).strip() == sha:
+                  allowed.add(path)
           # Reviewed additive Scratch Path RPC; old shell RPCs and signing allowlist unchanged.
           scratch_path = 'supabase/migrations/20261207040956_play80_scratch_path_v1.sql'
           if subprocess.check_output(['git','rev-parse','HEAD:'+scratch_path],text=True).strip() == '05b0d661c636e3f66f9a45e080bb673697f24e7e':

@@ -112,3 +112,75 @@ function install(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
+
+
+/* Read-only Owner referral dashboard. Uses server totals, not the current page length. */
+(function(){
+'use strict';
+if(typeof window==='undefined'||typeof document==='undefined')return;
+function install(){
+ if(document.getElementById('p8OwnerReferralReport'))return;
+ const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!=null)x.textContent=String(text);if(cls)x.className=cls;return x;};
+ const style=el('style');
+ style.textContent='#p8OwnerReferralReport{box-sizing:border-box;width:min(94vw,580px);max-height:88dvh;overflow:auto;margin:auto;padding:15px;background:#21182f;color:#f4edff;border:1px solid #a38acb;border-radius:16px}#p8OwnerReferralReport::backdrop{background:#090510c9}#p8OwnerReferralReport h2,#p8OwnerReferralReport h3{color:#ffe2a1;margin:0 0 8px}#p8OwnerReferralReport button{min-height:42px;color:#fff;background:#3c2c59;border:1px solid #8b72bb;border-radius:9px;font-weight:700;padding:8px 10px}#p8OwnerReferralReport button[aria-pressed="true"]{background:#7448ac}#p8OwnerReferralReport button:disabled{opacity:.45}#p8OwnerReferralReport .p8-ref-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}#p8OwnerReferralReport .p8-ref-stat,#p8OwnerReferralReport .p8-ref-record{border:1px solid #67537d;background:#2d2342;border-radius:12px;padding:10px;min-width:0;overflow-wrap:anywhere}#p8OwnerReferralReport .p8-ref-stat small{display:block;color:#d8cbe9}#p8OwnerReferralReport .p8-ref-stat strong{display:block;margin-top:4px;font-size:1.35rem;color:#ffe2a1}#p8OwnerReferralReport .p8-ref-controls{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}#p8OwnerReferralReport .p8-ref-record{margin:8px 0}#p8OwnerReferralReport dl{margin:0;display:grid;gap:5px}#p8OwnerReferralReport dl div{display:flex;justify-content:space-between;gap:12px}#p8OwnerReferralReport dt{color:#cfc2e4}#p8OwnerReferralReport dd{margin:0;text-align:right;min-width:0;overflow-wrap:anywhere}#p8OwnerReferralReport p{line-height:1.5;font-size:.85rem}';
+ document.head.append(style);
+ const dialog=el('dialog');dialog.id='p8OwnerReferralReport';dialog.setAttribute('aria-labelledby','p8ReferralReportTitle');
+ dialog.innerHTML='<h2 id="p8ReferralReportTitle">রেফারেল ইতিহাস</h2><p>বাংলাদেশ সময় · শুধু Owner-এর জন্য</p><div id="p8ReferralReportSummary" class="p8-ref-report-grid"></div><div class="p8-ref-controls"><button type="button" id="p8RefAll" aria-pressed="true">সব নিবন্ধন</button><button type="button" id="p8RefToday" aria-pressed="false">আজকের নিবন্ধন</button><button type="button" id="p8RefRefresh">রিফ্রেশ</button></div><p id="p8ReferralReportStatus" role="status"></p><div id="p8ReferralReportRows"></div><div class="p8-ref-controls"><button type="button" id="p8RefPrev">আগের পাতা</button><button type="button" id="p8RefNext">পরের পাতা</button><button type="button" id="p8RefClose">বন্ধ করুন</button></div><p>ইমেইল যাচাই না হলে জমা দেওয়া রেফার কোড শুধু তথ্য হিসেবে দেখানো হয়। রেফার বোনাসের জন্য সার্ভারে স্বীকৃত রেফারেল ও যোগ্য অনুমোদিত ডেমো ডিপোজিট প্রয়োজন। ভার্চুয়াল কয়েনের নগদ মূল্য নেই।</p>';
+ document.body.append(dialog);
+ const get=id=>document.getElementById(id),summary=get('p8ReferralReportSummary'),rows=get('p8ReferralReportRows'),status=get('p8ReferralReportStatus');
+ const number=n=>Number(n).toLocaleString('bn-BD');
+ const date=v=>v&&Number.isFinite(Date.parse(v))?new Intl.DateTimeFormat('bn-BD',{timeZone:'Asia/Dhaka',dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'—';
+ let viewer=null,revision=0,offset=0,today=false,matching=0;
+ const current=()=>{const u=window.Play80Cloud?.user?.();return dialog.open&&u?.id===viewer&&u.app_metadata?.role==='owner';};
+ function clear(){summary.replaceChildren();rows.replaceChildren();status.textContent='';}
+ function close(){++revision;viewer=null;clear();if(dialog.open)dialog.close();}
+ dialog.addEventListener('close',()=>{++revision;viewer=null;clear();});
+ get('p8RefClose').onclick=close;
+ function controls(loading){get('p8RefAll').setAttribute('aria-pressed',String(!today));get('p8RefToday').setAttribute('aria-pressed',String(today));get('p8RefPrev').disabled=loading||offset===0;get('p8RefNext').disabled=loading||offset+50>=matching;get('p8RefRefresh').disabled=loading;}
+ function draw(data){
+  const s=data.summary;
+  for(const [label,value] of [['মোট অ্যাকাউন্ট',s.all_accounts],['আজ নতুন অ্যাকাউন্ট',s.today_accounts],['রেফার কোডে মোট নিবন্ধন',s.total],['আজ রেফার কোডে নিবন্ধন',s.today],['ইমেইল যাচাই সম্পন্ন',s.confirmed],['ইমেইল যাচাই বাকি',s.unverified],['স্বীকৃত রেফারেল',s.attributed],['বোনাস প্রদান হয়েছে',s.rewarded],['স্বীকৃত · বোনাস বাকি',s.pending],['মোট রেফার বোনাস',s.bonus_coins]]){
+   const box=el('div',null,'p8-ref-stat');box.append(el('small',label),el('strong',number(value)+(label==='মোট রেফার বোনাস'?' কয়েন':'')));summary.append(box);
+  }
+  matching=data.matching;
+  status.textContent='তারিখ: '+s.local_date+' · '+number(matching)+'টি ফলাফল';
+  if(!data.rows.length)rows.append(el('p','এই তালিকায় কোনো নিবন্ধন নেই।'));
+  for(const r of data.rows){
+   const card=el('article',null,'p8-ref-record');card.append(el('h3',r.player_name||r.player||'নিবন্ধিত অ্যাকাউন্ট'));
+   const dl=el('dl');
+   for(const [label,value] of [['ইউজারনেম',r.player||'—'],['রেফারকারী',r.sponsor||'অজানা'],['নিবন্ধনের সময়',date(r.registered_at)],['ইমেইল যাচাই',r.verified?'সম্পন্ন':'অপেক্ষমাণ'],['রেফারেল স্ট্যাটাস',r.attributed?'স্বীকৃত':r.verified?'স্বীকৃত নয়':'কোড জমা · যাচাই বাকি'],['যোগ্য ডেমো ডিপোজিট',r.qualifying_credit==null?'রেকর্ড নেই':number(r.qualifying_credit)+' কয়েন'],['বোনাস',r.awarded_at?number(r.bonus)+' কয়েন':r.attributed?'অপেক্ষমাণ':'এখনো যোগ্য নয়'],['বোনাসের সময়',date(r.awarded_at)]]){
+    const line=el('div');line.append(el('dt',label),el('dd',value));dl.append(line);
+   }
+   card.append(dl);rows.append(card);
+  }
+ }
+ async function load(){
+  if(!current())return close();
+  const v=++revision;clear();status.textContent='রেফারেল তথ্য লোড হচ্ছে…';controls(true);
+  try{
+   const data=await window.Play80Cloud.rpc('play80_owner_referral_report',{p_offset:offset,p_today:today});
+   if(v!==revision||!current())return;
+   if(!data?.summary||!Array.isArray(data.rows)||!Number.isSafeInteger(data.matching)||data.matching<0)throw Error('Invalid referral report');
+   for(const key of ['all_accounts','today_accounts','total','today','confirmed','unverified','attributed','rewarded','pending','bonus_coins'])if(!Number.isFinite(Number(data.summary[key])))throw Error('Invalid summary');
+   draw(data);
+  }catch(e){if(v===revision&&current()){clear();status.textContent='তথ্য লোড হয়নি। রিফ্রেশ করে আবার চেষ্টা করুন।';}}
+  finally{if(v===revision&&current())controls(false);}
+ }
+ get('p8RefAll').onclick=()=>{today=false;offset=0;void load();};
+ get('p8RefToday').onclick=()=>{today=true;offset=0;void load();};
+ get('p8RefRefresh').onclick=()=>void load();
+ get('p8RefPrev').onclick=()=>{offset=Math.max(0,offset-50);void load();};
+ get('p8RefNext').onclick=()=>{if(offset+50<matching){offset+=50;void load();}};
+ document.addEventListener('click',e=>{
+  const button=e.target?.closest?.('#p8MenuItems button');
+  if(button?.querySelector('.p8-menu-label')?.textContent.trim()!=='রেফারেল ইতিহাস')return;
+  const u=window.Play80Cloud?.user?.();
+  if(!u?.id||u.app_metadata?.role!=='owner')return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(dialog.open)return;
+  viewer=u.id;offset=0;today=false;matching=0;dialog.showModal();void load();
+ },true);
+ document.addEventListener('play80:screen-changed',()=>{if(dialog.open&&!current())close();});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+})();

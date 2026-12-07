@@ -84,6 +84,29 @@ try:
    assert page.locator('#screen-home').is_visible(), visit
   page.unroute('**/rest/v1/play80_popup_settings?*')
   page.unroute('**/rest/v1/play80_campaigns?*')
+  # Mock Owner referral report, including unverified registration and server totals.
+  ref_calls=[]
+  def referral_report(route):
+   request=route.request.post_data_json
+   ref_calls.append(request)
+   report={'all_accounts':9,'today_accounts':4,'total':5,'today':4,'confirmed':3,'unverified':2,'attributed':3,'rewarded':1,'pending':2,'bonus_coins':500,'local_date':'2026-12-07'}
+   rows=[{'player':'qa-pending','player_name':'Pending QA','sponsor':'qa-sponsor','registered_at':'2026-12-07T09:07:00Z','verified':False,'attributed':False,'bonus':None,'awarded_at':None,'qualifying_credit':None},
+         {'player':'qa-confirmed','sponsor':'qa-sponsor','registered_at':'2026-12-06T13:51:00Z','verified':True,'attributed':True,'bonus':500,'awarded_at':'2026-12-07T03:00:00Z','qualifying_credit':1000}]
+   if request['p_today']: rows=rows[:1]
+   route.fulfill(json={'summary':report,'rows':rows,'matching':4 if request['p_today'] else 5,'offset':0,'page_size':50})
+  page.route('**/rest/v1/rpc/play80_owner_referral_report',referral_report)
+  page.locator('#p8MenuButton').click()
+  page.locator('#p8MenuItems').get_by_role('button',name='রেফারেল ইতিহাস').click()
+  page.locator('#p8ReferralReportRows').get_by_text('qa-pending',exact=True).wait_for()
+  assert page.locator('#p8ReferralReportRows').get_by_text('কোড জমা · যাচাই বাকি').is_visible()
+  assert '৫' in page.locator('#p8ReferralReportSummary').inner_text()
+  page.locator('#p8RefToday').click()
+  page.wait_for_function("document.querySelector('#p8ReferralReportStatus').textContent.includes('৪টি ফলাফল')")
+  assert ref_calls[-1]=={'p_offset':0,'p_today':True}
+  assert page.locator('#p8ReferralReportRows').get_by_text('qa-confirmed',exact=True).count()==0
+  page.locator('#p8RefClose').click()
+  # The report leaves the existing menu open.
+  page.locator('#p8MenuQuick').get_by_role('button',name='ড্যাশবোর্ড',exact=True).click()
   page.locator('#p8MenuButton').click()
   page.locator('#p8MenuQuick').get_by_role('button',name='ড্যাশবোর্ড',exact=True).click()
   assert page.locator('.play80TopTabs').is_hidden(),'Game tabs must stay off the Owner page'
