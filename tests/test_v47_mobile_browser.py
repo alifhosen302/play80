@@ -391,23 +391,35 @@ try:
   page.wait_for_selector('#screen-wheel [data-spin-amount="1000"]:enabled')
   assert page.evaluate("spinCalls.filter(a=>a==='bet').length")==1
   page.evaluate("""() => {
-    window.plinkoStarts=0;
+    let stake=null,close=0,visit=null;
+    window.plinkoStarts=0;window.plinkoVisits=[];window.plinkoLegacyCalls=0;
     window.Play80Cloud={user:()=>({id:'plinko-qa'}),reloadAccount:async()=>{},
      rpc:async(name,args)=>{
-       if(name!=='play80_plinko_play')throw Error(name);
-       if(args.p_stake){plinkoStarts++;return {id:args.p_id,slot:14,stake:args.p_stake,paid:false,ms:300};}
-       return {id:args.p_id,slot:14,stake:10,paid:true,reward:50};
+       if(name==='play80_plinko_play'){plinkoLegacyCalls++;throw Error('Legacy API must not run');}
+       if(name==='play80_plinko_begin_visit'){visit=args.p_visit;plinkoVisits.push(visit);stake=null;close=performance.now()+6000;return {ok:true,cycle_round:1};}
+       if(name!=='play80_plinko_window_v2'||args.p_visit!==visit)throw Error(name);
+       if(args.p_stake!=null){plinkoStarts++;stake=args.p_stake;close=performance.now()+250;}
+       const now=performance.now(),phase=now<close?'bet':now<close+300?'drop':'result';
+       return {round:'mock-plinko-round',phase,ms:Math.max(0,phase==='bet'?close-now:phase==='drop'?close+300-now:1500),stake,slot:phase==='bet'?null:1,paid:phase==='result',reward:phase==='result'?stake*2:null,balance:1000,cycle_round:1,distribution_version:'plinko-disclosed-cycle-v2'};
      }};
   }""")
   page.locator('[data-main-tab="home"]').dispatch_event('click')
   page.locator('[data-arcade="plinko"]').click()
+  page.locator('#p8RulesBody [data-plinko-v2-marker]').wait_for(state='attached')
   page.locator('#p8RulesAccept').click()
+  page.wait_for_selector('#p8PlinkoConfirm:enabled')
   assert page.locator('#plinkoBins .arcadePrize').count()==15
-  page.locator('#arcadeActions button').click()
-  page.locator('#plinkoBins .arcadePrize').nth(14).wait_for()
+  page.locator('#p8PlinkoConfirm').click()
   page.wait_for_selector('#plinkoBins .arcadePrize.landed')
-  assert page.locator('#plinkoBins .landed').inner_text()=='5×'
+  assert page.locator('#plinkoBins .landed').inner_text()=='2×'
   assert page.evaluate('plinkoStarts')==1
+  assert page.evaluate('plinkoLegacyCalls')==0
+  page.locator('[data-main-tab="home"]').dispatch_event('click')
+  page.locator('[data-arcade="plinko"]').click()
+  page.locator('#p8RulesBody [data-plinko-v2-marker]').wait_for(state='attached')
+  page.locator('#p8RulesAccept').click()
+  page.wait_for_selector('#p8PlinkoConfirm:enabled')
+  assert page.evaluate('plinkoVisits.length===2 && plinkoVisits[0]!==plinkoVisits[1]')
   # The new boards use separate RPC game IDs. A pending pre-update card
   # still opens in its original layout until that ticket is played out.
   pending_scratch=[True]
