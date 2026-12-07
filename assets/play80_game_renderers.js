@@ -478,7 +478,7 @@ function install(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
 
-/* Timed Plinko uses the existing approved board and server-controlled six-second window. */
+/* Timed Plinko v2: six-second server window, disclosed 100-stake visit cycle, and remote Rules Panel. */
 (function(){
 'use strict';
 if(typeof window==='undefined'||typeof document==='undefined')return;

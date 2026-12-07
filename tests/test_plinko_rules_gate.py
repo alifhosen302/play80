@@ -7,7 +7,7 @@ server=subprocess.Popen(['python','-m','http.server','8766','--bind','127.0.0.1'
 time.sleep(0.7)
 try:
     with sync_playwright() as p:
-        browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
+        browser=p.chromium.launch(headless=True,args=['--no-sandbox'])
         page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
         errors=[]
         page.on('pageerror',lambda error:errors.append(str(error)))

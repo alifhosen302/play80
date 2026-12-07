@@ -42,7 +42,7 @@
 | `assets/crazy_wheel_spin.wav` | 172,034 | `e177b01103396f131963c9a2aee8ad9e7f837b47` |
 | `assets/crazy_show_loop.wav` | 352,844 | `ad7f94c87dc67e11d0d1a85c6f1dadd9d81c2332` |
 | `assets/sky_flight_loop.wav` | 529,244 | `4dbf9cba12b4063a062ac07f17b8cebb8c1dd3ef` |
-| `assets/play80_game_renderers.js` | 51,761 | `a81e0428afbce408f04f7574621eca63bbd0aa5d` |
+| `assets/play80_game_renderers.js` | 51,774 | `71c4b7b084b1b0cae723b491e545591f47f1c71a` |
 | `assets/play80_ui_layout.js` | 4,764 | `2c8caffcefbf3b35a2ab1305f88ebd65983976e5` |
 | `assets/ludo-reference.css` | 627 | `489800419a31f242b3033f1d12016dda772a4ed4` |
 | `assets/bkash-demo-mark.webp` | 10,122 | `74162947490298673b7745dcb7193940f50af2f6` |
