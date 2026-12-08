@@ -237,3 +237,46 @@ function installGuestPreview(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installGuestPreview,{once:true});else installGuestPreview();
 })();
+
+
+/* Show owner-authorized QA simulation separately from actual request records. */
+(function(){
+'use strict';
+if(typeof window==='undefined'||typeof document==='undefined')return;
+function installQaHistory(){
+ const signed=document.getElementById('cloudSignedIn'),list=document.getElementById('cloudRequests');
+ if(!signed||!list||document.getElementById('p8QaHistory'))return;
+ const panel=document.createElement('section');panel.id='p8QaHistory';panel.hidden=true;panel.style.cssText='margin:12px 0;padding:12px;border:1px solid #b6985a;border-radius:12px;background:#29203c;color:#f4e9ff';
+ list.before(panel);
+ let generation=0;
+ const active=()=>!document.body.classList.contains('p8-auth-locked')&&document.body.dataset.play80Screen==='account'&&signed.dataset.section==='history'&&window.Play80Cloud?.user()?.id;
+ function clear(){generation++;panel.replaceChildren();panel.hidden=true;}
+ function append(tag,value,parent=panel){const el=document.createElement(tag);el.textContent=value;parent.append(el);return el;}
+ async function refresh(){
+  clear();const id=active();if(!id)return;
+  const seq=generation;
+  try{
+   const data=await window.Play80Cloud.rpc('play80_my_qa_history');
+   if(seq!==generation||active()!==id||data?.scenario!=='qa-scenario-001')return;
+   const fields=['deposit','withdrawal','turnover_required','turnover_completed','simulated_return','before_withdrawal','closing'];
+   if(fields.some(k=>!Number.isSafeInteger(data[k])||data[k]<0))return;
+   append('h3','QA TEST · পরীক্ষামূলক লেনদেন');
+   append('p','শুধু ভার্চুয়াল কয়েনের পরীক্ষা। বাস্তব পেমেন্ট বা নগদ উত্তোলন নয়।');
+   const date=new Date(data.created_at),stamp=Number.isNaN(date.valueOf())?'':date.toLocaleString();
+   for(const [name,amount] of [['QA ডিপোজিট',data.deposit],['QA উইথড্র',data.withdrawal]]){
+    const row=document.createElement('div');row.className='cloudRequestItem';
+    append('strong',name+' • '+amount.toLocaleString()+' Coins',row);
+    append('small','সফল (QA simulation)'+(stamp?' • '+stamp:''),row);panel.append(row);
+   }
+   append('p','QA টার্নওভার: '+data.turnover_completed+' / '+data.turnover_required+' · সম্পন্ন');
+   append('p','QA গেম রিটার্ন: '+data.simulated_return+' · উইথড্রের আগে: '+data.before_withdrawal+' · QA সমাপনী: '+data.closing+' Coins');
+   panel.hidden=false;
+  }catch(_){/* Older servers or transient errors must not block real history. */}
+ }
+ new MutationObserver(refresh).observe(signed,{attributes:true,attributeFilter:['data-section','class']});
+ new MutationObserver(refresh).observe(document.body,{attributes:true,attributeFilter:['data-play80-screen','class']});
+ document.getElementById('cloudRefresh')?.addEventListener('click',refresh);
+ refresh();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installQaHistory,{once:true});else installQaHistory();
+})();
