@@ -1,5 +1,9 @@
 # PLAY80 প্রকাশের কাজের হিসাব
 
+## ৮ ডিসেম্বর ২০২৬ — Deposit presentation correction
+
+Owner-approved compact screenshot attachment: image icon plus `ডেমো স্ক্রিনশট যুক্ত করুন (ঐচ্ছিক)` only; visually hide native chooser and supplementary attachment hint, retain original file input, accessible privacy hint, file type checks, screenshot payload and existing wallet notice. Exact visible missing demo transaction error becomes `ট্রানজেকশন নাম্বার লিখুন।` Existing transaction input placeholder retained. Uses only allowlisted account spacing presentation module on Android 1346 and Web. Exact web-only broadcast source and additive migration classified as outside runtime bundle; Owner controls are not remotely injected. Existing wallet APIs/DB and APK unchanged. Added mobile browser fixture; production publication and physical phone activation pending. Recovery source 86353d8b3951865adcf535bddfc50c4d42fef097.
+
 ## ৮ ডিসেম্বর ২০২৬ — Owner broadcast addition (Web first)
 
 - Recovery source `1cca525e8676d27e9026d7f7b41bcf95f17f82ff`. Additive migration `20261208125305` applied to existing PLAY80 production. Live read-only audit: eight active registered non-anonymous player accounts (including unverified, accessible after verification), zero broadcasts, anonymous RPC denied, direct authenticated table insert denied. Existing chat receipt columns and wallet unchanged. No actual message sent.

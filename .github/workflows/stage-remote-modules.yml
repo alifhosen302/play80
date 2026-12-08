@@ -211,7 +211,7 @@ jobs:
           # Build 1346 keeps its bundled auth/wallet handlers; compatible presentation uses the existing signed spacing module.
           if shell == '1346':
               web_only = {'assets/index.html':'321479fbbd0050a6c97f053250b7b8379b2d8de0',
-                          'assets/play80_online.js':'3c9b43d2c58b3638de6f03e0f96a80e029e56b85'}
+                          'assets/play80_online.js':'2352cec8f909ff4b0ba5945233787929f57b6617'}
               for path,blob in web_only.items():
                   if subprocess.check_output(['git','rev-parse','HEAD:'+path],text=True).strip()==blob:
                       allowed.add(path)
@@ -219,6 +219,10 @@ jobs:
           transfer_proportional = 'supabase/migrations/20261208123143_play80_transfer_proportional_turnover.sql'
           if shell == '1346' and subprocess.check_output(['git','rev-parse','HEAD:'+transfer_proportional],text=True).strip() == '20efffd2946363db3d04ac0785a928e49ff8e5f7':
               allowed.add(transfer_proportional)
+          # Exact additive broadcast RPC, and web-only Owner composer excluded from remote runtime.
+          broadcast_migration = 'supabase/migrations/20261208125305_play80_owner_support_broadcast.sql'
+          if shell == '1346' and subprocess.check_output(['git','rev-parse','HEAD:'+broadcast_migration],text=True).strip() == 'fca8af2d810d64978d98d31eb94b9057ef3140c8':
+              allowed.add(broadcast_migration)
           unsafe = [p for p in changed if p and p not in allowed and (
               p.startswith(('assets/','android/','supabase/')) or p in ('build_qa.py','release_check.py','scripts/remote_assets.py','scripts/pack_remote_modules.py','scripts/SignRemoteModules.java')) and
               p != 'android/remote_release_baseline.json']

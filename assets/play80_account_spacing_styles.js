@@ -58,3 +58,40 @@ function install(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 new MutationObserver(install).observe(document.body||document.documentElement,{childList:true,subtree:true});
 })();
+
+
+/* Deposit attachment presentation, owner-approved 8 Dec 2026.
+ * Retain the original file input, upload validation, request handlers and wallet API. */
+(function(){
+'use strict';
+if(typeof document==='undefined'||!document.head||typeof document.head.append!=='function'||typeof MutationObserver!=='function')return;
+const caption='ডেমো স্ক্রিনশট যুক্ত করুন (ঐচ্ছিক)';
+const style=document.createElement('style');
+style.textContent='#p8DepositScreenshotRow{position:relative;min-width:0}#p8DepositScreenshotRow:not([hidden]){display:block}#p8DepositScreenshotRow .p8-deposit-attachment-label{display:flex;box-sizing:border-box;width:100%;min-height:48px;align-items:center;justify-content:center;gap:10px;padding:10px 12px;border:1px solid #8865ba;border-radius:12px;background:linear-gradient(135deg,#38234e,#241a36);color:#f2ddff;font-weight:700;font-size:.88rem;line-height:1.4;cursor:pointer;margin:0}#p8DepositScreenshotRow .p8-deposit-attachment-label svg{width:21px;height:21px;flex:none;color:#e0c3ff}#p8DepositScreenshotRow:focus-within .p8-deposit-attachment-label{outline:2px solid #dfbc76;outline-offset:2px}#p8DepositScreenshotRow input[type=file],#p8DepositScreenshotRow .p8-deposit-attachment-hint{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}';
+document.head.append(style);
+function enhance(){
+ const input=document.getElementById('p8DepositScreenshot');
+ const wallet=input?.closest('.p8-wallet-form');
+ if(!input||!wallet||input.type!=='file')return;
+ const row=input.parentElement;
+ const label=row.querySelector('label[for="p8DepositScreenshot"]');
+ if(label&&row.id!=='p8DepositScreenshotRow'){
+  row.id='p8DepositScreenshotRow';
+  label.classList.add('p8-deposit-attachment-label');
+  label.title='শুধু অ্যাপের ডেমো স্ক্রিনশট; PIN, OTP, আসল পেমেন্ট বা ব্যক্তিগত তথ্য নয়।';
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
+  for(const d of ['M14 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9','M8 11l3 3 3-3 7 7','M19 2v6M16 5h6','M8 7h.01']){const p=document.createElementNS(ns,'path');p.setAttribute('d',d);svg.append(p);}
+  const text=document.createElement('span');text.textContent=caption;label.replaceChildren(svg,text);
+  const hint=row.querySelector('small');
+  if(hint){hint.id='p8DepositScreenshotHint';hint.classList.add('p8-deposit-attachment-hint');input.setAttribute('aria-describedby',hint.id);}
+  input.setAttribute('aria-label',caption);
+ }
+ // The original submit validation remains authoritative. Only translate its exact visible error.
+ for(const status of wallet.querySelectorAll('[role="status"]')){
+  if(status.textContent.trim()==='রিকোয়েস্ট রেফারেন্স লিখুন।')status.textContent='ট্রানজেকশন নাম্বার লিখুন।';
+ }
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enhance,{once:true});else enhance();
+new MutationObserver(enhance).observe(document.body||document.documentElement,{childList:true,subtree:true,characterData:true});
+})();
