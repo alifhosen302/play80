@@ -120,6 +120,8 @@ try:
   broadcast=page.locator('#p8OwnerBroadcast')
   broadcast.get_by_text('প্রাপক: ৮ জন প্লেয়ার',exact=True).wait_for()
   assert len(broadcast_calls)==0 and broadcast.locator('#p8BroadcastSend').is_disabled()
+  assert broadcast.locator('#p8BroadcastBody').evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgb(22, 20, 41)'
+  assert broadcast.locator('#p8BroadcastSend').bounding_box()['width'] >= broadcast.locator('#p8BroadcastBody').bounding_box()['width']-2
   broadcast.locator('#p8BroadcastBody').fill('QA feature notice')
   broadcast.locator('#p8BroadcastSend').click()
   page.locator('#play80ActionPin button[value="cancel"]').click()

@@ -1,10 +1,10 @@
 -- Isolated PostgreSQL fixture. No real player accounts, PINs, or messages.
 create schema auth;
 create schema private;
-do $ begin
+do $$ begin
  if not exists(select 1 from pg_roles where rolname='anon') then create role anon;end if;
  if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated;end if;
-end $;
+end $$;
 create table auth.users(id uuid primary key, email_confirmed_at timestamptz, is_anonymous boolean, banned_until timestamptz, raw_app_meta_data jsonb);
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
 create function private.play80_check_login_pin(text) returns boolean language sql as $$select $1='123456'$$;

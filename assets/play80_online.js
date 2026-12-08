@@ -2100,15 +2100,21 @@
     if(pendingBroadcast&&pendingBroadcast.viewer!==viewer)pendingBroadcast=null;
     const dialog=document.createElement('dialog');dialog.id='p8OwnerBroadcast';dialog.setAttribute('aria-label','Send to All Players');
     dialog.style.cssText='box-sizing:border-box;width:min(92vw,460px);max-height:85dvh;overflow:auto;margin:auto;padding:18px;border:1px solid #b69a64;border-radius:18px;background:#21182f;color:#f5eaff';
-    const title=createText('h2','Send to All Players');
-    const recipients=createText('p','প্রাপকসংখ্যা যাচাই হচ্ছে…');recipients.id='p8BroadcastRecipients';
+    const title=createText('h2','Send to All Players');title.style.cssText='margin:0 0 12px;font-size:1.25rem;color:#ffe1a0';
+    const recipients=createText('p','প্রাপকসংখ্যা যাচাই হচ্ছে…');recipients.id='p8BroadcastRecipients';recipients.style.cssText='margin:0;color:#ffe2a1;font-weight:800;font-size:1.05rem;overflow-wrap:anywhere';
     const hint=createText('p','প্রত্যেক নিবন্ধিত সক্রিয় প্লেয়ারের ব্যক্তিগত সাপোর্ট ইনবক্সে Management-এর বার্তা যাবে। Owner, Staff ও Guest বাদ।');
     const field=document.createElement('textarea');field.id='p8BroadcastBody';field.maxLength=1000;field.rows=6;field.setAttribute('aria-label','সকল প্লেয়ারের জন্য বার্তা');field.placeholder='আপনার বার্তা লিখুন…';field.style.cssText='box-sizing:border-box;width:100%;padding:12px;border-radius:12px;border:1px solid #9277bc;background:#161429;color:#f5eaff;font:inherit;resize:vertical';
-    const count=createText('p','০ / ১০০০');
+    const count=createText('p','০ / ১০০০');count.style.cssText='margin:4px 0 8px;text-align:right;font-size:12px;color:#c9b8e0';
     const feedback=createText('p','');feedback.id='p8BroadcastStatus';feedback.setAttribute('role','status');
     const refresh=createText('button','প্রাপকসংখ্যা রিফ্রেশ করুন','action secondary');refresh.type='button';
     const send=createText('button','সকলকে পাঠান','action');send.id='p8BroadcastSend';send.type='button';send.disabled=true;
     const close=createText('button','ফিরে যান','action secondary');close.type='button';
+    hint.style.cssText='font-size:12px;line-height:1.5;color:#d4c5e8;margin:10px 0';
+    feedback.style.cssText='font-size:13px;line-height:1.5;color:#ffe1a0;margin:6px 0;overflow-wrap:anywhere';
+    refresh.style.cssText='width:auto;min-height:36px;padding:6px 10px;margin:0;background:#38254e;color:#f1dcff;border:1px solid #79609e;border-radius:10px;font-size:12px';
+    send.style.cssText='display:block;width:100%;min-height:48px;margin:10px 0 6px;background:linear-gradient(135deg,#8856bd,#513077);color:#fff1c8;border:1px solid #b99bde;border-radius:12px;font-weight:800';
+    close.style.cssText='display:block;width:100%;min-height:38px;margin:0;background:#271b3d;color:#e7d9fb;border:1px solid #70578f;border-radius:10px';
+    const audienceCard=createText('div','');audienceCard.style.cssText='display:grid;gap:8px;padding:12px;border:1px solid #8d704e;border-radius:12px;background:linear-gradient(145deg,#3b294d,#251b35)';audienceCard.append(recipients,refresh);
     let audience=null,busy=false;
     const format=n=>Number(n).toLocaleString('bn-BD');
     function sync(){
@@ -2154,7 +2160,7 @@
     };
     dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
     dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-    dialog.append(title,recipients,hint,field,count,feedback,refresh,send,close);document.body.append(dialog);dialog.showModal();
+    dialog.append(title,audienceCard,hint,field,count,feedback,send,close);document.body.append(dialog);dialog.showModal();
     const old=pendingBroadcast?.viewer===viewer?pendingBroadcast:null;
     if(old){field.value=old.body;recipients.textContent='প্রাপক: '+format(old.count)+' জন প্লেয়ার';feedback.textContent='আগের পাঠানোর ফল যাচাই করুন।';sync();}else await preview();
   }
