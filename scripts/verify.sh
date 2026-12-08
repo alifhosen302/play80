@@ -79,6 +79,7 @@ browser_checks() {
   for file in tests/test_v47_mobile_browser.py tests/test_v50_roles_browser.py tests/test_v51_signup_feedback.py tests/test_account_recovery.py; do python "$file"; done
   python tests/test_support_legacy_patch.py
   python tests/test_plinko_rules_gate.py
+  python tests/test_player_transfer_browser.py
   if [[ -f tests/test_cup_table.py ]]; then python tests/test_cup_table.py; fi
 }
 case "${1:-all}" in

@@ -88,7 +88,7 @@
     if(menuReady && on){renderMenu();syncFooter();}
     if(menuReady)renderIdentity();
     if(menuReady && !on){
-      setMenuCounts(0,0);turnoverList.replaceChildren();rewardData=null;referralTotal.textContent='';
+      resetTransferPage();setMenuCounts(0,0);turnoverList.replaceChildren();rewardData=null;referralTotal.textContent='';
       countdown.textContent='—';claim.hidden=true;
       firstCreditEligible=false;showFirstCreditOffer();
       dailyStatus.textContent='';referralStatus.textContent='';nextRewardCheck=0;renderDailyClaim();renderReferralClaims();
@@ -1686,7 +1686,7 @@
     makeButton('হিসাব রিফ্রেশ করুন',refreshTurnover,true));
   const turnoverLabels={
     legacy:'আগের হিসাব',deposit:'ডিপোজিট',first_deposit_bonus:'প্রথম ডিপোজিট + বোনাস',
-    daily_bonus:'২৪ ঘণ্টার বোনাস',referral_bonus:'রেফার বোনাস'
+    daily_bonus:'২৪ ঘণ্টার বোনাস',referral_bonus:'রেফার বোনাস',player_transfer:'প্রাপ্ত কয়েন ট্রান্সফার'
   };
   // Treat account totals as server data; reject malformed or incomplete snapshots.
   function validateTurnoverSnapshot(data){
@@ -1753,8 +1753,134 @@
     else await openAccountPage('wallet','demo_debit');
   }
 
+
+  // Nonredeemable virtual-point transfers; all eligibility, PIN and ledger changes are server-side.
+  const transferPage=document.createElement('section');
+  transferPage.id='p8PlayerTransfer';
+  const transferAvailable=createText('p',''),transferNotice=createText('p','');
+  transferNotice.setAttribute('role','status');
+  const transferFields=document.createElement('div');
+  transferFields.hidden=true;
+  const transferSearch=document.createElement('input');transferSearch.id='p8TransferSearch';transferSearch.type='search';transferSearch.maxLength=24;transferSearch.placeholder='User ID খুঁজুন';transferSearch.autocomplete='off';
+  const transferSearchLabel=createText('label','প্লেয়ার User ID খুঁজুন');transferSearchLabel.htmlFor=transferSearch.id;
+  const transferPlayers=createText('div','','cloudList');transferPlayers.id='p8TransferPlayers';
+  const transferMore=createText('button','আরও প্লেয়ার','action secondary');transferMore.type='button';transferMore.hidden=true;
+  const transferRecipient=document.createElement('input');transferRecipient.id='p8TransferRecipient';transferRecipient.maxLength=24;transferRecipient.autocomplete='off';transferRecipient.spellcheck=false;
+  const transferRecipientLabel=createText('label','প্রাপকের User ID');transferRecipientLabel.htmlFor=transferRecipient.id;
+  const transferAmount=document.createElement('input');transferAmount.id='p8TransferAmount';transferAmount.type='number';transferAmount.inputMode='numeric';transferAmount.min='1';transferAmount.max='1000000';transferAmount.step='1';
+  const transferAmountLabel=createText('label','কয়েনের পরিমাণ');transferAmountLabel.htmlFor=transferAmount.id;
+  const transferSubmit=createText('button','কয়েন পাঠান','action');transferSubmit.type='button';transferSubmit.id='p8TransferSubmit';
+  const transferSearchButton=createText('button','খুঁজুন','action secondary');transferSearchButton.type='button';
+  const transferHistory=createText('div','','cloudList');transferHistory.id='p8TransferHistory';
+  const transferHistoryHeading=createText('h3','ট্রান্সফার হিস্ট্রি');
+  transferFields.append(transferSearchLabel,transferSearch,transferSearchButton,transferPlayers,transferMore,
+    transferRecipientLabel,transferRecipient,transferAmountLabel,transferAmount,transferSubmit);
+  transferPage.append(createText('h2','Coin Transfer'),
+    createText('p','শুধু নগদে রূপান্তরযোগ্য নয় এমন ভার্চুয়াল কয়েন। কোনো বাস্তব টাকা বা পেমেন্ট নয়। প্রাপ্ত কয়েনের টার্নওভার ৩ গুণ।'),
+    transferAvailable,transferFields,transferNotice,transferHistoryHeading,transferHistory);
+  let transferViewVersion=0,transferCursor='',transferTerm='',transferBusy=false,transferEligible=0;
+  const transferViewer=()=>verifiedAuth&&session?.user?.id&&!isStaff()&&!isDsr()&&
+    (session.user.app_metadata?.role||'player')==='player'?session.user.id:null;
+  const transferCurrent=id=>!!id&&transferViewer()===id&&signedIn.dataset.section==='transfer'&&document.body.dataset.play80Screen==='account';
+  function transferPendingKey(id){return 'play80.transfer.pending.v1:'+id;}
+  function readTransferPending(id){
+    try{
+      const p=JSON.parse(localStorage.getItem(transferPendingKey(id))||'null');
+      return p&&typeof p.operation==='string'&&typeof p.recipient==='string'&&Number.isSafeInteger(p.amount)?p:null;
+    }catch(_){return null;}
+  }
+  function writeTransferPending(id,p){
+    if(p)localStorage.setItem(transferPendingKey(id),JSON.stringify(p));else localStorage.removeItem(transferPendingKey(id));
+  }
+  function resetTransferPage(){
+    transferViewVersion++;transferCursor='';transferTerm='';transferEligible=0;transferBusy=false;
+    transferPlayers.replaceChildren();transferHistory.replaceChildren();transferRecipient.value='';transferAmount.value='';transferSearch.value='';
+    transferAvailable.textContent='';transferNotice.textContent='';transferMore.hidden=true;transferFields.hidden=true;transferSubmit.disabled=false;
+  }
+  async function refreshTransferDirectory(more=false){
+    const viewer=transferViewer(),version=++transferViewVersion;if(!transferCurrent(viewer))return;
+    const term=transferSearch.value.trim();
+    if(!more||term!==transferTerm){transferPlayers.replaceChildren();transferCursor='';transferTerm=term;}
+    const data=await db('rpc/play80_player_transfer_directory','POST',{p_search:transferTerm,p_after:transferCursor});
+    if(version!==transferViewVersion||!transferCurrent(viewer))return;
+    if(data?.enabled!==true){transferFields.hidden=true;transferAvailable.textContent='কয়েন ট্রান্সফার এখনো সক্রিয় নয়।';return;}
+    transferEligible=Number.isSafeInteger(data.available)&&data.available>=0?data.available:0;
+    transferAvailable.textContent='পাঠানোর জন্য উপলব্ধ: '+walletMoney(transferEligible)+' কয়েন';
+    transferFields.hidden=false;
+    for(const username of Array.isArray(data.players)?data.players:[]){
+      if(typeof username!=='string'||!/^[a-z0-9_]{3,24}$/i.test(username))continue;
+      const b=createText('button',username,'action secondary');b.type='button';b.dataset.player=username;
+      b.addEventListener('click',()=>{transferRecipient.value=username;transferNotice.textContent='';});
+      transferPlayers.append(b);
+    }
+    if(!transferPlayers.children.length)transferPlayers.append(createText('p','কোনো প্লেয়ার পাওয়া যায়নি।'));
+    transferCursor=typeof data.next_after==='string'?data.next_after:'';
+    transferMore.hidden=!transferCursor;
+  }
+  async function refreshTransferHistory(){
+    const viewer=transferViewer();if(!transferCurrent(viewer))return;
+    const rows=await db('rpc/play80_player_transfer_history','POST',{});
+    if(!transferCurrent(viewer))return;
+    transferHistory.replaceChildren();
+    if(!Array.isArray(rows)||!rows.length){transferHistory.append(createText('p','এখনো কোনো ট্রান্সফার নেই।'));return;}
+    for(const row of rows.slice(0,25)){
+      if(!Number.isSafeInteger(row.amount)||row.amount<1||!['sent','received'].includes(row.direction))continue;
+      const card=createText('article','','cloudRequestItem');
+      card.append(createText('strong',(row.direction==='sent'?'পাঠানো −':'প্রাপ্ত +')+walletMoney(row.amount)+' কয়েন'),
+        createText('small',String(row.username)+' · সফল · '+escDate(row.created_at)));
+      transferHistory.append(card);
+    }
+  }
+  async function openTransferPage(){
+    resetTransferPage();const viewer=transferViewer();if(!transferCurrent(viewer))return;
+    const pending=readTransferPending(viewer);
+    if(pending){transferRecipient.value=pending.recipient;transferAmount.value=String(pending.amount);
+      transferNotice.textContent='আগের অনুরোধের ফল অনিশ্চিত। একই তথ্য দিয়ে পুনরায় নিশ্চিত করুন।';}
+    try{await Promise.all([refreshTransferDirectory(),refreshTransferHistory()]);}
+    catch(error){if(transferCurrent(viewer))transferNotice.textContent=error.message;}
+  }
+  transferSearchButton.onclick=()=>refreshTransferDirectory().catch(e=>{transferNotice.textContent=e.message;});
+  transferSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();transferSearchButton.click();}});
+  transferMore.onclick=()=>refreshTransferDirectory(true).catch(e=>{transferNotice.textContent=e.message;});
+  transferSubmit.onclick=async()=>{
+    const viewer=transferViewer();if(!transferCurrent(viewer)||transferBusy)return;
+    const recipient=transferRecipient.value.trim().toLowerCase(),amount=Number(transferAmount.value);
+    if(!/^[a-z0-9_]{3,24}$/.test(recipient)||!Number.isSafeInteger(amount)||amount<1||amount>1000000){
+      transferNotice.textContent='সঠিক User ID ও পূর্ণ সংখ্যায় কয়েন লিখুন।';return;
+    }
+    let pending=readTransferPending(viewer);
+    if(pending&&(pending.recipient!==recipient||pending.amount!==amount)){
+      transferNotice.textContent='আগের অনিশ্চিত ট্রান্সফারটি একই User ID ও পরিমাণ দিয়ে আগে যাচাই করুন।';return;
+    }
+    if(!pending&&amount>transferEligible){transferNotice.textContent='পর্যাপ্ত স্থানান্তরযোগ্য কয়েন নেই।';return;}
+    transferBusy=true;transferSubmit.disabled=true;
+    try{
+      const pin=await askLoginPin(recipient+'-কে '+walletMoney(amount)+' কয়েন পাঠাতে PIN দিন');
+      if(pin===null||!transferCurrent(viewer))return;
+      if(!/^[0-9]{6}$/.test(pin)){transferNotice.textContent='ছয় সংখ্যার PIN লিখুন।';return;}
+      pending=pending||{recipient,amount,operation:newId()};
+      // No PIN is stored. Preserve operation identity across an ambiguous response.
+      writeTransferPending(viewer,pending);
+      const result=await db('rpc/play80_transfer_player_coins','POST',{p_pin:pin,p_recipient:recipient,p_amount:amount,p_operation:pending.operation});
+      if(result?.ok!==true){
+        if(['pin','disabled'].includes(result?.code))writeTransferPending(viewer,null);
+        if(transferCurrent(viewer))transferNotice.textContent=result?.code==='pin'?'PIN ভুল বা সাময়িকভাবে লক।':'ট্রান্সফার এখন বন্ধ আছে।';
+        return;
+      }
+      writeTransferPending(viewer,null);
+      if(!transferCurrent(viewer))return;
+      transferNotice.textContent='সফল: '+walletMoney(amount)+' কয়েন '+recipient+'-কে পাঠানো হয়েছে।';
+      transferAmount.value='';transferRecipient.value='';
+      await Promise.allSettled([refreshTransferDirectory(),refreshTransferHistory(),loadAccount()]);
+    }catch(error){
+      // A returned database validation error is not a committed transfer. A transport error is uncertain.
+      if(error.status>=400&&error.status<500&&error.status!==408&&error.status!==429){try{writeTransferPending(viewer,null);}catch(_){}}
+      if(transferCurrent(viewer))transferNotice.textContent=error.status&&error.status<500?error.message:'ফল নিশ্চিত নয়। একই তথ্য দিয়ে আবার চেষ্টা করুন; দ্বিগুণ কয়েন কাটা হবে না।';
+    }finally{transferBusy=false;if(transferCurrent(viewer))transferSubmit.disabled=false;}
+  };
+
   const accountSections={profile:ownProfile,wallet:ownWallet,history:historyPage,bonus:ownBonus,
-    numbers:numberEditor,referral,support:accountSupport,turnover:turnoverPage};
+    numbers:numberEditor,referral,support:accountSupport,turnover:turnoverPage,transfer:transferPage};
   for(const section of Object.values(accountSections)){
     section.classList.add('p8-menu-section');signedIn.append(section);
   }
@@ -1776,6 +1902,7 @@
     else if(section==='wallet'&&kindField.value==='demo_credit')watchNumbers();
     if(section==='numbers')await editNumbers();
     else if(section==='turnover')await refreshTurnover();
+    else if(section==='transfer')await openTransferPage();
     else if(section==='support'){showCustomerSupportThread(false);await loadMyMessages();}
     else if(section==='bonus'){
       firstCreditEligible=false;showFirstCreditOffer();
@@ -1887,7 +2014,7 @@
     'ডিপোজিটের নম্বর চেঞ্জ করুন':'✎','প্রোফাইল':'👤','ড্যাশবোর্ড':'▥','ইউজার দেখুন':'👥','ডিপোজিট ও উইথড্র রিকোয়েস্ট':'⇄',
     'বোনাস':'🎁','সাপোর্ট':'💬','স্টাফ অ্যাকাউন্ট':'🛡','লাইভ গেম':'🎮','টুর্নামেন্ট':'🏆',
     'গেম পরীক্ষা':'🎮','AI':'🤖','কম্পিউটার প্লেয়ার':'🤖','ডিপোজিট':'⬇','উইথড্র':'⬆','রিকোয়েস্টের ইতিহাস':'◉',
-    'পপআপ ছবি':'▣','ক্যাম্পেইন সেটিংস':'⚙','রেফার বোনাস':'🔗','টার্নওভার':'▤','লগআউট':'↪'
+    'পপআপ ছবি':'▣','ক্যাম্পেইন সেটিংস':'⚙','রেফার বোনাস':'🔗','টার্নওভার':'▤','Coin Transfer':'⇄','লগআউট':'↪'
   };
   function renderMenu(){
     const root=$('p8MenuItems');
@@ -1942,6 +2069,7 @@
       add('সাপোর্ট',account('support'));
       add('প্রোফাইল',account('profile'));
       add('রিকোয়েস্টের ইতিহাস',account('history'));
+      if(transferViewer())add('Coin Transfer',account('transfer'));
       add('টার্নওভার',account('turnover'));
     }
     add('লগআউট',async()=>$('cloudSignOut').click());
