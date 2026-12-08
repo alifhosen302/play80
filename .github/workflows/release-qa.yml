@@ -220,7 +220,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Replace the single existing PLAY80 release asset
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish && !inputs.task02_test) || (github.event_name == 'push' && github.event.before == '9d2ca8f8d64ad301a22ef59599590eab526ee501' && github.event.head_commit.message == 'Add native APK update notice and verify latest PLAY80 release [build-play80]'))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish && !inputs.task02_test) || (github.event_name == 'push' && github.event.before == '0d9880bc0aa328e180c29b0c2eb45a1c38560349' && github.event.head_commit.message == 'Simplify transfer directory and preserve history in account history [build-play80]'))
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

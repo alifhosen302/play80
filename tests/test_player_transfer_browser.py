@@ -41,11 +41,15 @@ try:
   page.locator('#p8MenuButton').click()
   page.get_by_role('button',name='Coin Transfer',exact=True).click()
   assert page.locator('#p8TransferDetail').is_hidden()
+  assert page.locator('#p8TransferTerms').is_hidden()
+  assert page.locator('#p8TransferHistorySection').is_hidden()
+  assert page.locator('#p8PlayerTransfer > p').inner_text()==''
   page.locator('#p8TransferSearch').fill('other')
   page.locator('#p8TransferSearch').press('Enter')
   page.locator('#p8TransferPlayers [data-player="other_player"]').click()
   page.locator('#p8TransferMaskedEmail').get_by_text('q***@***',exact=False).wait_for()
   assert page.locator('#p8TransferDirectory').is_hidden() and page.locator('#p8TransferHistory').is_hidden()
+  assert page.locator('#p8TransferTerms').is_visible()
   assert page.locator('#p8TransferRecipient').input_value()=='other_player'
   page.locator('#p8TransferAmount').fill('100')
   for pin,expected in [('123456','ফল নিশ্চিত নয়'),('000000','PIN ভুল'),('123456','সফল:')]:
@@ -55,9 +59,11 @@ try:
    page.get_by_role('status').filter(has_text=expected).wait_for()
    if pin=='000000':
     assert page.evaluate("localStorage.getItem('play80.transfer.pending.v1:'+window.Play80Cloud.user().id)") is not None
-  page.locator('#p8TransferHistory').get_by_text('other_player',exact=False).wait_for()
   assert page.locator('#p8TransferDetail').is_hidden() and page.locator('#p8TransferDirectory').is_visible()
   assert len(calls)==3 and len({c['p_operation'] for c in calls})==1
+  page.locator('#p8MenuButton').click()
+  page.get_by_role('button',name='রিকোয়েস্টের ইতিহাস',exact=True).click()
+  page.locator('#p8TransferHistory').get_by_text('other_player',exact=False).wait_for()
   localized=page.evaluate("Number(100).toLocaleString('bn-BD')")
   assert localized in page.locator('#p8TransferHistory').inner_text()
   assert page.evaluate("localStorage.getItem('play80.transfer.pending.v1:'+window.Play80Cloud.user().id)") is None
