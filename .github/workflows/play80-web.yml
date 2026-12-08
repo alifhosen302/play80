@@ -16,11 +16,11 @@ permissions:
   id-token: write
 concurrency:
   # An automatic APK check must not cancel a web release when its follow-up job is skipped.
-  group: ${{ github.event_name == 'workflow_run' && (!(github.event.workflow_run.event == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_commit.message == 'Polish transfer search and always show website install banner [build-play80]')) || github.event.workflow_run.conclusion != 'success' || github.event.workflow_run.head_repository.full_name != github.repository) && 'play80-web-skipped' || 'play80-web' }}
+  group: ${{ github.event_name == 'workflow_run' && (!(github.event.workflow_run.event == 'workflow_dispatch') || github.event.workflow_run.conclusion != 'success' || github.event.workflow_run.head_repository.full_name != github.repository) && 'play80-web-skipped' || 'play80-web' }}
   cancel-in-progress: true
 jobs:
   web:
-    if: github.event_name != 'workflow_run' || ((github.event.workflow_run.event == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_commit.message == 'Polish transfer search and always show website install banner [build-play80]')) && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    if: github.event_name != 'workflow_run' || ((github.event.workflow_run.event == 'workflow_dispatch') && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

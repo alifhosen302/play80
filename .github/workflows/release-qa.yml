@@ -220,7 +220,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Replace the single existing PLAY80 release asset
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish && !inputs.task02_test) || (github.event_name == 'push' && github.event.before == '4e0aec940d829ed53f670af9eaa7d4fa56752af8' && github.event.head_commit.message == 'Polish transfer search and always show website install banner [build-play80]'))
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish && !inputs.task02_test
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
