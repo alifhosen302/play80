@@ -8,3 +8,9 @@
 - প্লেনের ঘরের মাঝখানে ৬ থেকে ১ পর্যন্ত বড় অ্যানিমেটেড কাউন্টডাউন দেখা যাবে। শেষে কাউন্টডাউন সরে প্লেন উড়বে এবং চলতি গুণক দেখা যাবে।
 - সফল ক্যাশআউটের সার্ভার রসিদ এলে প্লেনের ঘর থেকে সোনালি কয়েন হেডারের ওয়ালেটের দিকে উড়বে এবং সার্ভারের ব্যালেন্স দেখা যাবে।
 - চিহ্নিত অনুশীলন ব্যানার, বড় Sky Flight শিরোনাম ও পরিচিতি, Music On বাটন, বোর্ডের নিচের কাউন্টডাউন, Available Free Coins এবং বেট দেওয়ার নির্দেশনার বক্স সরবে।
+
+## ৮ ডিসেম্বর ২০২৬ — ন্যূনতম গুণক সংশোধন
+
+- ভবিষ্যৎ nonredeemable demo round-এর সর্বনিম্ন ফলাফল 1.00×। আগের 35/100 তাৎক্ষণিক ক্র্যাশ এখন 1.00×; অন্যান্য band, Auto Cash Out minimum 1.15× এবং পূর্ববর্তী রাউন্ড/ওয়ালেট অপরিবর্তিত।
+- Production migration `20261208054743_play80_sky_flight_minimum_100` applied and verified: 100 draws passed, original band counts preserved; rollback-only test restored original state. Anonymous/authenticated direct draw execution remains blocked. UI uses server results; no native APK change required for this server rule. Real-device retest and full regression pending.
+- Recovery reference: pre-change main commit `579263892c83802820ae9a0c4e64cf2d59640fe4` and original draw definition in `20261205160000_sky_flight_distribution.sql`. No full backup independently verified. Do not retroactively change historical results.

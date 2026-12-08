@@ -21,6 +21,7 @@ end $$;
 \i /work/supabase/migrations/20261202120649_server_sky_flight_wallet.sql
 \i /work/supabase/migrations/20261203200400_flight_taps.sql
 \i /work/supabase/migrations/20261205160000_sky_flight_distribution.sql
+\i /work/supabase/migrations/20261208054743_play80_sky_flight_minimum_100.sql
 do $test$
 declare u uuid:=gen_random_uuid(); rid uuid; r jsonb; counts integer[]; c integer; band integer;
 begin
@@ -33,7 +34,7 @@ begin
    r:=public.play80_flight_wallet();
    assert r->>'phase'='betting' and (r->>'cents')::int=100;
    select crash_cents into c from private.flight_sessions where user_id=u;
-   band:=case when c between 201 and 2100 then 1 when c between 1 and 99 then 2
+   band:=case when c between 201 and 2100 then 1 when c=100 then 2
       when c between 150 and 199 then 3 when c between 116 and 149 then 4 when c between 101 and 114 then 5 end;
    assert band is not null, 'Crash multiplier outside defined bands';
    counts[band]:=counts[band]+1;
