@@ -24,8 +24,9 @@ source_checks() {
   (
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
-    javac -d "$tmp" android/RemoteGameBundle.java tests/RemoteGameBundleTest.java scripts/SignRemoteModules.java
+    javac -d "$tmp" android/RemoteGameBundle.java tests/RemoteGameBundleTest.java scripts/SignRemoteModules.java android/ApkUpdatePolicy.java tests/ApkUpdatePolicyTest.java
     java -cp "$tmp" com.play80.arcade.master.tournamentv41qa.RemoteGameBundleTest
+    java -cp "$tmp" com.play80.arcade.master.tournamentv41qa.ApkUpdatePolicyTest
     python scripts/pack_remote_modules.py --output "$tmp/modules.zip" --sequence 1 --min-shell 100 --max-shell 200
   )
   node --experimental-strip-types tests/test_dsr_creation.mjs

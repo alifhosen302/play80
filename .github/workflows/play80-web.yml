@@ -16,11 +16,11 @@ permissions:
   id-token: write
 concurrency:
   # An automatic APK check must not cancel a web release when its follow-up job is skipped.
-  group: ${{ github.event_name == 'workflow_run' && (!(github.event.workflow_run.event == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_commit.message == 'Add Owner transfer switch and refresh verified install link [build-play80]')) || github.event.workflow_run.conclusion != 'success' || github.event.workflow_run.head_repository.full_name != github.repository) && 'play80-web-skipped' || 'play80-web' }}
+  group: ${{ github.event_name == 'workflow_run' && (!(github.event.workflow_run.event == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_commit.message == 'Add native APK update notice and verify latest PLAY80 release [build-play80]')) || github.event.workflow_run.conclusion != 'success' || github.event.workflow_run.head_repository.full_name != github.repository) && 'play80-web-skipped' || 'play80-web' }}
   cancel-in-progress: true
 jobs:
   web:
-    if: github.event_name != 'workflow_run' || ((github.event.workflow_run.event == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_commit.message == 'Add Owner transfer switch and refresh verified install link [build-play80]')) && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    if: github.event_name != 'workflow_run' || ((github.event.workflow_run.event == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_commit.message == 'Add native APK update notice and verify latest PLAY80 release [build-play80]')) && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -59,7 +59,12 @@ jobs:
                printf '%s  %s\n' "$digest" "$RUNNER_TEMP/PLAY80.apk" | sha256sum -c -; then
               signer="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)"
               "$signer" verify --print-certs "$RUNNER_TEMP/PLAY80.apk" | grep -Fq 'f12ff7399065778b45539ac30d319a85c413472e992b9157414b84e71ea57dd2'
-              apk_args=(--apk-json "$RUNNER_TEMP/apk.json")
+              aapt="$(dirname "$signer")/aapt"
+              info="$("$aapt" dump badging "$RUNNER_TEMP/PLAY80.apk")"
+              code="$(sed -n "s/^package: .*versionCode='\([0-9]*\)'.*/\1/p" <<< "$info")"
+              [[ "$code" =~ ^[0-9]+$ ]]
+              jq --argjson code "$code" '. + {version_code:$code}' "$RUNNER_TEMP/apk.json" > "$RUNNER_TEMP/apk-version.json"
+              apk_args=(--apk-json "$RUNNER_TEMP/apk-version.json")
             fi
           fi
           python scripts/build_web.py --output dist/web --base-url "$BASE_URL" "${apk_args[@]}"

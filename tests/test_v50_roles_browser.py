@@ -85,6 +85,28 @@ try:
    assert page.locator('#screen-home').is_visible(), visit
   page.unroute('**/rest/v1/play80_popup_settings?*')
   page.unroute('**/rest/v1/play80_campaigns?*')
+  # Owner-only transfer setting: mocked server, PIN confirmation and both directions.
+  switches=[]
+  page.route('**/rest/v1/rpc/play80_owner_transfer_settings',lambda route:route.fulfill(json={'enabled':False}))
+  def set_transfer(route):
+   body=route.request.post_data_json
+   assert body['p_pin']=='123456'
+   switches.append(body['p_enabled'])
+   route.fulfill(json={'ok':True,'enabled':body['p_enabled']})
+  page.route('**/rest/v1/rpc/play80_owner_set_transfer_enabled',set_transfer)
+  page.locator('#p8MenuButton').click()
+  assert page.get_by_role('button',name='Coin Transfer',exact=True).count()==0
+  page.get_by_role('button',name='Coin Transfer Settings',exact=True).click()
+  settings=page.locator('#p8OwnerTransferSettings')
+  settings.get_by_text('Coin Transfer: OFF · বন্ধ',exact=True).wait_for()
+  for label,expected in [('চালু করুন','Coin Transfer: ON · চালু'),('বন্ধ করুন','Coin Transfer: OFF · বন্ধ')]:
+   settings.get_by_role('button',name=label,exact=True).click()
+   page.locator('#play80ActionPinValue').fill('123456')
+   page.locator('#play80ActionPin button[value="confirm"]').click()
+   settings.get_by_text(expected,exact=True).wait_for()
+  assert switches==[True,False]
+  settings.get_by_role('button',name='ফিরে যান',exact=True).click()
+  page.locator('#globalBack').click()
   # Mock Owner referral report, including unverified registration and server totals.
   ref_calls=[]
   def referral_report(route):

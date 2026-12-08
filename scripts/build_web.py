@@ -101,6 +101,8 @@ if args.apk_json:
     data = json.loads(args.apk_json.read_text())
     if not re.fullmatch(r"https://github\.com/alifhosen302/play80/releases/download/[A-Za-z0-9._-]+/PLAY80\.apk",data["url"]) or not re.fullmatch("[a-f0-9]{64}",data["sha256"]):
         raise SystemExit("Invalid official APK metadata")
+    if "version_code" in data and (type(data["version_code"]) is not int or not 0 < data["version_code"] <= 2100000000):
+        raise SystemExit("Invalid official APK version code")
     (target / "play80-apk.json").write_text(json.dumps(data), encoding="utf-8")
 digest = hashlib.sha256()
 for file in sorted(target.rglob("*")):
