@@ -60,7 +60,14 @@ def fixture(files):
     name="play80_ui_layout.js"
     text=files[name].decode("utf-8")
     text=one(text,"language:'en'","language:'bn'")
-    text=one(text,"translations:Object.freeze({})","translations:Object.freeze("+json.dumps({"How to Play":"খেলার নিয়ম","Before You Start":"শুরুর আগে","BACK":"ফিরে যান","OK, PLAY":"খেলুন"},ensure_ascii=False)+")")
+    # Preserve every approved production rule translation. Add only isolated QA keys.
+    qa_translations={"How to Play":"খেলার নিয়ম","Before You Start":"শুরুর আগে","BACK":"ফিরে যান","OK, PLAY":"খেলুন"}
+    for key in qa_translations:
+        assert json.dumps(key)+":" not in text, "QA translation collides with production key"
+    if "translations:Object.freeze({})" in text:
+        text=one(text,"translations:Object.freeze({})","translations:Object.freeze("+json.dumps(qa_translations,ensure_ascii=False)+")")
+    else:
+        text=one(text,"translations:Object.freeze({","translations:Object.freeze({"+json.dumps(qa_translations,ensure_ascii=False)[1:-1]+",")
     text=one(text,"gameOrder:Object.freeze([])","gameOrder:Object.freeze(['dice','wheel'])")
     text=one(text,"tabOrder:Object.freeze([])","tabOrder:Object.freeze(['tournament','home','bet'])")
     text=one(text,"gameLabels:Object.freeze({})","gameLabels:Object.freeze({'wheel':'Spin Time · QA'})")

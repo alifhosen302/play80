@@ -9,3 +9,9 @@ Recovery source: 2d6080fafb7b134db43804c00a6adca56e47d3e7. Recovery action: keep
 ## Follow-up: release regression
 
 The first release jobs failed at the history assertion because the UI formats coin amounts using bn-BD while the assertion expected ASCII digits. Regression now checks the localized amount and exercises lost response, incorrect retry PIN, and successful retry with the same operation ID. Client preserves an already-uncertain operation across PIN and validation failures. Production feature gate remains disabled pending verification. No wallet authorization boundary or remote allowlist changed.
+
+## Recipient selection and APK verification repair
+
+- Separate searchable directory and selected-recipient transfer form, with back navigation. Recipient username is read-only; no profile details, balance, mobile, or address are exposed. Selected recipient email is masked server-side (first character and no domain), not the full login address. Staff, Owner and self remain excluded.
+- Production migration 20261208110721 applied; synthetic mask/self/staff/anonymous tests and rollback passed.
+- Previous source, browser and web checks passed at 21b4636baee55890f8986526f53199be99d5caaf; APK build failed at an outdated isolated fixture expecting empty translation map. Updated fixture adds only QA keys and retains existing production rule translations. APK must pass unchanged signing, installation, upgrade and remote envelope checks. Wallet code remains bundled; do not inject it into old signed remote UI modules. Production transfer gate remains disabled pending release.

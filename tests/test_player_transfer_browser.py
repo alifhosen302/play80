@@ -29,6 +29,7 @@ try:
   page.route('**/auth/v1/user',lambda r:r.fulfill(json=user))
   page.route('**/auth/v1/token?*',lambda r:r.fulfill(json={'access_token':'mock-test-token','refresh_token':'mock-refresh','expires_in':3600,'user':user}))
   page.route('**/rest/v1/rpc/play80_player_transfer_directory',lambda r:r.fulfill(json={'enabled':True,'players':['other_player'],'available':500 if len(calls)<3 else 400,'next_after':None}))
+  page.route('**/rest/v1/rpc/play80_transfer_recipient_preview',lambda r:r.fulfill(json={'username':'other_player','email_masked':'q***@***'}))
   page.route('**/rest/v1/rpc/play80_player_transfer_history',lambda r:r.fulfill(json=[{'direction':'sent','username':'other_player','amount':100,'created_at':'2026-12-08T00:00:00Z'}] if len(calls)>=3 else []))
   page.route('**/rest/v1/rpc/play80_transfer_player_coins',send)
   page.goto(url,wait_until='load')
@@ -39,7 +40,13 @@ try:
   page.locator('#screen-home').wait_for(state='visible')
   page.locator('#p8MenuButton').click()
   page.get_by_role('button',name='Coin Transfer',exact=True).click()
+  assert page.locator('#p8TransferDetail').is_hidden()
+  page.locator('#p8TransferSearch').fill('other')
+  page.locator('#p8TransferSearch').press('Enter')
   page.locator('#p8TransferPlayers [data-player="other_player"]').click()
+  page.locator('#p8TransferMaskedEmail').get_by_text('q***@***',exact=False).wait_for()
+  assert page.locator('#p8TransferDirectory').is_hidden() and page.locator('#p8TransferHistory').is_hidden()
+  assert page.locator('#p8TransferRecipient').input_value()=='other_player'
   page.locator('#p8TransferAmount').fill('100')
   for pin,expected in [('123456','ফল নিশ্চিত নয়'),('000000','PIN ভুল'),('123456','সফল:')]:
    page.locator('#p8TransferSubmit').click()
@@ -49,6 +56,7 @@ try:
    if pin=='000000':
     assert page.evaluate("localStorage.getItem('play80.transfer.pending.v1:'+window.Play80Cloud.user().id)") is not None
   page.locator('#p8TransferHistory').get_by_text('other_player',exact=False).wait_for()
+  assert page.locator('#p8TransferDetail').is_hidden() and page.locator('#p8TransferDirectory').is_visible()
   assert len(calls)==3 and len({c['p_operation'] for c in calls})==1
   localized=page.evaluate("Number(100).toLocaleString('bn-BD')")
   assert localized in page.locator('#p8TransferHistory').inner_text()

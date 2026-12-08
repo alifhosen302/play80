@@ -1765,7 +1765,7 @@
   const transferSearchLabel=createText('label','প্লেয়ার User ID খুঁজুন');transferSearchLabel.htmlFor=transferSearch.id;
   const transferPlayers=createText('div','','cloudList');transferPlayers.id='p8TransferPlayers';
   const transferMore=createText('button','আরও প্লেয়ার','action secondary');transferMore.type='button';transferMore.hidden=true;
-  const transferRecipient=document.createElement('input');transferRecipient.id='p8TransferRecipient';transferRecipient.maxLength=24;transferRecipient.autocomplete='off';transferRecipient.spellcheck=false;
+  const transferRecipient=document.createElement('input');transferRecipient.id='p8TransferRecipient';transferRecipient.maxLength=24;transferRecipient.autocomplete='off';transferRecipient.spellcheck=false;transferRecipient.readOnly=true;
   const transferRecipientLabel=createText('label','প্রাপকের User ID');transferRecipientLabel.htmlFor=transferRecipient.id;
   const transferAmount=document.createElement('input');transferAmount.id='p8TransferAmount';transferAmount.type='number';transferAmount.inputMode='numeric';transferAmount.min='1';transferAmount.max='1000000';transferAmount.step='1';
   const transferAmountLabel=createText('label','কয়েনের পরিমাণ');transferAmountLabel.htmlFor=transferAmount.id;
@@ -1773,12 +1773,17 @@
   const transferSearchButton=createText('button','খুঁজুন','action secondary');transferSearchButton.type='button';
   const transferHistory=createText('div','','cloudList');transferHistory.id='p8TransferHistory';
   const transferHistoryHeading=createText('h3','ট্রান্সফার হিস্ট্রি');
-  transferFields.append(transferSearchLabel,transferSearch,transferSearchButton,transferPlayers,transferMore,
-    transferRecipientLabel,transferRecipient,transferAmountLabel,transferAmount,transferSubmit);
+  const transferDirectory=document.createElement('section');transferDirectory.id='p8TransferDirectory';
+  const transferDetail=document.createElement('section');transferDetail.id='p8TransferDetail';transferDetail.hidden=true;
+  const transferEmail=createText('p','');transferEmail.id='p8TransferMaskedEmail';
+  const transferBack=createText('button','প্লেয়ার তালিকায় ফিরুন','action secondary');transferBack.type='button';
+  transferDirectory.append(transferSearchLabel,transferSearch,transferSearchButton,transferPlayers,transferMore);
+  transferDetail.append(transferBack,transferRecipientLabel,transferRecipient,transferEmail,transferAmountLabel,transferAmount,transferSubmit);
+  transferFields.append(transferDirectory,transferDetail);
   transferPage.append(createText('h2','Coin Transfer'),
     createText('p','শুধু নগদে রূপান্তরযোগ্য নয় এমন ভার্চুয়াল কয়েন। কোনো বাস্তব টাকা বা পেমেন্ট নয়। প্রাপ্ত কয়েনের টার্নওভার ৩ গুণ।'),
     transferAvailable,transferFields,transferNotice,transferHistoryHeading,transferHistory);
-  let transferViewVersion=0,transferCursor='',transferTerm='',transferBusy=false,transferEligible=0;
+  let transferViewVersion=0,transferCursor='',transferTerm='',transferBusy=false,transferEligible=0,transferSelectionVersion=0;
   const transferViewer=()=>verifiedAuth&&session?.user?.id&&!isStaff()&&!isDsr()&&
     (session.user.app_metadata?.role||'player')==='player'?session.user.id:null;
   const transferCurrent=id=>!!id&&transferViewer()===id&&signedIn.dataset.section==='transfer'&&document.body.dataset.play80Screen==='account';
@@ -1792,8 +1797,31 @@
   function writeTransferPending(id,p){
     if(p)localStorage.setItem(transferPendingKey(id),JSON.stringify(p));else localStorage.removeItem(transferPendingKey(id));
   }
+  function showTransferDirectory(){
+    transferSelectionVersion++;transferDetail.hidden=true;transferDirectory.hidden=false;
+    transferHistoryHeading.hidden=false;transferHistory.hidden=false;
+    transferRecipient.value='';transferEmail.textContent='';transferAmount.value='';
+  }
+  async function selectTransferRecipient(username){
+    const viewer=transferViewer();if(!transferCurrent(viewer)||transferBusy)return;
+    const pending=readTransferPending(viewer);
+    if(pending&&pending.recipient!==username){transferNotice.textContent='আগের অনিশ্চিত ট্রান্সফারের User ID আগে নির্বাচন করুন।';return;}
+    const seq=++transferSelectionVersion;
+    transferRecipient.value=username;transferAmount.value=pending?String(pending.amount):'';
+    transferDirectory.hidden=true;transferDetail.hidden=false;transferHistoryHeading.hidden=true;transferHistory.hidden=true;
+    transferNotice.textContent=pending?'আগের অনুরোধের ফল অনিশ্চিত। একই তথ্য দিয়ে পুনরায় নিশ্চিত করুন।':'';
+    transferEmail.textContent='ইমেইল যাচাই হচ্ছে…';transferSubmit.disabled=true;
+    try{
+      const data=await db('rpc/play80_transfer_recipient_preview','POST',{p_username:username});
+      if(seq!==transferSelectionVersion||!transferCurrent(viewer))return;
+      if(data?.username!==username){transferEmail.textContent='প্রাপক এখন উপলব্ধ নয়।';return;}
+      transferEmail.textContent='ইমেইল: '+(typeof data.email_masked==='string'&&/^.{1}\*\*\*@\*\*\*$/.test(data.email_masked)?data.email_masked:'গোপন');
+      transferSubmit.disabled=false;
+    }catch(_){if(seq===transferSelectionVersion&&transferCurrent(viewer))transferEmail.textContent='প্রাপক যাচাই করা যায়নি। আবার নির্বাচন করুন।';}
+  }
+  transferBack.onclick=()=>{if(!transferBusy)showTransferDirectory();};
   function resetTransferPage(){
-    transferViewVersion++;transferCursor='';transferTerm='';transferEligible=0;transferBusy=false;
+    showTransferDirectory();transferViewVersion++;transferCursor='';transferTerm='';transferEligible=0;transferBusy=false;
     transferPlayers.replaceChildren();transferHistory.replaceChildren();transferRecipient.value='';transferAmount.value='';transferSearch.value='';
     transferAvailable.textContent='';transferNotice.textContent='';transferMore.hidden=true;transferFields.hidden=true;transferSubmit.disabled=false;
   }
@@ -1810,7 +1838,7 @@
     for(const username of Array.isArray(data.players)?data.players:[]){
       if(typeof username!=='string'||!/^[a-z0-9_]{3,24}$/i.test(username))continue;
       const b=createText('button',username,'action secondary');b.type='button';b.dataset.player=username;
-      b.addEventListener('click',()=>{transferRecipient.value=username;transferNotice.textContent='';});
+      b.addEventListener('click',()=>{void selectTransferRecipient(username);});
       transferPlayers.append(b);
     }
     if(!transferPlayers.children.length)transferPlayers.append(createText('p','কোনো প্লেয়ার পাওয়া যায়নি।'));
@@ -1834,9 +1862,7 @@
   async function openTransferPage(){
     resetTransferPage();const viewer=transferViewer();if(!transferCurrent(viewer))return;
     const pending=readTransferPending(viewer);
-    if(pending){transferRecipient.value=pending.recipient;transferAmount.value=String(pending.amount);
-      transferNotice.textContent='আগের অনুরোধের ফল অনিশ্চিত। একই তথ্য দিয়ে পুনরায় নিশ্চিত করুন।';}
-    try{await Promise.all([refreshTransferDirectory(),refreshTransferHistory()]);}
+    try{await Promise.all([refreshTransferDirectory(),refreshTransferHistory()]);if(pending&&transferCurrent(viewer)&&!transferFields.hidden)await selectTransferRecipient(pending.recipient);}
     catch(error){if(transferCurrent(viewer))transferNotice.textContent=error.message;}
   }
   transferSearchButton.onclick=()=>refreshTransferDirectory().catch(e=>{transferNotice.textContent=e.message;});
@@ -1871,7 +1897,7 @@
       writeTransferPending(viewer,null);
       if(!transferCurrent(viewer))return;
       transferNotice.textContent='সফল: '+walletMoney(amount)+' কয়েন '+recipient+'-কে পাঠানো হয়েছে।';
-      transferAmount.value='';transferRecipient.value='';
+      showTransferDirectory();
       await Promise.allSettled([refreshTransferDirectory(),refreshTransferHistory(),loadAccount()]);
     }catch(error){
       // A returned database validation error is not a committed transfer. A transport error is uncertain.
@@ -1965,6 +1991,7 @@
     });
   }
   document.addEventListener('play80:before-back',event=>{
+    if(document.body.dataset.play80Screen==='account'&&signedIn.dataset.section==='transfer'&&!transferDetail.hidden){event.preventDefault();if(!transferBusy)showTransferDirectory();return;}
     if(document.body.dataset.play80Screen==='account'&&signedIn.dataset.section==='support'&&customerThreadOpen){event.preventDefault();showCustomerSupportThread(false);return;}
     if(document.body.dataset.play80Screen==='remote-owner'&&staffSection==='inbox'&&activeOwnerThread){
       event.preventDefault();
