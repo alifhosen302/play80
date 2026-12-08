@@ -12,6 +12,11 @@ threading.Thread(target=srv.serve_forever,daemon=True).start()
 url='http://127.0.0.1:%s/index.html'%srv.server_address[1]
 user={'id':'00000000-0000-4000-8000-000000000001','email':'qa@example.invalid','email_confirmed_at':'2026-11-25T00:00:00Z','app_metadata':{'role':'player'}}
 calls=[]
+searches=[]
+def directory(route):
+ body=route.request.post_data_json
+ term=body['p_search'];searches.append(term)
+ route.fulfill(json={'enabled':True,'players':[u for u in ['other_player','example_player'] if u.startswith(term)],'available':500 if len(calls)<3 else 400,'next_after':None})
 def send(route):
  body=route.request.post_data_json
  assert body['p_pin'] in ('123456','000000') and body['p_recipient']=='other_player' and body['p_amount']==100
@@ -28,7 +33,7 @@ try:
   page.route('**/rest/v1/**',lambda r:r.fulfill(json=[]))
   page.route('**/auth/v1/user',lambda r:r.fulfill(json=user))
   page.route('**/auth/v1/token?*',lambda r:r.fulfill(json={'access_token':'mock-test-token','refresh_token':'mock-refresh','expires_in':3600,'user':user}))
-  page.route('**/rest/v1/rpc/play80_player_transfer_directory',lambda r:r.fulfill(json={'enabled':True,'players':['other_player'],'available':500 if len(calls)<3 else 400,'next_after':None}))
+  page.route('**/rest/v1/rpc/play80_player_transfer_directory',directory)
   page.route('**/rest/v1/rpc/play80_transfer_recipient_preview',lambda r:r.fulfill(json={'username':'other_player','email_masked':'q***@***'}))
   page.route('**/rest/v1/rpc/play80_player_transfer_history',lambda r:r.fulfill(json=[{'direction':'sent','username':'other_player','amount':100,'created_at':'2026-12-08T00:00:00Z'}] if len(calls)>=3 else []))
   page.route('**/rest/v1/rpc/play80_transfer_player_coins',send)
@@ -44,8 +49,17 @@ try:
   assert page.locator('#p8TransferTerms').is_hidden()
   assert page.locator('#p8TransferHistorySection').is_hidden()
   assert page.locator('#p8PlayerTransfer > p').inner_text()==''
+  page.locator('#p8TransferPlayers [data-player="example_player"]').wait_for()
+  assert page.locator('#p8TransferSearch').evaluate("(e)=>getComputedStyle(e.parentElement).backgroundColor")=='rgb(23, 22, 44)'
+  assert page.locator('#p8TransferSearchButton').is_visible()
   page.locator('#p8TransferSearch').fill('other')
-  page.locator('#p8TransferSearch').press('Enter')
+  page.wait_for_function("!document.querySelector('[data-player=example_player]')")
+  page.locator('#p8TransferPlayers [data-player="other_player"]').wait_for()
+  assert 'other' in searches
+  before=len(searches)
+  page.locator('#p8TransferSearchButton').click()
+  page.locator('#p8TransferPlayers [data-player="other_player"]').wait_for()
+  assert len(searches)>before and searches[-1]=='other'
   page.locator('#p8TransferPlayers [data-player="other_player"]').click()
   page.locator('#p8TransferMaskedEmail').get_by_text('q***@***',exact=False).wait_for()
   assert page.locator('#p8TransferDirectory').is_hidden() and page.locator('#p8TransferHistory').is_hidden()

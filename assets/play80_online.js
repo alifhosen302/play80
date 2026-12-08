@@ -1776,7 +1776,11 @@
   const transferDetail=document.createElement('section');transferDetail.id='p8TransferDetail';transferDetail.hidden=true;
   const transferEmail=createText('p','');transferEmail.id='p8TransferMaskedEmail';
   const transferBack=createText('button','প্লেয়ার তালিকায় ফিরুন','action secondary');transferBack.type='button';
-  transferDirectory.append(transferSearch,transferPlayers,transferMore);
+  const transferSearchBox=createText('div','','p8-transfer-search');
+  const searchIcon=createText('span','⌕','p8-transfer-search-icon');searchIcon.setAttribute('aria-hidden','true');
+  transferSearchBox.append(searchIcon,transferSearch);
+  const transferSearchButton=createText('button','সার্চ করুন','action p8-transfer-search-button');transferSearchButton.id='p8TransferSearchButton';transferSearchButton.type='button';
+  transferDirectory.append(transferSearchBox,transferSearchButton,transferPlayers,transferMore);
   const transferTerms=createText('p','শুধু নগদে রূপান্তরযোগ্য নয় এমন ভার্চুয়াল কয়েন। কোনো বাস্তব টাকা বা পেমেন্ট নয়। প্রাপ্ত কয়েনের টার্নওভার ৩ গুণ।');
   transferTerms.id='p8TransferTerms';
   transferDetail.append(transferBack,transferRecipientLabel,transferRecipient,transferEmail,transferAvailable,transferAmountLabel,transferAmount,transferTerms,transferSubmit);
@@ -1839,7 +1843,11 @@
     transferFields.hidden=false;
     for(const username of Array.isArray(data.players)?data.players:[]){
       if(typeof username!=='string'||!/^[a-z0-9_]{3,24}$/i.test(username))continue;
-      const b=createText('button',username,'action secondary');b.type='button';b.dataset.player=username;
+      const b=createText('button','','action p8-transfer-player');b.type='button';b.dataset.player=username;
+      const avatar=createText('span',username.charAt(0).toUpperCase(),'p8-transfer-avatar');avatar.setAttribute('aria-hidden','true');
+      const label=createText('span',username,'p8-transfer-username');
+      const chevron=createText('span','›','p8-transfer-chevron');chevron.setAttribute('aria-hidden','true');
+      b.append(avatar,label,chevron);b.setAttribute('aria-label',username);
       b.addEventListener('click',()=>{void selectTransferRecipient(username);});
       transferPlayers.append(b);
     }
@@ -1873,6 +1881,7 @@
   function runTransferSearch(){
     clearTimeout(transferSearchTimer);void refreshTransferDirectory().catch(e=>{if(transferCurrent(transferViewer()))transferNotice.textContent=e.message;});
   }
+  transferSearchButton.onclick=runTransferSearch;
   transferSearch.addEventListener('input',()=>{clearTimeout(transferSearchTimer);transferViewVersion++;transferSearchTimer=setTimeout(runTransferSearch,250);});
   transferSearch.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runTransferSearch();}});
   transferMore.onclick=()=>refreshTransferDirectory(true).catch(e=>{transferNotice.textContent=e.message;});

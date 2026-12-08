@@ -57,13 +57,17 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
                     return !!(await caches.match(url));
                 }""")
                 assert page.locator("#p8OwnerReferralReport").count()==1
+                banner=page.get_by_label("PLAY80 Android app")
+                banner.wait_for()
+                assert banner.get_by_role("link",name="Install").get_attribute("href")=="https://github.com/alifhosen302/play80/releases/download/qa-v5.2-unified-login-20261125/PLAY80.apk"
+                banner.get_by_role("button",name="Close install banner").click()
+                assert banner.count()==0
+                page.reload(wait_until="load")
+                banner.wait_for()
+                assert banner.get_by_role("link",name="Install").is_visible()
+                banner.get_by_role("button",name="Close install banner").click()
                 if mobile:
                     page.locator('#p8GuestLogin').click()
-                    banner=page.get_by_label("PLAY80 Android app")
-                    banner.wait_for()
-                    assert banner.get_by_role("link",name="Install").get_attribute("href").endswith("/PLAY80.apk")
-                    banner.get_by_role("button",name="Close install banner").click()
-                    assert banner.count()==0
                 assert not errors,errors
                 context.close()
             browser.close()

@@ -374,7 +374,7 @@ try:
   page.locator('#cloudLoginEmail').fill('testplayer@example.com')
   page.locator('#cloudLoginPassword').fill('123456')
   page.locator('#cloudLogin').click()
-  page.wait_for_timeout(450)
+  page.locator('.play80TopTabs').wait_for(state='visible',timeout=15000)
   assert page.locator('.play80TopTabs').is_visible(),'Player login failed'
   assert page.locator('#screen-home').is_visible(),'Player should enter Games, not Owner'
   home=page.locator('#screen-home')
