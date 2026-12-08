@@ -2044,6 +2044,36 @@
     'গেম পরীক্ষা':'🎮','AI':'🤖','কম্পিউটার প্লেয়ার':'🤖','ডিপোজিট':'⬇','উইথড্র':'⬆','রিকোয়েস্টের ইতিহাস':'◉',
     'পপআপ ছবি':'▣','ক্যাম্পেইন সেটিংস':'⚙','রেফার বোনাস':'🔗','টার্নওভার':'▤','Coin Transfer':'⇄','লগআউট':'↪'
   };
+  async function openOwnerTransferSettings(){
+    if(!verifiedAuth||!isOwner())return;
+    const viewer=session.user.id;
+    const data=await db('rpc/play80_owner_transfer_settings','POST',{});
+    if(!verifiedAuth||!isOwner()||session.user.id!==viewer)return;
+    if(typeof data?.enabled!=='boolean')throw Error('সেটিংস পাওয়া যায়নি।');
+    const dialog=document.createElement('dialog');dialog.id='p8OwnerTransferSettings';
+    dialog.style.cssText='width:min(90vw,420px);color:white;background:#2b1a3c;border:1px solid #d8b45b;border-radius:14px;padding:18px';
+    const label=createText('p',''),note=createText('p','বন্ধ করলে নতুন ভার্চুয়াল কয়েন ট্রান্সফার বন্ধ থাকবে। পুরোনো হিসাব ও টার্নওভার অক্ষত থাকবে।');
+    const feedback=createText('p','');feedback.setAttribute('role','status');
+    let enabled=data.enabled;
+    const toggle=createText('button','','action');toggle.type='button';
+    function render(){label.textContent='Coin Transfer: '+(enabled?'ON · চালু':'OFF · বন্ধ');toggle.textContent=enabled?'বন্ধ করুন':'চালু করুন';}
+    render();
+    toggle.onclick=async()=>{
+      if(!verifiedAuth||!isOwner()||session.user.id!==viewer||toggle.disabled)return;
+      toggle.disabled=true;
+      try{
+        const pin=await askLoginPin(enabled?'Coin Transfer বন্ধ করতে PIN দিন':'Coin Transfer চালু করতে PIN দিন');
+        if(pin===null||!verifiedAuth||!isOwner()||session.user.id!==viewer)return;
+        const result=await db('rpc/play80_owner_set_transfer_enabled','POST',{p_enabled:!enabled,p_pin:pin});
+        if(!verifiedAuth||!isOwner()||session.user.id!==viewer)return;
+        if(result?.ok!==true){feedback.textContent=result?.code==='pin'?'PIN ভুল বা সাময়িকভাবে লক।':'সেটিং পরিবর্তন করা যায়নি।';return;}
+        enabled=result.enabled===true;render();feedback.textContent='সার্ভারে সেটিং সংরক্ষিত হয়েছে।';
+      }catch(e){feedback.textContent=e.message;}finally{toggle.disabled=false;}
+    };
+    const close=createText('button','ফিরে যান','action secondary');close.type='button';close.onclick=()=>dialog.close();
+    dialog.append(createText('h2','Coin Transfer Settings'),label,note,toggle,feedback,close);
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+  }
   function renderMenu(){
     const root=$('p8MenuItems');
     const quick=$('p8MenuQuick');
@@ -2063,6 +2093,7 @@
       if(isOwner()){
         add('পপআপ ছবি',campaigns.gallery);
         add('ক্যাম্পেইন সেটিংস',campaigns.manage);
+        add('Coin Transfer Settings',openOwnerTransferSettings);
       }
       if(isOwner()){
         add('ডিপোজিটের নম্বর চেঞ্জ করুন',account('numbers'));
