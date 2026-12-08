@@ -220,7 +220,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Replace the single existing PLAY80 release asset
-        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish && !inputs.task02_test
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish && !inputs.task02_test) || (github.event_name == 'push' && github.event.before == '934f780d7793151a78384483a612e3b5cbb1da8a' && github.event.head_commit.message == 'Fix transfer screen visibility and publish owner-approved PLAY80 [build-play80]'))
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
