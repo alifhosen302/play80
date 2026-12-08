@@ -1849,6 +1849,7 @@
       transferNotice.textContent='সঠিক User ID ও পূর্ণ সংখ্যায় কয়েন লিখুন।';return;
     }
     let pending=readTransferPending(viewer);
+    const previouslyUncertain=!!pending;
     if(pending&&(pending.recipient!==recipient||pending.amount!==amount)){
       transferNotice.textContent='আগের অনিশ্চিত ট্রান্সফারটি একই User ID ও পরিমাণ দিয়ে আগে যাচাই করুন।';return;
     }
@@ -1863,7 +1864,7 @@
       writeTransferPending(viewer,pending);
       const result=await db('rpc/play80_transfer_player_coins','POST',{p_pin:pin,p_recipient:recipient,p_amount:amount,p_operation:pending.operation});
       if(result?.ok!==true){
-        if(['pin','disabled'].includes(result?.code))writeTransferPending(viewer,null);
+        if(!previouslyUncertain&&['pin','disabled'].includes(result?.code))writeTransferPending(viewer,null);
         if(transferCurrent(viewer))transferNotice.textContent=result?.code==='pin'?'PIN ভুল বা সাময়িকভাবে লক।':'ট্রান্সফার এখন বন্ধ আছে।';
         return;
       }
@@ -1874,7 +1875,7 @@
       await Promise.allSettled([refreshTransferDirectory(),refreshTransferHistory(),loadAccount()]);
     }catch(error){
       // A returned database validation error is not a committed transfer. A transport error is uncertain.
-      if(error.status>=400&&error.status<500&&error.status!==408&&error.status!==429){try{writeTransferPending(viewer,null);}catch(_){}}
+      if(!previouslyUncertain&&error.status>=400&&error.status<500&&error.status!==408&&error.status!==429){try{writeTransferPending(viewer,null);}catch(_){}}
       if(transferCurrent(viewer))transferNotice.textContent=error.status&&error.status<500?error.message:'ফল নিশ্চিত নয়। একই তথ্য দিয়ে আবার চেষ্টা করুন; দ্বিগুণ কয়েন কাটা হবে না।';
     }finally{transferBusy=false;if(transferCurrent(viewer))transferSubmit.disabled=false;}
   };

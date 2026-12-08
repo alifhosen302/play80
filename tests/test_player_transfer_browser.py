@@ -14,9 +14,11 @@ user={'id':'00000000-0000-4000-8000-000000000001','email':'qa@example.invalid','
 calls=[]
 def send(route):
  body=route.request.post_data_json
- assert body['p_pin']=='123456' and body['p_recipient']=='other_player' and body['p_amount']==100
+ assert body['p_pin'] in ('123456','000000') and body['p_recipient']=='other_player' and body['p_amount']==100
  assert len(body['p_operation'])==36
  calls.append(body)
+ if len(calls)==1: route.abort('failed');return
+ if len(calls)==2: route.fulfill(json={'ok':False,'code':'pin'});return
  route.fulfill(json={'ok':True,'amount':100,'turnover':300})
 try:
  with sync_playwright() as p:
@@ -26,8 +28,8 @@ try:
   page.route('**/rest/v1/**',lambda r:r.fulfill(json=[]))
   page.route('**/auth/v1/user',lambda r:r.fulfill(json=user))
   page.route('**/auth/v1/token?*',lambda r:r.fulfill(json={'access_token':'mock-test-token','refresh_token':'mock-refresh','expires_in':3600,'user':user}))
-  page.route('**/rest/v1/rpc/play80_player_transfer_directory',lambda r:r.fulfill(json={'enabled':True,'players':['other_player'],'available':500 if not calls else 400,'next_after':None}))
-  page.route('**/rest/v1/rpc/play80_player_transfer_history',lambda r:r.fulfill(json=[{'direction':'sent','username':'other_player','amount':100,'created_at':'2026-12-08T00:00:00Z'}] if calls else []))
+  page.route('**/rest/v1/rpc/play80_player_transfer_directory',lambda r:r.fulfill(json={'enabled':True,'players':['other_player'],'available':500 if len(calls)<3 else 400,'next_after':None}))
+  page.route('**/rest/v1/rpc/play80_player_transfer_history',lambda r:r.fulfill(json=[{'direction':'sent','username':'other_player','amount':100,'created_at':'2026-12-08T00:00:00Z'}] if len(calls)>=3 else []))
   page.route('**/rest/v1/rpc/play80_transfer_player_coins',send)
   page.goto(url,wait_until='load')
   page.locator('#p8GuestLogin').click()
@@ -39,11 +41,18 @@ try:
   page.get_by_role('button',name='Coin Transfer',exact=True).click()
   page.locator('#p8TransferPlayers [data-player="other_player"]').click()
   page.locator('#p8TransferAmount').fill('100')
-  page.locator('#p8TransferSubmit').click()
-  page.locator('#play80ActionPinValue').fill('123456')
-  page.locator('#play80ActionPin button[value="confirm"]').click()
+  for pin,expected in [('123456','ফল নিশ্চিত নয়'),('000000','PIN ভুল'),('123456','সফল:')]:
+   page.locator('#p8TransferSubmit').click()
+   page.locator('#play80ActionPinValue').fill(pin)
+   page.locator('#play80ActionPin button[value="confirm"]').click()
+   page.get_by_role('status').filter(has_text=expected).wait_for()
+   if pin=='000000':
+    assert page.evaluate("localStorage.getItem('play80.transfer.pending.v1:'+window.Play80Cloud.user().id)") is not None
   page.locator('#p8TransferHistory').get_by_text('other_player',exact=False).wait_for()
-  assert len(calls)==1 and '100' in page.locator('#p8TransferHistory').inner_text()
+  assert len(calls)==3 and len({c['p_operation'] for c in calls})==1
+  localized=page.evaluate("Number(100).toLocaleString('bn-BD')")
+  assert localized in page.locator('#p8TransferHistory').inner_text()
+  assert page.evaluate("localStorage.getItem('play80.transfer.pending.v1:'+window.Play80Cloud.user().id)") is None
   assert not errors,errors
   browser.close()
 finally:

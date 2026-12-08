@@ -5,3 +5,7 @@ Owner request 8 December 2026: verified players only; exclude own/Owner/Admin/DS
 Production migration 20261208075147 applied with feature gate disabled. Rollback-only synthetic production fixture passed 100-coin conservation, 300 required, wrong and correct PIN, duplicate prevention, staff/self exclusion from directory, sender/recipient history, blocked premature removal, anonymous execute denied, and no persistent fixture. Full CI regression and real Android activation are pending. Account/wallet UI is outside Android remote allowlist; build permanent-signed APK (test artifact only), no release replacement without required approval. Feature gate remains off until full release checks; server rejects disabled requests.
 
 Recovery source: 2d6080fafb7b134db43804c00a6adca56e47d3e7. Recovery action: keep configuration disabled; preserve immutable transaction/turnover audit; no destructive rollback of ledger. No independent fresh backup verified.
+
+## Follow-up: release regression
+
+The first release jobs failed at the history assertion because the UI formats coin amounts using bn-BD while the assertion expected ASCII digits. Regression now checks the localized amount and exercises lost response, incorrect retry PIN, and successful retry with the same operation ID. Client preserves an already-uncertain operation across PIN and validation failures. Production feature gate remains disabled pending verification. No wallet authorization boundary or remote allowlist changed.
