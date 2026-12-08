@@ -2092,6 +2092,72 @@
     dialog.append(createText('h2','Coin Transfer Settings'),label,note,toggle,feedback,close);
     dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
   }
+  // Owner-only broadcast. Privileged bundled feature; never delivered as a remote game module.
+  let pendingBroadcast=null;
+  async function openOwnerBroadcast(){
+    if(!verifiedAuth||!isOwner())return;
+    const viewer=session.user.id,active=()=>verifiedAuth&&isOwner()&&session?.user?.id===viewer;
+    if(pendingBroadcast&&pendingBroadcast.viewer!==viewer)pendingBroadcast=null;
+    const dialog=document.createElement('dialog');dialog.id='p8OwnerBroadcast';dialog.setAttribute('aria-label','Send to All Players');
+    dialog.style.cssText='box-sizing:border-box;width:min(92vw,460px);max-height:85dvh;overflow:auto;margin:auto;padding:18px;border:1px solid #b69a64;border-radius:18px;background:#21182f;color:#f5eaff';
+    const title=createText('h2','Send to All Players');
+    const recipients=createText('p','প্রাপকসংখ্যা যাচাই হচ্ছে…');recipients.id='p8BroadcastRecipients';
+    const hint=createText('p','প্রত্যেক নিবন্ধিত সক্রিয় প্লেয়ারের ব্যক্তিগত সাপোর্ট ইনবক্সে Management-এর বার্তা যাবে। Owner, Staff ও Guest বাদ।');
+    const field=document.createElement('textarea');field.id='p8BroadcastBody';field.maxLength=1000;field.rows=6;field.setAttribute('aria-label','সকল প্লেয়ারের জন্য বার্তা');field.placeholder='আপনার বার্তা লিখুন…';field.style.cssText='box-sizing:border-box;width:100%;padding:12px;border-radius:12px;border:1px solid #9277bc;background:#161429;color:#f5eaff;font:inherit;resize:vertical';
+    const count=createText('p','০ / ১০০০');
+    const feedback=createText('p','');feedback.id='p8BroadcastStatus';feedback.setAttribute('role','status');
+    const refresh=createText('button','প্রাপকসংখ্যা রিফ্রেশ করুন','action secondary');refresh.type='button';
+    const send=createText('button','সকলকে পাঠান','action');send.id='p8BroadcastSend';send.type='button';send.disabled=true;
+    const close=createText('button','ফিরে যান','action secondary');close.type='button';
+    let audience=null,busy=false;
+    const format=n=>Number(n).toLocaleString('bn-BD');
+    function sync(){
+      const pending=pendingBroadcast?.viewer===viewer?pendingBroadcast:null;
+      field.readOnly=busy||!!pending;refresh.disabled=busy||!!pending;close.disabled=busy;
+      send.disabled=busy||!active()||(!pending&&(!audience?.count||!field.value.trim()));
+      send.textContent=pending?'একই বার্তার ফল যাচাই / পুনঃচেষ্টা':'সকলকে পাঠান';
+      count.textContent=format(field.value.length)+' / ১০০০';
+    }
+    async function preview(){
+      audience=null;sync();
+      try{
+        const result=await db('rpc/play80_owner_broadcast_preview','POST',{});
+        if(!active()||!dialog.open)return;
+        if(!Number.isSafeInteger(result?.count)||result.count<0||!/^[a-f0-9]{32}$/.test(result.audience_key))throw Error('Invalid preview');
+        audience=result;recipients.textContent='প্রাপক: '+format(result.count)+' জন প্লেয়ার';
+      }catch(_){recipients.textContent='প্রাপকসংখ্যা যাচাই হয়নি। আবার চেষ্টা করুন।';}
+      finally{sync();}
+    }
+    field.addEventListener('input',sync);refresh.onclick=()=>void preview();close.onclick=()=>dialog.close();
+    send.onclick=async()=>{
+      if(busy||!active())return;
+      const old=pendingBroadcast?.viewer===viewer?pendingBroadcast:null;
+      if(!old&&(!audience?.count||!field.value.trim()))return;
+      const draft=old||{viewer,body:field.value.trim(),operation:newId(),audience_key:audience.audience_key,count:audience.count};
+      busy=true;sync();
+      try{
+        const pin=await askLoginPin(format(draft.count)+' জন প্লেয়ারকে এই বার্তা পাঠাতে PIN দিন');
+        if(pin===null||!active()||!dialog.open)return;
+        pendingBroadcast=draft;
+        const result=await db('rpc/play80_owner_send_broadcast','POST',{p_pin:pin,p_body:draft.body,p_operation:draft.operation,p_audience_key:draft.audience_key});
+        if(!active()||!dialog.open)return;
+        if(result?.ok===true&&Number.isSafeInteger(result.count)&&result.count===draft.count){
+          pendingBroadcast=null;field.value='';feedback.textContent='সফল: '+format(result.count)+' জন প্লেয়ারের ইনবক্সে মেসেজ সংরক্ষিত হয়েছে।';await preview();
+        }else if(result?.ok===false){
+          if(result.code==='pin'){feedback.textContent='PIN ভুল বা লক রয়েছে। একই বার্তা পুনরায় চেষ্টা করুন।';}
+          else if(result.code==='audience_changed'||result.code==='empty'||result.code==='rate_limit'){
+            pendingBroadcast=null;feedback.textContent=result.code==='audience_changed'?'প্রাপক তালিকা বদলেছে। নতুন সংখ্যা দেখে আবার নিশ্চিত করুন।':result.code==='rate_limit'?'কিছুক্ষণ পরে আবার চেষ্টা করুন।':'কোনো প্রাপক নেই।';await preview();
+          }else throw Error('Uncertain broadcast response');
+        }else throw Error('Uncertain broadcast response');
+      }catch(_){if(active()&&dialog.open)feedback.textContent='ফল নিশ্চিত নয়। একই বার্তার পুনঃচেষ্টা করুন; নতুন বার্তা পাঠাবেন না।';}
+      finally{busy=false;sync();}
+    };
+    dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    dialog.append(title,recipients,hint,field,count,feedback,refresh,send,close);document.body.append(dialog);dialog.showModal();
+    const old=pendingBroadcast?.viewer===viewer?pendingBroadcast:null;
+    if(old){field.value=old.body;recipients.textContent='প্রাপক: '+format(old.count)+' জন প্লেয়ার';feedback.textContent='আগের পাঠানোর ফল যাচাই করুন।';sync();}else await preview();
+  }
   function renderMenu(){
     const root=$('p8MenuItems');
     const quick=$('p8MenuQuick');
@@ -2112,6 +2178,7 @@
         add('পপআপ ছবি',campaigns.gallery);
         add('ক্যাম্পেইন সেটিংস',campaigns.manage);
         add('Coin Transfer Settings',openOwnerTransferSettings);
+        add('Send to All Players',openOwnerBroadcast);
       }
       if(isOwner()){
         add('ডিপোজিটের নম্বর চেঞ্জ করুন',account('numbers'));

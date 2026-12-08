@@ -106,6 +106,31 @@ try:
    settings.get_by_text(expected,exact=True).wait_for()
   assert switches==[True,False]
   settings.get_by_role('button',name='ফিরে যান',exact=True).click()
+  # Broadcast: preview only on open; explicit PIN confirmation; same operation on ambiguous retry.
+  broadcast_calls=[]
+  page.route('**/rest/v1/rpc/play80_owner_broadcast_preview',lambda route:route.fulfill(json={'count':8,'audience_key':'a'*32}))
+  def broadcast_send(route):
+   body=route.request.post_data_json
+   assert body['p_body']=='QA feature notice' and body['p_pin']=='123456' and body['p_audience_key']=='a'*32
+   broadcast_calls.append(body)
+   if len(broadcast_calls)==1: route.abort('failed')
+   else: route.fulfill(json={'ok':True,'count':8,'duplicate':True})
+  page.route('**/rest/v1/rpc/play80_owner_send_broadcast',broadcast_send)
+  page.get_by_role('button',name='Send to All Players',exact=True).click()
+  broadcast=page.locator('#p8OwnerBroadcast')
+  broadcast.locator('#p8BroadcastRecipients').get_by_text('প্রাপক: ৮ জন প্লেয়ার',exact=True).wait_for()
+  assert len(broadcast_calls)==0 and broadcast.locator('#p8BroadcastSend').is_disabled()
+  broadcast.locator('#p8BroadcastBody').fill('QA feature notice')
+  broadcast.locator('#p8BroadcastSend').click()
+  page.locator('#play80ActionPin button[value="cancel"]').click()
+  assert len(broadcast_calls)==0
+  for expected in ['ফল নিশ্চিত নয়','সফল:']:
+   broadcast.locator('#p8BroadcastSend').click()
+   page.locator('#play80ActionPinValue').fill('123456')
+   page.locator('#play80ActionPin button[value="confirm"]').click()
+   broadcast.locator('#p8BroadcastStatus').filter(has_text=expected).wait_for()
+  assert len(broadcast_calls)==2 and broadcast_calls[0]['p_operation']==broadcast_calls[1]['p_operation']
+  broadcast.get_by_role('button',name='ফিরে যান',exact=True).click()
   page.locator('#globalBack').click()
   # Mock Owner referral report, including unverified registration and server totals.
   ref_calls=[]

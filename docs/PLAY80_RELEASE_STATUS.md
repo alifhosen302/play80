@@ -1,5 +1,10 @@
 # PLAY80 প্রকাশের কাজের হিসাব
 
+## ৮ ডিসেম্বর ২০২৬ — Owner broadcast addition (Web first)
+
+- Recovery source `1cca525e8676d27e9026d7f7b41bcf95f17f82ff`. Additive migration `20261208125305` applied to existing PLAY80 production. Live read-only audit: eight active registered non-anonymous player accounts (including unverified, accessible after verification), zero broadcasts, anonymous RPC denied, direct authenticated table insert denied. Existing chat receipt columns and wallet unchanged. No actual message sent.
+- Owner-only bundled menu `Send to All Players`: count and audience snapshot preview, text up to 1000 chars, explicit PIN confirmation, atomic per-player support insertion, audit, 30-second repeat limit, same operation on ambiguous retry. Owner/Admin/Staff/DSR/Guest and suspended accounts excluded. Same existing receipt path; stored message is not proof of reading. Added isolated DB fixture and browser mock regression. Source/web tests and production web delivery pending. Native Owner source is outside existing shell remote allowlist; no APK built or released in this step. Web Owner panel can send to existing Android clients after verified web deployment. APK update required for new bundled Owner control if approved. No existing balances or records altered. No fresh independent backup verified; recovery is disabling/removing entry point while preserving stored message/audit records.
+
 ## ৮ ডিসেম্বর ২০২৬ — Build 1346 বর্তমান রিলিজ
 
 - APK Build 1346, verified signing/install run [48048615939](https://github.com/alifhosen302/play80/actions/runs/48048615939); signed remote production [48055344444](https://github.com/alifhosen302/play80/actions/runs/48055344444) HTTP 200, 61 resources, SHA-256 `384676338b2a3913662910f75d2151abdfd7bbbe1dc389a8837216a23a791808`. The historical 1285 record below is not the current distribution. Physical remote activation is pending owner confirmation. No old artifact was deleted.
