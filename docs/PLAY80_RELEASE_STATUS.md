@@ -1,5 +1,10 @@
 # PLAY80 প্রকাশের কাজের হিসাব
 
+## ৮ ডিসেম্বর ২০২৬ — Build 1346 বর্তমান রিলিজ
+
+- APK Build 1346, verified signing/install run [48048615939](https://github.com/alifhosen302/play80/actions/runs/48048615939); signed remote production [48055344444](https://github.com/alifhosen302/play80/actions/runs/48055344444) HTTP 200, 61 resources, SHA-256 `384676338b2a3913662910f75d2151abdfd7bbbe1dc389a8837216a23a791808`. The historical 1285 record below is not the current distribution. Physical remote activation is pending owner confirmation. No old artifact was deleted.
+- Owner requested a shareable welcome message in the existing referral page. The public-only card uses the allowlisted `play80_profile_metrics_styles.js`; shares/copies only fixed nonredeemable demo text and the official Web URL on explicit player action, with clipboard fallback when native Web Share is unavailable. No account data, wallet change, database write or new APK. Live Supabase bonus trigger and generated turnover expression were checked read-only: eligible first 1000 credit -> 5000 bonus, 6000 total/18000 turnover; eligible first 5000 credit -> 25000 bonus, 30000 total/150000 turnover. New source/staging/web tests and signed production delivery pending verification.
+
 ## বর্তমান যাচাইকৃত অবস্থা — ৬ ডিসেম্বর ২০২৬ (ঢাকা)
 
 - GitHub `alifhosen302/play80` / `main`, Supabase `suhpmjqrcqkzaslptpca`।
