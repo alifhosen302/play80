@@ -19,6 +19,7 @@ try:
         page.route('**/rest/v1/**',lambda route:route.fulfill(json=[]))
         page.route('**/rest/v1/demo_wallets?*',lambda route:route.fulfill(json=[{'balance':1000,'held_balance':0}]))
         page.goto('http://127.0.0.1:8766/index.html',wait_until='load')
+        page.locator('#p8GuestLogin').click()
         page.locator('#screen-account').wait_for(state='visible')
         assert page.locator('#screen-home').is_hidden(), 'Login gate must remain enforced'
         page.locator('#cloudLoginEmail').fill(user['email'])

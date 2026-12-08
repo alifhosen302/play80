@@ -33,6 +33,7 @@ try:
   page.route('**/auth/v1/signup',signup)
   page.route('**/auth/v1/token?grant_type=password',login)
   page.goto(url,wait_until='load')
+  page.locator('#p8GuestLogin').click()
   # Login must fit in a compact mobile viewport even with a logout notice.
   page.locator('#p8ModeLogin').wait_for(state='visible')
   page.locator('#cloudNotice').evaluate("""el => {el.hidden=false;el.classList.add('p8AuthSuccess');el.textContent='এই ডিভাইস থেকে লগআউট হয়েছে।';}""")

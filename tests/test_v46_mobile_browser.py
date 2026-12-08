@@ -25,6 +25,7 @@ try:
   page.on('pageerror',lambda error:errors.append(str(error)))
   page.on('dialog',lambda dialog:dialog.accept())
   page.goto(URL,wait_until='load')
+  page.locator('#p8GuestLogin').click()
   page.wait_for_timeout(500)
   assert page.locator('#p8RealAccountCTA').count()==0
   assert page.locator('#screen-account').is_visible(),'Real sign-in screen should be visible'

@@ -139,3 +139,101 @@ function install(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();
+
+
+/* Signed public guest catalogue. Keep p8-auth-locked and every existing auth check.
+ * Cards are newly created artwork/text only: no game buttons or route attributes. */
+(function(){
+'use strict';
+if(typeof window==='undefined'||typeof document==='undefined')return;
+function installGuestPreview(){
+ const body=document.body,app=document.querySelector('body > .app'),catalog=document.querySelector('#screen-home .homeGameGrid');
+ const account=document.getElementById('screen-account'),login=document.getElementById('p8ModeLogin'),signup=document.getElementById('p8ModeSignup');
+ if(!app||!catalog||!account||!login||!signup||document.getElementById('p8GuestLobby'))return;
+ const locked=()=>body.classList.contains('p8-auth-locked'),preview=()=>locked()&&body.classList.contains('p8-guest-preview');
+ const style=document.createElement('style');
+ style.textContent=`
+ #p8GuestLobby[hidden],#p8GuestBack[hidden]{display:none!important}
+ body.p8-auth-locked.p8-guest-preview > :not(#p8GuestLobby){display:none!important}
+ body.p8-auth-locked.p8-guest-preview{overflow-y:auto!important;min-height:100dvh}
+ #p8GuestLobby{max-width:580px;margin:auto;padding:0 12px 30px;color:#f5ecff;box-sizing:border-box}
+ #p8GuestLobby *{box-sizing:border-box}
+ .p8GuestHeader{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:7px;padding:10px 0;background:#190e29;border-bottom:1px solid #94724f}
+ .p8GuestBrand{display:flex;align-items:center;gap:5px;margin-right:auto;font-size:20px;font-weight:900;color:#e4caff;white-space:nowrap}
+ .p8GuestBrand img{width:38px;height:38px;object-fit:contain}
+ #p8GuestLobby button,#p8GuestBack{font:inherit;font-size:12px;font-weight:800;border-radius:10px;padding:10px 9px;min-height:40px;border:1px solid #a681dd;color:#f6e9ff;background:#39245d;cursor:pointer;white-space:nowrap}
+ #p8GuestRegister{background:linear-gradient(145deg,#bd9147,#f3d38a)!important;border-color:#f3d38a!important;color:#2b173d!important}
+ #p8GuestLobby h1{font-size:20px;margin:17px 0 4px;color:#eee4ff}
+ #p8GuestLobby p{margin:0 0 14px;font-size:12px;color:#c5b5de;line-height:1.5}
+ #p8GuestGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .p8GuestCard{min-width:0;overflow:hidden;border-radius:13px;border:1px solid #70568f;background:#241936;box-shadow:0 4px 12px #08051966;pointer-events:none;user-select:none}
+ .p8GuestArt{width:100%;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,#6243a1,#16132c 80%);font-size:35px;padding:4px}
+ .p8GuestArt img,.p8GuestArt .p8PremiumIcon{width:100%;height:100%;object-fit:contain;border-radius:9px;box-shadow:none}
+ .p8GuestName{min-height:37px;display:grid;place-items:center;padding:6px 3px;color:#efe4ff;font-size:clamp(10px,3vw,14px);font-weight:800;text-align:center;overflow-wrap:anywhere}
+ #p8GuestBack{position:absolute;top:8px;left:9px;z-index:1;padding:6px 8px;min-height:32px}
+ @media(max-width:310px){#p8GuestGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.p8GuestBrand{font-size:16px}.p8GuestBrand img{width:28px;height:28px}}
+ `;
+ document.head.append(style);
+ const make=(tag,id,cls,text)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+ const lobby=make('section','p8GuestLobby');lobby.hidden=true;lobby.setAttribute('aria-labelledby','p8GuestTitle');
+ const header=make('header',null,'p8GuestHeader'),brand=make('div',null,'p8GuestBrand');
+ const logo=make('img');logo.src='play80_brand_premium.webp';logo.alt='';brand.append(logo,make('span',null,null,'PLAY80'));
+ const loginButton=make('button','p8GuestLogin',null,'Login'),registerButton=make('button','p8GuestRegister',null,'Register');
+ loginButton.type=registerButton.type='button';header.append(brand,loginButton,registerButton);
+ const title=make('h1','p8GuestTitle',null,'গেমস'),note=make('p',null,null,'শুধু গেমের তালিকা। ভার্চুয়াল কয়েনের কোনো নগদ মূল্য নেই।');
+ const grid=make('div','p8GuestGrid');grid.setAttribute('role','list');grid.setAttribute('aria-label','গেমের তালিকা');
+ lobby.append(header,title,note,grid);body.append(lobby);
+ const back=make('button','p8GuestBack',null,'‹ Games');back.type='button';back.hidden=true;back.setAttribute('aria-label','গেমের তালিকায় ফিরে যান');account.prepend(back);
+ function refreshCards(){
+  const cards=[];
+  for(const tile of catalog.children){
+   if(tile.hidden||getComputedStyle(tile).display==='none')continue;
+   const source=tile.querySelector('.gameCard'),name=source?.querySelector('.cardtxt strong')?.textContent?.trim(),art=source?.querySelector('.art');
+   if(!name||!art)continue;
+   const card=make('article',null,'p8GuestCard');card.setAttribute('role','listitem');
+   const picture=make('div',null,'p8GuestArt');picture.setAttribute('aria-hidden','true');
+   const premium=art.querySelector('.p8PremiumIcon'),image=art.querySelector('img');
+   if(premium){
+    const icon=make('span',null,'p8PremiumIcon');
+    for(const prop of ['backgroundImage','backgroundSize','backgroundPosition'])if(premium.style[prop])icon.style[prop]=premium.style[prop];
+    picture.append(icon);
+   }else if(image){
+    const icon=make('img');icon.src=image.getAttribute('src');icon.alt='';picture.append(icon);
+   }else picture.textContent=art.textContent.trim();
+   card.append(picture,make('div',null,'p8GuestName',name));cards.push(card);
+  }
+  grid.replaceChildren(...cards);
+ }
+ function showGuest(on){
+  const visible=!!on&&locked();
+  if(visible)refreshCards();
+  body.classList.toggle('p8-guest-preview',visible);lobby.hidden=!visible;app.inert=visible;
+  back.hidden=!locked()||visible;
+  if(visible)window.scrollTo(0,0);
+ }
+ function openAuth(mode){
+  if(!locked())return;
+  showGuest(false);mode.click();window.scrollTo(0,0);
+ }
+ loginButton.addEventListener('click',()=>openAuth(login));
+ registerButton.addEventListener('click',()=>openAuth(signup));
+ back.addEventListener('click',()=>showGuest(true));
+ let wasLocked=locked();
+ const authObserver=new MutationObserver(()=>{
+  const now=locked();if(now===wasLocked)return;wasLocked=now;
+  // Verified sessions keep the existing destination; explicit logout keeps its form.
+  showGuest(false);
+ });
+ authObserver.observe(body,{attributes:true,attributeFilter:['class']});
+ const catalogObserver=new MutationObserver(()=>{if(preview())refreshCards();});
+ catalogObserver.observe(catalog,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style']});
+ const originalBack=window.play80NativeBack;
+ if(typeof originalBack==='function')window.play80NativeBack=function(){
+  if(locked()&&!preview()){showGuest(true);return;}
+  if(preview())return;
+  return originalBack.apply(this,arguments);
+ };
+ showGuest(wasLocked);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installGuestPreview,{once:true});else installGuestPreview();
+})();

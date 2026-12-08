@@ -58,6 +58,7 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
                 }""")
                 assert page.locator("#p8OwnerReferralReport").count()==1
                 if mobile:
+                    page.locator('#p8GuestLogin').click()
                     banner=page.get_by_label("PLAY80 Android app")
                     banner.wait_for()
                     assert banner.get_by_role("link",name="Install").get_attribute("href").endswith("/PLAY80.apk")

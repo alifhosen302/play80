@@ -35,6 +35,7 @@ try:
   page.route('**/auth/v1/logout',lambda route:route.fulfill(status=204,body=''))
   page.route('**/rest/v1/**',lambda route:route.fulfill(status=200,content_type='application/json',body='[]'))
   page.goto(url,wait_until='load')
+  page.locator('#p8GuestLogin').click()
   assert page.locator('#screen-account').is_visible()
   assert page.locator('.play80TopTabs').is_hidden()
   assert page.locator('#p8ModeLogin').is_visible()
@@ -338,6 +339,7 @@ try:
   assert page.evaluate("()=>!localStorage.getItem('play80.secure_account.v1')"),'Logout must clear session'
   page.reload()
   assert page.locator('.play80TopTabs').is_hidden(),'Logout lock must persist after reload'
+  page.locator('#p8GuestLogin').click()
   current_role[0]='player'
   turnover={'withdrawal_guard_enabled':True,'items':[],'withdrawable_coins':0}
   player_wallet={'balance':0,'held_balance':0}

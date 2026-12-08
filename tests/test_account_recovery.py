@@ -24,6 +24,7 @@ with sync_playwright() as driver:
     page = browser.new_page()
     page.route("**/auth/v1/**", mock)
     page.goto((assets / "index.html").as_uri())
+    page.locator("#p8GuestLogin").click()
     page.locator("#cloudLoginEmail").fill("qa@example.invalid")
     page.locator("#cloudRecover").click()
     page.locator('input[name="proof"]').fill("https://suhpmjqrcqkzaslptpca.supabase.co/auth/v1/verify?type=recovery&token=test-proof")

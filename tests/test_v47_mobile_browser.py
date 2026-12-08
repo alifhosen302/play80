@@ -19,7 +19,19 @@ try:
   page.on('dialog',lambda d:d.accept())
   page.goto(url,wait_until='load')
   page.wait_for_timeout(350)
-  assert page.locator('#screen-account').is_visible(),'Login should be first page'
+  assert page.locator('#p8GuestLobby').is_visible(),'Signed-out guest catalogue should be first page'
+  assert page.locator('#p8GuestGrid .p8GuestCard').count()>=10
+  assert page.locator('#p8GuestGrid :is(button,a,input,[data-open],[data-arcade],[tabindex])').count()==0
+  assert page.locator('body').evaluate("el=>el.classList.contains('p8-auth-locked') && el.querySelector('.app').inert")
+  assert page.locator('.footerNav').is_hidden()
+  page.locator('#p8GuestGrid .p8GuestCard').first.evaluate('e=>e.click()')
+  assert page.locator('#p8GuestLobby').is_visible()
+  page.locator('#p8GuestRegister').click()
+  assert page.locator('#p8RegistrationFields').is_visible()
+  page.evaluate('window.play80NativeBack()')
+  assert page.locator('#p8GuestLobby').is_visible()
+  page.locator('#p8GuestLogin').click()
+  assert page.locator('#screen-account').is_visible(),'Login opens its existing form'
   assert page.locator('#screen-home').is_hidden(),'No game before login'
   assert page.locator('body').evaluate("el => getComputedStyle(el).backgroundColor") == 'rgb(16, 5, 24)'
   assert page.locator('.play80TopTabs').is_hidden(),'Game tabs hidden before login'

@@ -195,6 +195,10 @@ jobs:
               for path, blob in auto_only.items():
                   if subprocess.check_output(['git','rev-parse','HEAD:'+path],text=True).strip() == blob:
                       allowed.add(path)
+          # Exact previously deployed minimum-result migration; no RPC/shell signature change.
+          flight_minimum = 'supabase/migrations/20261208054743_play80_sky_flight_minimum_100.sql'
+          if subprocess.check_output(['git','rev-parse','HEAD:'+flight_minimum],text=True).strip() == 'f9a9890483b74ebfa93bea2b3cb44e215f3abff5':
+              allowed.add(flight_minimum)
           unsafe = [p for p in changed if p and p not in allowed and (
               p.startswith(('assets/','android/','supabase/')) or p in ('build_qa.py','release_check.py','scripts/remote_assets.py','scripts/pack_remote_modules.py','scripts/SignRemoteModules.java')) and
               p != 'android/remote_release_baseline.json']
