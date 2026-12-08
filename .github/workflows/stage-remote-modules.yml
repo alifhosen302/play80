@@ -203,6 +203,10 @@ jobs:
           qa_history = 'supabase/migrations/20261208071109_play80_my_qa_history.sql'
           if subprocess.check_output(['git','rev-parse','HEAD:'+qa_history],text=True).strip() == '041d6414dadfe9dccfd540be974972299d322ee8':
               allowed.add(qa_history)
+          # Remove temporary QA history RPC after owner cancellation.
+          qa_remove = 'supabase/migrations/20261208071643_play80_remove_qa_history.sql'
+          if subprocess.check_output(['git','rev-parse','HEAD:'+qa_remove],text=True).strip() == 'f4ba7fc46f1cc3f73608184c54759c4cccead4f9':
+              allowed.add(qa_remove)
           unsafe = [p for p in changed if p and p not in allowed and (
               p.startswith(('assets/','android/','supabase/')) or p in ('build_qa.py','release_check.py','scripts/remote_assets.py','scripts/pack_remote_modules.py','scripts/SignRemoteModules.java')) and
               p != 'android/remote_release_baseline.json']
