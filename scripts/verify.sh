@@ -81,6 +81,7 @@ browser_checks() {
   python tests/test_support_legacy_patch.py
   python tests/test_plinko_rules_gate.py
   python tests/test_player_transfer_browser.py
+  python tests/test_transfer_legacy_presentation.py
   if [[ -f tests/test_cup_table.py ]]; then python tests/test_cup_table.py; fi
 }
 case "${1:-all}" in

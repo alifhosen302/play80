@@ -14,6 +14,7 @@
     const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Close install banner');
     close.onclick=()=>{banner.remove();};
     banner.id='p8WebInstallBanner';
+    banner.style.setProperty('display','flex','important');
     const style=document.createElement('style');
     style.textContent='body.p8-auth-locked.p8-guest-preview > #p8WebInstallBanner{display:flex!important;top:max(4px,env(safe-area-inset-top))!important;}body.p8-auth-locked.p8-guest-preview:has(> #p8WebInstallBanner) #p8GuestLobby{padding-top:54px;}body.p8-auth-locked.p8-guest-preview:has(> #p8WebInstallBanner) .p8GuestHeader{top:54px;}';
     document.head.append(style);
