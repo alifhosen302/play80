@@ -1,4 +1,10 @@
-# Player-to-player virtual coin transfer — staged
+# Player-to-player virtual coin transfer — current policy
+
+## Current rule — 8 December 2026
+
+Supersedes earlier released-coins-only sender rule. Production migration 20261208123143 separates eligible transfer from eligible simulated removal. Transferable balance = unheld points, except unapproved provisional credits cannot be transferred. For unfinished tracked sources newest first, deduct floor(remaining turnover × sent principal / remaining principal); exact final allocation clears the source. The recipient receives a fresh 3× obligation on every transfer. Original multiplier/source identity preserved, transfer relief audited separately from actual wins, and UI net obligation adjusted. Existing PIN, role, idempotency, atomic ledger, Owner switch, withdrawal guard, held-reserve and pending-credit restrictions preserved. Read-only audit confirmed owner test balance 1002, transferable 1002, withdrawable 0, no existing recorded transfers. Six arithmetic fixtures passed; no real transfer performed. No new APK or changed runtime RPC signature. Legacy historical records not altered; no active legacy record existed at preflight.
+
+## Historical implementation
 
 Owner request 8 December 2026: verified players only; exclude own/Owner/Admin/DSR/other non-player accounts. Searchable username list, 30 per page, 25 latest transfer entries. No cash conversion or actual money. Existing six-digit login PIN verified server-side; rate-limit reused, PIN not persisted. Atomic debit and credit, same operation ID on retry, both ledgers and 3x new turnover on recipient. Sender may use only eligible released points, not held/pending/unreleased bonus coins. Limit 1–1,000,000 per operation (same demo request limit). No fee, no bonus/referral triggered. Server removal guard applies to outstanding transfer turnover. No existing account changed.
 
