@@ -407,7 +407,7 @@ try:
   home=page.locator('#screen-home')
   catalog=home.locator('.homeGameGrid')
   games=catalog.locator('.gameTile')
-  assert games.count()==15
+  assert games.count()==16
   assert games.locator('[data-open="ludo"]').is_hidden()
   assert page.locator('#screen-bet [data-arena-info="ludo"]').count()==1
   assert page.locator('#screen-bet #p8OpenBotLudo').count()==1
@@ -430,7 +430,32 @@ try:
   assert games.filter(visible=True).count()==1
   catalog.locator('[data-favorite="dice"]').click()
   home.locator('#favoritesOnly').click()
-  assert games.filter(visible=True).count()==14
+  assert games.filter(visible=True).count()==15
+  # Jilli must work in the existing shell without access to private inline globals.
+  home.locator('#gameSearch').fill('jilli')
+  jilli=catalog.locator('[data-game-id="cardmatch"]')
+  assert jilli.is_visible()
+  assert games.filter(visible=True).count()==1
+  jilli.locator('.favoriteToggle').click()
+  assert jilli.locator('.favoriteToggle').get_attribute('aria-pressed')=='true'
+  home.locator('#gameSearch').fill('')
+  home.locator('#favoritesOnly').click()
+  assert jilli.is_visible()
+  assert games.filter(visible=True).count()==1
+  jilli.locator('.favoriteToggle').click()
+  home.locator('#favoritesOnly').click()
+  jilli.locator('.gameCard').click()
+  page.locator('#p8CardMatchPanel').wait_for(state='visible')
+  assert page.locator('#p8CardMatchPanel h2').inner_text()=='Jilli'
+  assert page.locator('#p8CMBoard button').count()==20
+  page.locator('#p8CMHint').click()
+  marked=page.locator('#p8CMBoard button.sel')
+  assert marked.count()==2
+  marked.nth(1).click()
+  page.wait_for_function("Number(document.getElementById('p8CMScore').textContent)>0")
+  page.locator('#p8CMBack').click()
+  page.locator('#screen-home').wait_for(state='visible')
+  assert jilli.is_visible()
   # Distinct premium game art and the free dice-sum practice flow.
   crazy_icon=catalog.locator('[data-game-id="crazyshow"] .p8PremiumIcon')
   carnival_icon=catalog.locator('[data-game-id="carnival"] .p8PremiumIcon')

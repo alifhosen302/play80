@@ -302,15 +302,35 @@ $('p8CMHint').onclick=()=>{if(!cmActive||cmBusy||!cmMoves)return;const pair=cmPo
 $('p8CMReset').onclick=cmReset;
 document.addEventListener('play80:screen-changed',e=>{if(e.detail!=='skill-preview')cmClose();});
 const cmGrid=document.querySelector('#screen-home .homeGameGrid');
-if(cmGrid&&typeof V21GAME_IDS!=='undefined'&&typeof v21RefreshCatalog==='function'&&!cmGrid.querySelector('[data-game-id="cardmatch"]')){
+if(cmGrid&&!cmGrid.querySelector('[data-game-id="cardmatch"]')){
  const tile=document.createElement('div');tile.className='gameTile';tile.dataset.gameId='cardmatch';tile.dataset.gameKeywords='jilli card match cards puzzle free জিল্লি কার্ড';
- tile.innerHTML='<button type="button" class="gameCard"><div class="art">♠ ♥</div><div class="cardtxt"><strong>Jilli</strong></div></button><button type="button" class="favoriteToggle" aria-label="Add Jilli to favorites" aria-pressed="false">☆</button>';
- if(!V21GAME_IDS.includes('cardmatch'))V21GAME_IDS.push('cardmatch');
+ tile.innerHTML='<button type="button" class="gameCard"><div class="art p8JilliArt"><span aria-hidden="true">♠ ♥</span></div><div class="cardtxt"><strong>Jilli</strong></div></button><button type="button" class="favoriteToggle" aria-label="Add Jilli to favorites" aria-pressed="false">☆</button>';
+ const star=tile.querySelector('.favoriteToggle'),search=$('gameSearch'),only=$('favoritesOnly');
+ let liked=false;try{liked=localStorage.getItem('play80-jilli-favorite')==='1';}catch(_){}
+ function syncTile(){
+  const q=search?.value.trim().toLowerCase()||'',favOnly=only?.getAttribute('aria-pressed')==='true';
+  const show=tile.dataset.gameKeywords.includes(q)&&(!favOnly||liked);
+  tile.classList.toggle('hidden',!show);
+  const pressed=String(liked),label=(liked?'Remove':'Add')+' Jilli '+(liked?'from':'to')+' favorites';
+  if(star.getAttribute('aria-pressed')!==pressed)star.setAttribute('aria-pressed',pressed);
+  if(star.textContent!==(liked?'★':'☆'))star.textContent=liked?'★':'☆';
+  if(star.getAttribute('aria-label')!==label)star.setAttribute('aria-label',label);
+  const tiles=Array.from(cmGrid.querySelectorAll('.gameTile')),total=tiles.filter(x=>!x.classList.contains('hidden')).length;
+  const count=$('gameSearchCount'),empty=$('gameSearchEmpty');
+  if(count){const value=q||favOnly?total.toLocaleString('bn-BD')+' / '+tiles.length.toLocaleString('bn-BD')+' গেম':'';if(count.textContent!==value)count.textContent=value;}
+  if(empty)empty.classList.toggle('hidden',total!==0);
+ }
  tile.querySelector('.gameCard').addEventListener('click',cmOpen);
- tile.querySelector('.favoriteToggle').addEventListener('click',()=>{const liked=v21Favorites();const updated=liked.includes('cardmatch')?liked.filter(x=>x!=='cardmatch'):liked.concat('cardmatch');if(v21Save(V21FAV,updated))v21RefreshCatalog();});
- cmGrid.append(tile);v21RefreshCatalog();
+ star.addEventListener('click',()=>{liked=!liked;try{localStorage.setItem('play80-jilli-favorite',liked?'1':'0');}catch(_){}syncTile();});
+ const art=document.createElement('style');art.textContent='#screen-home [data-game-id="cardmatch"] .p8JilliArt{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#694398,#231337 70%);border:2px solid #b58b49;color:#ffdf91;box-shadow:inset 0 0 12px #d6aa673b;font-size:clamp(24px,8vw,44px)}#screen-home [data-game-id="cardmatch"] .p8JilliArt span{display:block;transform:rotate(-8deg);text-shadow:0 2px 4px #150b20}';document.head.append(art);
+ cmGrid.append(tile);syncTile();
+ search?.addEventListener('input',syncTile);only?.addEventListener('click',syncTile);
+ cmGrid.addEventListener('click',e=>{if(e.target.closest('.favoriteToggle'))syncTile();});
+ document.addEventListener('play80:screen-changed',()=>Promise.resolve().then(syncTile));
+ new MutationObserver(syncTile).observe(tile,{attributes:true,attributeFilter:['class'],subtree:false});
+ new MutationObserver(syncTile).observe(star,{attributes:true,attributeFilter:['aria-pressed','aria-label'],childList:true});
 }
-
+ 
 window.Play80SkillPreview=Object.freeze({has,open});
 const info=$('p8ArenaGameInfo');document.querySelectorAll('[data-arena-info]').forEach(b=>b.addEventListener('click',()=>{const l=b.dataset.arenaInfo==='ludo';$('p8ArenaInfoTitle').textContent=l?'Color Ludo':'Chess';$('p8ArenaInfoText').textContent=l?'চার গুটি ঘরে পৌঁছানো লক্ষ্য। বৈধ পাশা ও গুটির চাল অনুসরণ করুন। বর্তমান কম্পিউটার মোডের বিশেষ নিয়ম মূল গেমে দেখানো হয়।':'সাদা প্রথম চাল দেয়। বৈধ চাল, চেক, চেকমেট ও ড্র প্রযোজ্য।';info.hidden=false;}));$('p8ArenaInfoClose').onclick=()=>{info.hidden=true};
 })();
