@@ -686,14 +686,17 @@ try:
   page.locator('#globalBack').click()
   assert page.locator('#cloudSubmit').is_visible()
   page.get_by_role('button',name='অনুরোধ পাঠাও').click()
-  page.get_by_text('রিকোয়েস্ট রেফারেন্স লিখুন।',exact=True).wait_for()
+  page.get_by_text('ট্রানজেকশন নাম্বার লিখুন।',exact=True).wait_for()
   deposit_requests=[]
   def capture_deposit(route):
    deposit_requests.append(route.request.post_data_json)
    player_wallet['balance']=100
    route.fulfill(json={'ok':True,'request_id':'mock-credit','instant_credited':True,'available_balance':100})
   page.route('**/rest/v1/rpc/play80_submit_demo_credit_details',capture_deposit)
-  assert page.locator('#p8DepositScreenshot').is_visible()
+  assert page.locator('label[for="p8DepositScreenshot"]').is_visible()
+  assert page.locator('label[for="p8DepositScreenshot"]').inner_text().strip()=='ডেমো স্ক্রিনশট যুক্ত করুন (ঐচ্ছিক)'
+  assert page.locator('#p8DepositScreenshot').get_attribute('type')=='file'
+  assert page.locator('#p8DepositScreenshot').get_attribute('aria-label')=='ডেমো স্ক্রিনশট যুক্ত করুন (ঐচ্ছিক)'
   page.get_by_label('ডেমো ট্রানজেকশন নম্বর',exact=True).fill('DEMO-1001')
   page.get_by_role('button',name='অনুরোধ পাঠাও').click()
   page.get_by_text('কয়েন যোগ হয়েছে। যাচাইয়ে বাতিল হলে কয়েন ফেরত কাটা হবে।',exact=True).wait_for()
