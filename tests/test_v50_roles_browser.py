@@ -447,12 +447,19 @@ try:
   jilli.locator('.gameCard').click()
   page.locator('#p8CardMatchPanel').wait_for(state='visible')
   assert page.locator('#p8CardMatchPanel h2').inner_text()=='Jilli'
-  assert page.locator('#p8CMBoard button').count()==20
-  page.locator('#p8CMHint').click()
-  marked=page.locator('#p8CMBoard button.sel')
-  assert marked.count()==2
-  marked.nth(1).click()
-  page.wait_for_function("Number(document.getElementById('p8CMScore').textContent)>0")
+  assert page.locator('#p8CMBoard .cmCard').count()==20
+  page.locator('#p8CMSize').click()
+  assert page.locator('#p8CMSizes button').all_text_contents()==['1','5','10','20','50','100','1000']
+  page.locator('#p8CMSizes button[data-size="100"]').click()
+  assert page.locator('#p8CMSize b').inner_text()=='100'
+  page.locator('#p8CMPlay').click()
+  page.get_by_text('Standard arrangement',exact=True).wait_for()
+  page.locator('#p8CMPlay').click()
+  page.get_by_text('Three clubs • ×2 illustration',exact=True).wait_for()
+  assert page.locator('#p8CMBoard .hit').count()>=3
+  page.locator('#p8CMAuto').click()
+  page.get_by_text('Three aces • ×5 illustration',exact=True).wait_for()
+  assert page.locator('#p8CMAuto').get_attribute('aria-pressed')=='false'
   page.locator('#p8CMBack').click()
   page.locator('#screen-home').wait_for(state='visible')
   assert jilli.is_visible()
