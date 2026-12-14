@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/stage-remote-modules.yml'
       - 'android/remote_release_baseline.json'
+      - 'tests/test_v47_mobile_browser.py'
       - 'tests/test_v50_roles_browser.py'
       - 'tests/test_support_legacy_patch.py'
       - 'tests/test_plinko_rules_gate.py'

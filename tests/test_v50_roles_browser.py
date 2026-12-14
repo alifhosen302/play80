@@ -57,7 +57,12 @@ try:
   page.locator('#p8ModeLogin').click()
   # Owner opens Games first; the Dashboard is available from the menu.
   current_role[0]='owner'
-  page.route('**/rest/v1/rpc/play80_presence',lambda route:route.fulfill(json=True))
+  presence_calls=[]
+  def presence_mock(route):
+   body=route.request.post_data_json
+   presence_calls.append(body)
+   route.fulfill(json=body['p_cmd']!='quit')
+  page.route('**/rest/v1/rpc/play80_presence',presence_mock)
   page.route('**/rest/v1/rpc/play80_staff_overview',lambda route:route.fulfill(json={
     'users':2,'today_deposit':100,'today_withdraw':20,'total_deposit':160,'total_withdraw':50,
     'deposit_users':1,'withdraw_users':1,'player_coins':110,'games':[{'username':'example_player','title':'Ludo'}]
@@ -450,7 +455,10 @@ try:
    assert page.locator('#w2stage').inner_text().strip()==''
    assert wave_calls[-2:]==['read','start']
    page.locator('#w2keys [data-ctrl=pause]').click()
-   page.locator('#w2options [data-ctrl=back]').click()
+   current_visit=next(x for x in reversed(presence_calls) if x['p_cmd']=='enter' and x['p_screen']=='skill-preview')
+   with page.expect_request(lambda req:req.url.endswith('/rpc/play80_presence') and req.post_data_json.get('p_cmd')=='quit') as leaving:
+    page.locator('#w2options [data-ctrl=back]').click()
+   assert leaving.value.post_data_json['p_ticket']==current_visit['p_ticket']
    page.locator('#afBack').click()
    home.wait_for()
   # Jilli must work in the existing shell without access to private inline globals.
