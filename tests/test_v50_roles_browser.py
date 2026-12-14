@@ -452,13 +452,24 @@ try:
   assert page.locator('#p8CMSizes button').all_text_contents()==['1','5','10','20','50','100','1000']
   page.locator('#p8CMSizes button[data-size="100"]').click()
   assert page.locator('#p8CMSize b').inner_text()=='100'
+  outcomes=iter([-1,3,7])
+  def jilli_result(route):
+   data=route.request.post_data_json
+   assert data['p_stake']==100 and not data['p_check']
+   symbol=next(outcomes)
+   route.fulfill(json={'status':'ok','stake':100,'id':data['p_round_id'],'symbol':symbol,
+                       'reward':{-1:0,3:200,7:500}[symbol],'balance':{-1:900,3:1000,7:1400}[symbol]})
+  page.route('**/rest/v1/rpc/play80_jilli_v1',jilli_result)
   page.locator('#p8CMPlay').click()
-  page.get_by_text('Standard arrangement',exact=True).wait_for()
+  page.locator('#p8CMStatus').filter(has_text='ক্ষতি 100').wait_for()
+  assert page.locator('#p8CMBoard .hit').count()==0
   page.locator('#p8CMPlay').click()
-  page.get_by_text('Three clubs • ×2 illustration',exact=True).wait_for()
-  assert page.locator('#p8CMBoard .hit').count()>=3
+  page.locator('#p8CMStatus').filter(has_text='লাভ 100').wait_for()
+  assert page.locator('#p8CMBoard .hit').count()==3
   page.locator('#p8CMAuto').click()
-  page.get_by_text('Three aces • ×5 illustration',exact=True).wait_for()
+  page.locator('#p8CMStatus').filter(has_text='লাভ 400').wait_for()
+  assert page.locator('#p8CMBoard .hit[aria-label="Card A"]').count()==3
+  page.locator('#p8CMAuto').click()
   assert page.locator('#p8CMAuto').get_attribute('aria-pressed')=='false'
   page.locator('#p8CMBack').click()
   page.locator('#screen-home').wait_for(state='visible')

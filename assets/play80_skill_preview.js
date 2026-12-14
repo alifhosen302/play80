@@ -272,20 +272,30 @@ canvas.addEventListener('pointerdown',e=>{if(!running||!visible()||touch||e.isPr
 document.addEventListener('play80:screen-changed',e=>{if(e.detail!=='skill-preview'){opening=null;serverRound=null;stop();if(audio?.state==='running')audio.suspend().catch(()=>{});}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&game!=='candy')pauseRun();});
 function open(k){if(!has(k))return;cmClose();stop();delete canvas.dataset.royalSprite;game=k;window.Play80TournamentRoyalTheme?.(screen,k);score=0;points();saved('');$('p8SkillMode').textContent='ফ্রি প্রিভিউ';$('p8SkillOnline').hidden=!player();$('p8SkillTitle').textContent=meta[k].name;$('p8SkillRules').textContent=meta[k].desc;const candy=k==='candy';candyState=null;candyLevel=0;$('p8CandyGoal').hidden=!candy;$('p8CandyGoal').textContent='';$('p8SkillStart').textContent='START';canvas.hidden=candy;board.hidden=!candy;$('p8SkillControls').hidden=candy;board.replaceChildren();runState=null;$('p8RunnerActions').hidden=candy;if(!candy)draw();status('START চাপুন।');navigate('skill-preview');}
 
-/* Jilli: free, deterministic card-animation showcase. No stakes, wallet, prizes or monetary value. */
+/* Jilli v1. Only the server settles virtual coins. */
 const cmSymbols=['♥','♠','♦','♣','J','Q','K','A'],cmSizes=[1,5,10,20,50,100,1000];
-const cmPatterns=[
-['♥','J','K','J','♠','♠','K','♣','J','♠','J','Q','♦','♥','♠','♥','♠','Q','♦','A'],
-['♣','♣','♣','Q','♥','♥','J','A','♦','♦','♥','K','♥','♦','♣','K','A','J','♦','♣'],
-['A','A','A','J','♦','♥','K','♠','Q','♣','J','♦','♥','K','♠','♣','Q','J','♠','♥']
-];
-const cmNames=['Standard arrangement','Three clubs • ×2 illustration','Three aces • ×5 illustration'];
-function cmPattern(i){return cmPatterns[i%cmPatterns.length].slice();}
-function cmMatch(b){const matches=[];for(let r=0;r<4;r++)for(let c=0;c<3;c++){const a=r*5+c;if(b[a]===b[a+1]&&b[a]===b[a+2])matches.push([a,a+1,a+2]);}for(let r=0;r<2;r++)for(let c=0;c<5;c++){const a=r*5+c;if(b[a]===b[a+5]&&b[a]===b[a+10])matches.push([a,a+5,a+10]);}return matches;}
-let cmActive=false,cmGeneration=0,cmBoard=cmPattern(0),cmBusy=false,cmAuto=false,cmIndex=0,cmSize=10,cmTimer=0;
+function cmDeal(symbol,id){
+ // Force exactly the awarded line, then fill without creating incidental matches.
+ let seed=parseInt(id.slice(0,8),16)>>>0;
+ const pick=n=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return Math.floor(seed/4294967296*n);};
+ const b=Array(20).fill(null);
+ if(symbol>=0){
+  const line=pick(22),step=line<12?1:5,start=line<12?Math.floor(line/3)*5+line%3:line-12;
+  for(let i=0;i<3;i++)b[start+i*step]=cmSymbols[symbol];
+ }
+ for(let i=0;i<20;i++)if(!b[i]){
+  const allowed=cmSymbols.filter(s=>{
+   b[i]=s;return !cmMatch(b).some(m=>m.includes(i));
+  });
+  b[i]=allowed[pick(allowed.length)];
+ }
+ return b;
+}
+function cmMatch(b){const matches=[];for(let r=0;r<4;r++)for(let c=0;c<3;c++){const a=r*5+c;if(b[a]&&b[a]===b[a+1]&&b[a]===b[a+2])matches.push([a,a+1,a+2]);}for(let r=0;r<2;r++)for(let c=0;c<5;c++){const a=r*5+c;if(b[a]&&b[a]===b[a+5]&&b[a]===b[a+10])matches.push([a,a+5,a+10]);}return matches;}
+let cmRetry=false,cmActive=false,cmGeneration=0,cmBoard=cmDeal(-1,'137fa845'),cmBusy=false,cmAuto=false,cmOwner=null,cmSize=10,cmTimer=0;
 const cmOriginal=screen.querySelector('.p8SkillSurface');
 const cmPanel=document.createElement('div');cmPanel.id='p8CardMatchPanel';cmPanel.hidden=true;cmPanel.className='play80Surface';
-cmPanel.innerHTML='<button type="button" id="p8CMBack" class="play80SecondaryBtn">‹ All Games</button><h2>Jilli</h2><p class="cmFoot">Free card animation preview · No stake, prize or wallet connection</p><div id="p8CMCombo" class="cmCombo"><span>×1</span><span>×2</span><span>×3</span><span>×5</span></div><div id="p8CMBoard" aria-label="Card animation preview"></div><p id="p8CMStatus" role="status" aria-live="polite">Ready</p><div class="cmActions"><button type="button" id="p8CMSize" aria-expanded="false" aria-controls="p8CMSizes" aria-label="Example points">◉ <b>10</b><small>Example</small></button><button type="button" id="p8CMPlay" aria-label="Play preview">▶</button><button type="button" id="p8CMAuto" aria-pressed="false" aria-label="Auto preview">ϟ<small>AUTO</small></button></div><div id="p8CMSizes" hidden></div><p class="cmFoot">Fixed sample scenes illustrate card matches. Example points are display only.</p>';
+cmPanel.innerHTML='<button type="button" id="p8CMBack" class="play80SecondaryBtn">‹ All Games</button><h2>Jilli</h2><p class="cmFoot">ভার্চুয়াল কয়েন · নগদে বদলানো যায় না · <b id="p8CMBalance"></b></p><div id="p8CMCombo" class="cmCombo"><span>×0</span><span>×2</span><span>×5</span></div><div id="p8CMBoard" aria-label="Jilli cards"></div><p id="p8CMStatus" role="status" aria-live="polite">Ready</p><div class="cmActions"><button type="button" id="p8CMSize" aria-expanded="false" aria-controls="p8CMSizes" aria-label="কয়েন বাছুন">◉ <b>10</b><small>কয়েন</small></button><button type="button" id="p8CMPlay" aria-label="খেলুন">▶</button><button type="button" id="p8CMAuto" aria-pressed="false" aria-label="অটো">ϟ<small>AUTO</small></button></div><div id="p8CMSizes" hidden></div><p class="cmFoot">প্রতি রাউন্ডে জয়ের সম্ভাবনা ২০%। তিন এক্কায় ৫ গুণ, অন্য তিনটি মিললে ২ গুণ ফেরত। অটো বন্ধ না করা পর্যন্ত চলবে।</p>';
 screen.append(cmPanel);
 const cmStyle=document.createElement('style');cmStyle.textContent='#p8CardMatchPanel[hidden],#screen-skill-preview .p8SkillSurface[hidden],#p8CMSizes[hidden]{display:none!important}#p8CardMatchPanel{box-sizing:border-box;max-width:460px;margin:auto;padding:12px;border:1px solid #b58b49;border-radius:22px;background:linear-gradient(155deg,#2f194d,#171025);color:#f6e7ff}#p8CardMatchPanel h2{text-align:center;color:#ffdc80;margin:6px 0}#p8CardMatchPanel .cmFoot{text-align:center;color:#cbbada;font-size:11px;margin:8px 0}#p8CardMatchPanel .cmCombo{display:flex;gap:4px;margin:10px 0 8px}#p8CardMatchPanel .cmCombo span{flex:1;border:1px solid #a87d48;border-radius:9px;text-align:center;padding:7px;color:#e6c48e}#p8CardMatchPanel .cmCombo .on{background:linear-gradient(#ffe5a0,#bd7b28);color:#2b1730;font-weight:bold}#p8CMBoard{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:#140d22;padding:6px;border:2px solid #b68d48;border-radius:11px;overflow:hidden}#p8CMBoard .cmCard{box-sizing:border-box;position:relative;min-width:0;aspect-ratio:4/5;border:1px solid #b1a2c7;border-radius:5px;background:linear-gradient(155deg,#f8f1dc,#e2dbfa);color:#211631;display:grid;place-items:center;font:700 clamp(23px,7vw,42px) Georgia,serif;box-shadow:0 2px 0 #73589c;overflow:hidden}#p8CMBoard .red{color:#bd263c}#p8CMBoard .blue{color:#2257a2}#p8CMBoard .cmRank{position:absolute;top:3px;left:4px;color:#23232a;font:700 12px Georgia,serif}#p8CMBoard .cmRankBottom{top:auto;left:auto;right:4px;bottom:3px;transform:rotate(180deg)}#p8CMBoard .red .cmRank{color:#b51f35}#p8CMBoard .blue .cmRank{color:#2257a2}#p8CMBoard .cmFace{width:78%;height:85%;max-height:none}#p8CMBoard .hit{box-shadow:inset 0 0 10px #ffbc20,0 0 12px #ffdb64;border:2px solid #ffcf69;z-index:1}#p8CMBoard .dim{opacity:.42}#p8CMBoard .fall{animation:p8cmDrop .55s cubic-bezier(.18,.8,.35,1) both;animation-delay:var(--cm-delay)}@keyframes p8cmDrop{from{transform:translateY(-280%);opacity:0}to{transform:none;opacity:1}}#p8CMStatus{min-height:30px;text-align:center;color:#ffda86;font-weight:700;margin:10px 0}#p8CardMatchPanel .cmActions{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;justify-items:center;gap:6px;padding:8px 0}#p8CardMatchPanel .cmActions button{font-weight:800;color:#ffe1a1;background:linear-gradient(150deg,#4b266e,#21142f);border:2px solid #a67a42;border-radius:50%;width:58px;height:58px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:20px;padding:0}#p8CardMatchPanel .cmActions small{font-size:9px;display:block}#p8CardMatchPanel #p8CMPlay{width:83px;height:83px;background:radial-gradient(circle,#8a4fca,#432065 57%,#c38c38 60%,#ffdd88 68%,#916022 73%);border:2px solid #ffe19b;font-size:32px;box-shadow:0 0 15px #bc8a4b70}#p8CardMatchPanel #p8CMAuto[aria-pressed=true]{background:#7144a3;box-shadow:0 0 12px #f5c459;color:#ffda69}#p8CardMatchPanel button:disabled{opacity:.5}#p8CMSizes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:5px}#p8CMSizes button{min-width:42px;padding:8px;border:1px solid #a67a42;border-radius:10px;color:#ffe0a5;background:#40275f}#p8CMSizes button[aria-pressed=true]{background:#976631}@media(prefers-reduced-motion:reduce){#p8CMBoard .fall{animation:none!important}}';document.head.append(cmStyle);
 function cmFace(s){
@@ -335,17 +345,80 @@ function cmFace(s){
 }
 function cmRender(fall=false){$('p8CMBoard').replaceChildren(...cmBoard.map((s,i)=>{const el=document.createElement('div');el.className='cmCard '+('♥♦'.includes(s)?'red ':s==='♣'?'blue ':'')+(fall?'fall':'');el.setAttribute('aria-label','Card '+s);el.style.setProperty('--cm-delay',((i%5)*35+Math.floor(i/5)*30)+'ms');const rank=document.createElement('small');rank.className='cmRank';rank.textContent=s;el.append(rank);const tail=rank.cloneNode(true);tail.classList.add('cmRankBottom');el.append(tail);if('JQKA'.includes(s))el.append(cmFace(s));else el.append(document.createTextNode(s));return el;}));}
 function cmMessage(s){$('p8CMStatus').textContent=s;}
-function cmControls(){ $('p8CMPlay').disabled=cmBusy||cmAuto;$('p8CMAuto').setAttribute('aria-pressed',String(cmAuto));$('p8CMSize').querySelector('b').textContent=String(cmSize);for(const b of $('p8CMSizes').children)b.setAttribute('aria-pressed',String(Number(b.dataset.size)===cmSize));}
+function cmControls(){
+ $('p8CMPlay').disabled=cmBusy||cmAuto;
+ $('p8CMAuto').disabled=cmRetry||(cmBusy&&!cmAuto);
+ $('p8CMAuto').setAttribute('aria-pressed',String(cmAuto));
+ $('p8CMSize').disabled=cmRetry||cmBusy||cmAuto;
+ $('p8CMSize').querySelector('b').textContent=String(cmSize);
+ for(const b of $('p8CMSizes').children)b.setAttribute('aria-pressed',String(Number(b.dataset.size)===cmSize));
+}
 function cmStop(){clearTimeout(cmTimer);cmTimer=0;cmAuto=false;cmControls();}
-function cmPlay(){if(!cmActive||cmBusy||document.hidden)return;cmBusy=true;cmControls();const token=cmGeneration;const index=cmIndex++%cmPatterns.length;cmBoard=cmPattern(index);cmMessage('Card drop preview');cmRender(true);Array.from($('p8CMCombo').children).forEach(x=>x.classList.remove('on'));cmTimer=setTimeout(()=>{if(token!==cmGeneration||!cmActive)return;const matches=cmMatch(cmBoard),hit=new Set(matches.flat());const ace=matches.some(m=>m.every(i=>cmBoard[i]==='A'));Array.from($('p8CMBoard').children).forEach((e,i)=>{e.classList.toggle('hit',hit.has(i));e.classList.toggle('dim',hit.size>0&&!hit.has(i));});$('p8CMCombo').children[ace?3:hit.size?1:0].classList.add('on');cmMessage(cmNames[index]);cmBusy=false;cmControls();if(cmAuto){if(cmIndex%cmPatterns.length===0)cmStop();else cmTimer=setTimeout(cmPlay,1100);}},850);}
-function cmClose(){if(!cmActive)return;cmActive=false;cmGeneration++;cmBusy=false;cmStop();cmPanel.hidden=true;cmOriginal.hidden=false;}
-function cmOpen(){if(document.body.classList.contains('p8-auth-locked'))return;stop();opening=null;serverRound=null;if(audio?.state==='running')audio.suspend().catch(()=>{});cmGeneration++;cmActive=true;cmBusy=false;cmAuto=false;cmIndex=0;cmOriginal.hidden=true;cmPanel.hidden=false;cmBoard=cmPattern(0);cmRender();cmControls();cmMessage('Ready');navigate('skill-preview');}
+function cmKey(){return 'p8.jilli.v1.'+cmOwner;}
+function cmPending(){return JSON.parse(localStorage.getItem(cmKey())||'null');}
+function cmMenuClose(){$('p8CMSizes').hidden=true;$('p8CMSize').setAttribute('aria-expanded','false');}
+function cmResetLights(){for(const x of $('p8CMCombo').children)x.classList.remove('on');}
+function cmRefresh(){if(cmOwner&&window.Play80Cloud?.user()?.id===cmOwner)window.Play80Cloud.reloadAccount().catch(()=>{});}
+async function cmPlay(check=false){
+ if(!cmActive||cmBusy||document.hidden)return;
+ const cloud=window.Play80Cloud,token=cmGeneration;
+ if(!cmOwner||cloud?.user()?.id!==cmOwner||navigator.onLine===false){cmStop();cmMessage('অনলাইন লগইন প্রয়োজন');return;}
+ cmBusy=true;cmMenuClose();cmControls();
+ const current=()=>cmActive&&token===cmGeneration&&cloud.user()?.id===cmOwner;
+ try{
+  const prior=cmPending();
+  if(check&&!prior){cmBusy=false;cmControls();cmRefresh();return;}
+  if(prior){cmRetry=true;cmAuto=false;cmSize=prior.stake;cmControls();}
+  const round=prior||{id:crypto.randomUUID(),stake:cmSize};
+  if(!prior)localStorage.setItem(cmKey(),JSON.stringify(round));
+  cmMessage('ফল যাচাই হচ্ছে…');
+  let timeout,result;
+  try{result=await Promise.race([cloud.rpc('play80_jilli_v1',{p_user:cmOwner,p_round_id:round.id,p_stake:round.stake,p_check:check}),
+   new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('timeout')),15000);})]);}
+  finally{clearTimeout(timeout);}
+  if(!current())return;
+  if(result.status==='insufficient'){
+   if(cmPending()?.id===round.id)localStorage.setItem(cmKey(),'null');
+   $('p8CMBalance').textContent='ব্যালেন্স '+result.balance;
+   cmRetry=false;cmBusy=false;cmStop();cmMessage('পর্যাপ্ত কয়েন নেই');cmRefresh();return;
+  }
+  const s=result.symbol,mult=s===7?5:s>=0?2:0;
+  if(result.status!=='ok'||result.id!==round.id||result.stake!==round.stake||
+     !Number.isInteger(s)||s< -1||s>7||result.reward!==round.stake*mult||
+     !Number.isSafeInteger(result.balance)||result.balance<0)throw Error('Unconfirmed');
+  cmBoard=cmDeal(s,round.id);cmResetLights();cmRender(true);
+  cmTimer=setTimeout(()=>{
+   if(!current())return;
+   const hits=new Set(cmMatch(cmBoard).flat());
+   Array.from($('p8CMBoard').children).forEach((el,i)=>{el.classList.toggle('hit',hits.has(i));el.classList.toggle('dim',!!hits.size&&!hits.has(i));});
+   $('p8CMCombo').children[s===7?2:s>=0?1:0].classList.add('on');
+   $('p8CMBalance').textContent='ব্যালেন্স '+result.balance;
+   cmMessage('খরচ '+round.stake+' · ফেরত '+result.reward+' · '+(mult?'লাভ '+(result.reward-round.stake):'ক্ষতি '+round.stake));
+   cmRetry=false;cmBusy=false;cmRefresh();
+   try{if(cmPending()?.id===round.id)localStorage.setItem(cmKey(),'null');else cmAuto=false;}catch(_){cmAuto=false;}
+   if(result.balance<round.stake)cmAuto=false;
+   cmControls();if(cmAuto)cmTimer=setTimeout(()=>cmPlay(),1100);
+  },850);
+ }catch(_){
+  if(!current())return;
+  cmRetry=true;cmBusy=false;cmStop();cmRefresh();
+  cmMessage('ফল অনিশ্চিত। ▶ চাপলে একই '+cmSize+' কয়েনের রাউন্ড আবার চেষ্টা হবে।');
+ }
+}
+function cmClose(){if(!cmActive)return;cmActive=false;cmGeneration++;cmBusy=false;cmStop();cmMenuClose();cmPanel.hidden=true;cmOriginal.hidden=false;}
+function cmOpen(){
+ if(document.body.classList.contains('p8-auth-locked'))return;
+ stop();opening=null;serverRound=null;if(audio?.state==='running')audio.suspend().catch(()=>{});
+ cmGeneration++;cmOwner=window.Play80Cloud?.user()?.id;cmActive=true;cmRetry=false;cmBusy=false;cmStop();
+ cmOriginal.hidden=true;cmPanel.hidden=false;cmBoard=cmDeal(-1,'137fa845');cmResetLights();
+ $('p8CMBalance').textContent='';cmRender();cmMessage('কয়েন বেছে খেলুন');navigate('skill-preview');cmPlay(true);
+}
 $('p8CMBack').onclick=()=>{cmClose();document.querySelector('[data-main-tab="home"]')?.click();};
-$('p8CMPlay').onclick=cmPlay;
-$('p8CMAuto').onclick=()=>{if(cmAuto){cmAuto=false;if(!cmBusy)clearTimeout(cmTimer);cmControls();return;}if(cmBusy||!cmActive)return;cmIndex=0;cmAuto=true;cmControls();cmPlay();};
+$('p8CMPlay').onclick=()=>cmPlay();
+$('p8CMAuto').onclick=()=>{if(cmAuto){cmAuto=false;if(!cmBusy)clearTimeout(cmTimer);cmControls();return;}if(cmBusy||!cmActive)return;cmAuto=true;cmControls();cmPlay();};
 $('p8CMSize').onclick=()=>{const el=$('p8CMSizes');el.hidden=!el.hidden;$('p8CMSize').setAttribute('aria-expanded',String(!el.hidden));};
 for(const n of cmSizes){const b=document.createElement('button');b.type='button';b.dataset.size=n;b.textContent=String(n);b.onclick=()=>{cmSize=n;$('p8CMSizes').hidden=true;$('p8CMSize').setAttribute('aria-expanded','false');cmControls();};$('p8CMSizes').append(b);}
-document.addEventListener('play80:screen-changed',e=>{if(e.detail!=='skill-preview')cmClose();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&cmActive){cmGeneration++;cmBusy=false;cmStop();cmMessage('Preview paused');}});
+document.addEventListener('play80:screen-changed',e=>{if(e.detail!=='skill-preview')cmClose();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&cmActive){cmGeneration++;cmBusy=false;cmStop();cmMessage('অটো বন্ধ');}else if(cmActive)cmPlay(true);});
 const cmGrid=document.querySelector('#screen-home .homeGameGrid');
 if(cmGrid&&!cmGrid.querySelector('[data-game-id="cardmatch"]')){
  const tile=document.createElement('div');tile.className='gameTile';tile.dataset.gameId='cardmatch';tile.dataset.gameKeywords='jilli card match cards puzzle free জিল্লি কার্ড';
