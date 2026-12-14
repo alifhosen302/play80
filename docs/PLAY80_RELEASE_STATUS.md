@@ -1,5 +1,10 @@
 # PLAY80 প্রকাশের কাজের হিসাব
 
+## ১৪ ডিসেম্বর ২০২৬ — Arcade Five
+
+Runtime 075b7b208ff75755c805e5c7ce7ba0352887466b, Supabase migration 20261214092339. Source and DB 49254236156, mobile browser 49254236188, web 49254236185 (retry after Ubuntu package mirror error), signed staging 49254236132, production 49254661430 passed. Idle scene initialization fixed before publication. Cloudflare play80_skill_preview.js matched Git blob 7aef1005e8b3ed1aac9d02e698c363c79f1ad652 byte for byte. Shell 1346 sequence 492542361320, 61 resources, SHA-256 cb46bab45e5d5572b288b3b6544966ae4cc7340786466d8dfa039bb6d8695ec3. Endpoint HTTP 200, signature and exact content verified. No new APK, physical device activation and real player rounds untested. See [Arcade Five](PLAY80_ARCADE_FIVE.md). Older release entries below are historical.
+
+
 ## ৮ ডিসেম্বর ২০২৬ — Deposit presentation correction
 
 Owner-approved compact screenshot attachment: image icon plus `ডেমো স্ক্রিনশট যুক্ত করুন (ঐচ্ছিক)` only; visually hide native chooser and supplementary attachment hint, retain original file input, accessible privacy hint, file type checks, screenshot payload and existing wallet notice. Exact visible missing demo transaction error becomes `ট্রানজেকশন নাম্বার লিখুন।` Existing transaction input placeholder retained. Uses only allowlisted account spacing presentation module on Android 1346 and Web. Exact web-only broadcast source and additive migration classified as outside runtime bundle; Owner controls are not remotely injected. Existing wallet APIs/DB and APK unchanged. Added mobile browser fixture; production publication and physical phone activation pending. Recovery source 86353d8b3951865adcf535bddfc50c4d42fef097.
