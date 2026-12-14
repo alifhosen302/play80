@@ -1,5 +1,10 @@
 # PLAY80 প্রকাশের কাজের হিসাব
 
+## ১৪ ডিসেম্বর ২০২৬ — Arcade Five landscape release
+
+[Wave 2](PLAY80_WAVE2.md) supersedes Arcade Five v1 for new rounds. Existing v1 rounds finish on v1. Runtime 67f9c275c498bf60504f6980457811a63de1af83, database 20261214110302. GitHub Actions source/database 49271418613, mobile 49271418533, web 49271418553 and signed stage 49271418543 passed. [Production verification](https://github.com/alifhosen302/play80/actions/runs/49271776723) confirmed HTTP 200, exact bytes and signature for shell 1346, 61 resources, sequence 492714185430, SHA-256 3d016620037e228ff46cbf0dfa2c6e7d1259fe8bd952db0842c0b9ff94f2bb30. Cloudflare runtime matched blob 8a92ba4d7e34650d8a957d21464fce693d268606. Live read-only replay verified one win and one idle loss per game. No live player debits tested. Installation on individual devices unconfirmed. Previous release notes below are historical.
+
+
 ## ১৪ ডিসেম্বর ২০২৬ — Arcade Five
 
 Runtime 075b7b208ff75755c805e5c7ce7ba0352887466b, Supabase migration 20261214092339. Source and DB 49254236156, mobile browser 49254236188, web 49254236185 (retry after Ubuntu package mirror error), signed staging 49254236132, production 49254661430 passed. Idle scene initialization fixed before publication. Cloudflare play80_skill_preview.js matched Git blob 7aef1005e8b3ed1aac9d02e698c363c79f1ad652 byte for byte. Shell 1346 sequence 492542361320, 61 resources, SHA-256 cb46bab45e5d5572b288b3b6544966ae4cc7340786466d8dfa039bb6d8695ec3. Endpoint HTTP 200, signature and exact content verified. No new APK, physical device activation and real player rounds untested. See [Arcade Five](PLAY80_ARCADE_FIVE.md). Older release entries below are historical.
