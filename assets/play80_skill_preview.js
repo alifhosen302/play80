@@ -354,6 +354,12 @@ function cmControls(){
  for(const b of $('p8CMSizes').children)b.setAttribute('aria-pressed',String(Number(b.dataset.size)===cmSize));
 }
 function cmStop(){clearTimeout(cmTimer);cmTimer=0;cmAuto=false;cmControls();}
+function cmRoundId(){
+ if(typeof crypto.randomUUID==='function')return crypto.randomUUID();
+ const bytes=crypto.getRandomValues(new Uint8Array(16));
+ bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+ return Array.from(bytes,(n,i)=>([4,6,8,10].includes(i)?'-':'')+n.toString(16).padStart(2,'0')).join('');
+}
 function cmKey(){return 'p8.jilli.v1.'+cmOwner;}
 function cmPending(){return JSON.parse(localStorage.getItem(cmKey())||'null');}
 function cmMenuClose(){$('p8CMSizes').hidden=true;$('p8CMSize').setAttribute('aria-expanded','false');}
@@ -369,7 +375,7 @@ async function cmPlay(check=false){
   const prior=cmPending();
   if(check&&!prior){cmBusy=false;cmControls();cmRefresh();return;}
   if(prior){cmRetry=true;cmAuto=false;cmSize=prior.stake;cmControls();}
-  const round=prior||{id:crypto.randomUUID(),stake:cmSize};
+  const round=prior||{id:cmRoundId(),stake:cmSize};
   if(!prior)localStorage.setItem(cmKey(),JSON.stringify(round));
   cmMessage('ফল যাচাই হচ্ছে…');
   let timeout,result;
