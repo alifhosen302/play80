@@ -1,6 +1,6 @@
 # PLAY80 signed resource inventory
 
-14 December 2026 · Arcade Five · Android shell 1346. Rebuilt from android/remote_modules.txt and Git blobs for this release. 61 resources, 4076989 bytes before compression. These are resources, not game counts or evidence of publication.
+14 December 2026 · Arcade Five · Android shell 1346. Rebuilt from android/remote_modules.txt and Git blobs for this release. 61 resources, 4080851 bytes before compression. These are resources, not game counts or evidence of publication.
 
 | Path | Bytes | Git blob |
 |---|---:|---|
@@ -50,7 +50,7 @@
 | `assets/play80_profile_metrics_styles.js` | 6019 | `5390445c33ce4d12295a5f04a6a0a2d40ef37d9e` |
 | `assets/play80_royal.css` | 4250 | `4be7598c6d881c9423b328fb323e70f468bd06ed` |
 | `assets/play80_runner_rules.js` | 3526 | `7aa72d65bc528c7d093ec6e80c157c0a564b8fe2` |
-| `assets/play80_skill_preview.js` | 378544 | `8a92ba4d7e34650d8a957d21464fce693d268606` |
+| `assets/play80_skill_preview.js` | 382406 | `3ed5a5a5d2a3ec527c629e71650bf405cefd1802` |
 | `assets/play80_support_bubbles_styles.js` | 60043 | `ae776cc8578ab1ea3ebd7b9a4cfbca9bd5eb1b67` |
 | `assets/play80_tournament_catalog_styles.js` | 472136 | `f1aa9563af7be577569f1bf29eadaa4ce8c1dad3` |
 | `assets/play80_tournament_detail_styles.js` | 372551 | `4a7de876f539fa60a818ff4b181896cff4f92bd0` |

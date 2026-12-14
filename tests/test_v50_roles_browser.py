@@ -57,6 +57,7 @@ try:
   page.locator('#p8ModeLogin').click()
   # Owner opens Games first; the Dashboard is available from the menu.
   current_role[0]='owner'
+  page.route('**/rest/v1/rpc/play80_presence',lambda route:route.fulfill(json=True))
   page.route('**/rest/v1/rpc/play80_staff_overview',lambda route:route.fulfill(json={
     'users':2,'today_deposit':100,'today_withdraw':20,'total_deposit':160,'total_withdraw':50,
     'deposit_users':1,'withdraw_users':1,'player_coins':110,'games':[{'username':'example_player','title':'Ludo'}]

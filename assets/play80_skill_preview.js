@@ -508,7 +508,7 @@ panel.innerHTML=`<header><button id="afBack" aria-label="ফিরুন">‹</b
 <div id="afState"></div><div role="status" id="afStatus"></div>
 <div id="afActions"></div><button hidden id="afRetry">আবার যাচাই করুন</button>
 <div class="afRow" id="afSetup"><select id="afStake" aria-label="ভার্চুয়াল কয়েন"><option>1</option><option>5</option><option selected>10</option><option>20</option><option>50</option><option>100</option></select><button id="afStart">খেলা শুরু</button></div>
-<div class="afCost" id="afCost"></div><div class="afRules" id="afRules"></div><div class="afRules">শুধু ভার্চুয়াল কয়েন। নগদে বদলানো যায় না। বের হলে রাউন্ড সংরক্ষিত থাকবে।</div>`;
+<div class="afCost" id="afCost"></div><div class="afRules" id="afRules"></div><div class="afRules">শুধু ভার্চুয়াল কয়েন। নগদে বদলানো যায় না। বের হলে বা সংযোগ বিচ্ছিন্ন হলে হার।</div>`;
 screen5.append(panel);
 const el=id=>panel.querySelector('#af'+id),canvas=el('Scene');
 let g=-1,r=null,owner='',epoch=0,busy=false,frame=0,last=0,sound=false,audio5,impact=0,lastMove=-1,spots=[],power=0,seen=0;
@@ -654,6 +654,86 @@ function uid(){
  const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
  return Array.from(b,(n,j)=>([4,6,8,10].includes(j)?'-':'')+n.toString(16).padStart(2,'0')).join('')
 }
+// Bind each screen visit to the verified user and a fresh ticket.
+let visit=null,chain=Promise.resolve();
+const guarded=new Set(['skill-preview','arcade','wheel','dice','flight','crazyshow','memory']);
+function pendingKey(v){return 'play80.quit.'+v.user+'.'+v.ticket}
+async function signalVisit(v,cmd){
+ const api=cloud5();
+ if(!v||api?.user()?.id!==v.user||navigator.onLine===false)throw Error();
+ const ok=await api.rpc('play80_presence',{p_screen:v.screen,p_ticket:v.ticket,p_cmd:cmd});
+ if(cmd==='quit')try{localStorage.removeItem(pendingKey(v))}catch{}
+ return ok===true;
+}
+function flushVisits(){
+ const user=cloud5()?.user()?.id;if(!user)return;
+ try{for(const key of Object.keys(localStorage)){
+  if(!key.startsWith('play80.quit.'+user+'.'))continue;
+  const raw=localStorage.getItem(key);if(!raw)continue;
+  const v=JSON.parse(raw);if(v.user===user&&key===pendingKey(v))signalVisit(v,'quit').catch(()=>{})
+ }}catch{}
+}
+function endVisit(){
+ const v=visit;visit=null;if(!v)return chain;
+ clearInterval(v.timer);
+ const record={user:v.user,ticket:v.ticket,screen:v.screen};
+ try{localStorage.setItem(pendingKey(v),JSON.stringify(record))}catch{}
+ const quit=()=>signalVisit(v,'quit').catch(()=>false);
+ chain=v.ready?quit():chain.then(quit,quit);
+ return chain;
+}
+function loseScreen(){
+ if(!visit&&!['ludo','chess','2048','p8-practice'].includes(document.body.dataset.play80Screen))return;
+ if(window.Play80Arena?.active()){
+  const api=cloud5(),who=api?.user()?.id;
+  try{const id=localStorage.getItem('play80.bot.open.'+who);
+   if(id)api.botArena({action:'forfeit',id}).catch(()=>{});
+  }catch{}
+ }
+ endVisit();
+ document.querySelector('[data-main-tab="home"]')?.click();
+}
+function trackVisit(screen){
+ if(visit?.screen===screen)return chain;
+ endVisit();
+ const user=cloud5()?.user()?.id;
+ if(!guarded.has(screen)||!user||document.hidden||navigator.onLine===false)return chain;
+ const v=visit={screen,user,ticket:uid(),ready:false,last:Date.now()};
+ chain=chain.then(async()=>{
+  if(visit!==v)return false;
+  try{
+   v.ready=await signalVisit(v,'enter');
+   if(visit!==v)return false;
+   if(!v.ready){loseScreen();return false}
+   v.last=Date.now();
+   v.timer=setInterval(async()=>{
+    if(visit!==v)return;
+    if(Date.now()-v.last>=20000||cloud5()?.user()?.id!==v.user){loseScreen();return}
+    if(v.sending)return;
+    v.sending=true;
+    try{const ok=await signalVisit(v,'beat');if(visit===v){if(ok)v.last=Date.now();else loseScreen()}}
+    catch{}finally{v.sending=false}
+   },5000);
+   return true
+  }catch{if(visit===v)loseScreen();return false}
+ });
+ return chain;
+}
+document.addEventListener('play80:screen-changed',e=>trackVisit(e.detail),true);
+window.addEventListener('pagehide',loseScreen);
+window.addEventListener('offline',loseScreen);
+window.addEventListener('online',flushVisits);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)loseScreen();else flushVisits()},true);
+setTimeout(flushVisits,2500);
+function updateHint(){
+ if(document.body.dataset.play80UpdateReady!=='true'||document.getElementById('p8NewPack'))return;
+ const hint=document.createElement('div');hint.id='p8NewPack';hint.setAttribute('role','status');
+ hint.textContent='আপডেট প্রস্তুত। নতুন গেম পেতে অ্যাপ পুরোপুরি বন্ধ করে আবার খুলুন।';
+ hint.style.cssText='padding:12px 16px;margin:8px;border-radius:14px;color:#ffde82;background:#291840;text-align:center';
+ grid.parentNode.insertBefore(hint,grid);
+}
+new MutationObserver(updateHint).observe(document.body,{attributes:true,attributeFilter:['data-play80-update-ready']});
+updateHint();
 function key(){return 'play80.arc5.v1.'+owner+'.'+g}
 async function send(kind,action=-1){
  if(busy||g<0)return;
@@ -1153,7 +1233,7 @@ function pauseGame(){
  paused=true;cancelAnimationFrame(raf);clearInput();record();keys.hidden=true;
  curtain.hidden=false;options.replaceChildren();result.innerHTML=icon('pause');result.style.color='#9df8ff';
  button(options,'play','চালিয়ে যান',50,63,()=>{paused=false;keys.hidden=false;curtain.hidden=true;mark=performance.now();startAt=mark+700;raf=requestAnimationFrame(loop)},'hot',1.28);
- button(options,'back','সংরক্ষণ করে ফিরুন',35,63,()=>toLobby());
+ button(options,'back','হার মেনে ফিরুন',35,63,()=>toLobby());
  button(options,'sound','শব্দ',65,63,e=>{sound=!sound;e.currentTarget.classList.toggle('hot',sound);tone(420)},sound?'hot':'')
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
@@ -1173,7 +1253,11 @@ function unmount(){
  for(const o of [document.documentElement,document.body])o.classList.remove('w2playing');
  if(document.fullscreenElement===R2)document.exitFullscreen?.().catch(()=>{})
 }
-function toLobby(){unmount();if(g>=0)loadWave()}
+async function toLobby(){
+ const quit=S&&!ended;unmount();
+ if(quit){await endVisit();if(g>=0)await trackVisit('skill-preview')}
+ if(g>=0)loadWave()
+}
 const waveGoals=['জাল টেনে মাছ ধরুন। সোনালি মাছ ৩। হাঙর এড়িয়ে ৩২ সেকেন্ডে ২৪ পয়েন্ট।','লাল শক্তি শেষ করুন। আক্রমণ বদলান। ঢাল ধরে সাধারণ আঘাত ঠেকান। বজ্র দেখলে পিছিয়ে যান।','আঙুল উপরে নিচে টেনে মাছ খান। হাঙর এড়িয়ে ৩৫ সেকেন্ডে ১৯ পয়েন্ট।','রোবটের লাল শক্তি শেষ করুন। আক্রমণ বদলান। ঢালে প্রতিরক্ষা, চার্জ পূর্ণ হলে বিশেষ আঘাত।','রিল চেপে ধরে ও ছেড়ে কাঁটা সবুজে রাখুন। চাপ পূর্ণ হলে সুতা ছিঁড়বে।'];
 let W=null,serial=0;
 const waveKey=()=> 'play80.wave.start.'+owner+'.'+g;
@@ -1196,6 +1280,7 @@ async function loadWave(start=false){
  panel.classList.add('w2lobby');el('Actions').replaceChildren();el('Setup').hidden=true;el('Retry').hidden=true;
  el('Cost').hidden=true;el('Status').textContent='…';canvas.width=960;canvas.height=540;cover(g,canvas);
  try{
+  if(start&&(!(await trackVisit('skill-preview'))||token!==epoch||!visit?.ready))return;
   let key=waveKey(),pending=JSON.parse(localStorage.getItem(key)||'null');
   if(start&&!pending){pending={id:uid(),stake:+el('Stake').value};localStorage.setItem(key,JSON.stringify(pending))}
   const d=await callWave({p_user:who,p_game:g,p_kind:start?'start':'read',p_id:pending?.id||null,p_stake:pending?.stake||0,p_inputs:[]});

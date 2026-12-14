@@ -235,6 +235,10 @@ jobs:
           wave2 = 'supabase/migrations/20261214110302_play80_wave2.sql'
           if shell == '1346' and subprocess.check_output(['git','rev-parse','HEAD:'+wave2],text=True).strip() == '73bc608a4e7790ca6f995cdd19e740b23e7ca720':
               allowed.add(wave2)
+          # Additive visit RPC, nullable bindings. Existing shell RPC signatures are unchanged.
+          presence = 'supabase/migrations/20261214111953_play80_round_presence.sql'
+          if shell == '1346' and subprocess.check_output(['git','rev-parse','HEAD:'+presence],text=True).strip() == '2cc418fc3679646add889cc1c27b280da9356ecd':
+              allowed.add(presence)
           unsafe = [p for p in changed if p and p not in allowed and (
               p.startswith(('assets/','android/','supabase/')) or p in ('build_qa.py','release_check.py','scripts/remote_assets.py','scripts/pack_remote_modules.py','scripts/SignRemoteModules.java')) and
               p != 'android/remote_release_baseline.json']
