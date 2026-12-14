@@ -47,6 +47,13 @@ try:
   assert page.locator('#p8RegistrationFields').is_hidden()
   # AUTH MOCK ONLY for UI testing. No actual Supabase account is created or authenticated here.
   page.route('**/rest/v1/**',lambda route:route.fulfill(status=200,content_type='application/json',body='[]'))
+  visits=[]
+  def visit_rpc(route):
+   data=route.request.post_data_json
+   assert data['p_cmd'] in ('enter','beat','quit') and len(data['p_ticket'])==36
+   visits.append(data)
+   route.fulfill(json=data['p_cmd']!='quit')
+  page.route('**/rest/v1/rpc/play80_presence',visit_rpc)
   page.route('**/auth/v1/user',lambda route:route.fulfill(status=200,content_type='application/json',body='{"id":"00000000-0000-4000-8000-000000000001","email":"mock@example.test","email_confirmed_at":"2026-11-25T00:00:00Z","app_metadata":{"role":"player"}}'))
   page.evaluate('''() => localStorage.setItem('play80.secure_account.v1',JSON.stringify({
    access_token:'mock-ui-test-jwt',refresh_token:'mock-ui-test-refresh',
@@ -387,6 +394,7 @@ try:
     let close=performance.now()+6000,stake=0;
     window.spinCalls=[];
     window.Play80Cloud={user:()=>({id:'timed-qa'}),rpc:async(name,p)=>{
+       if(name==='play80_presence')return true;
       if(name!=='play80_timed_spin')throw Error(name);
       spinCalls.push(p.p_action);
       if(p.p_action==='bet')stake=p.p_stake;
@@ -418,6 +426,7 @@ try:
     window.plinkoStarts=0;window.plinkoVisits=[];window.plinkoLegacyCalls=0;
     window.Play80Cloud={user:()=>({id:'plinko-qa'}),reloadAccount:async()=>{},
      rpc:async(name,args)=>{
+       if(name==='play80_presence')return true;
        if(name==='play80_plinko_play'){plinkoLegacyCalls++;throw Error('Legacy API must not run');}
        if(name==='play80_plinko_begin_visit'){visit=args.p_visit;plinkoVisits.push(visit);stake=null;close=performance.now()+6000;return {ok:true,cycle_round:1};}
        if(name!=='play80_plinko_window_v2'||args.p_visit!==visit)throw Error(name);
@@ -458,6 +467,7 @@ try:
     let legacy=true,picks=[],paid=null,id=null,stake=0;
     window.scratchCalls=[];window.Play80Cloud={user:()=>({id:'scratch-fixture'}),reloadAccount:async()=>{},
       rpc:async(name,p)=>{
+       if(name==='play80_presence')return true;
         if(name!=='play80_scratch_path')throw Error(name);
         scratchCalls.push(p.p_action);
         if(legacy)return {legacy_game:'scratch',balance:50,held_balance:0};
