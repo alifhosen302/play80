@@ -45,6 +45,12 @@ console.log('PASS: game-only settings, flight lifecycle and bonus one-shot guard
 
 const skill=fs.readFileSync('assets/play80_skill_preview.js','utf8');
 for(const key of ['temple','candy','subway','coinrun'])assert(html.includes('data-tour-choice="'+key+'"'),key);
+const arcStart=skill.indexOf('/* PLAY80 Arcade Five v1 */');
+assert(arcStart>0);
+const arc5=skill.slice(arcStart);
+assert.strictEqual((arc5.match(/\.rpc\(/g)||[]).length,1);
+assert(arc5.includes("api.rpc('play80_arc5_v1',req)")&&!/state\.points|fetch\(|skillScore\(/.test(arc5));
+assert.strictEqual((arc5.match(/reloadAccount/g)||[]).length,1);
 const jStart=skill.indexOf('/* Jilli v1.'),jEnd=skill.indexOf('const cmGrid=',jStart);
 assert(jStart>0&&jEnd>jStart);
 const jilli=skill.slice(jStart,jEnd);
@@ -52,6 +58,6 @@ assert.strictEqual((jilli.match(/\.rpc\(/g)||[]).length,1);
 assert(jilli.includes("cloud.rpc('play80_jilli_v1',")&&jilli.includes('p_round_id:round.id'));
 assert.strictEqual((jilli.match(/reloadAccount/g)||[]).length,1);
 assert(!/state\.points|fetch\(|skillScore\(/.test(jilli));
-assert(!/\.rpc\(|state\.points|reloadAccount|fetch\(/.test(skill.slice(0,jStart)+skill.slice(jEnd)),'Skill score code never touches the wallet');
+assert(!/\.rpc\(|state\.points|reloadAccount|fetch\(/.test(skill.slice(0,jStart)+skill.slice(jEnd,arcStart)),'Skill score code never touches the wallet');
 assert(skill.includes('p8SkillOnline')&&skill.includes('skillScore(payload)'),'Server scores use explicit opt-in and the server receipt');
 assert(html.includes("'p8-practice','skill-preview'"),'Preview route enabled');

@@ -227,6 +227,10 @@ jobs:
           jilli_migration = 'supabase/migrations/20261214044445_play80_jilli_v1.sql'
           if shell == '1346' and subprocess.check_output(['git','rev-parse','HEAD:'+jilli_migration],text=True).strip() == 'ca821b0d036f31db1aaa3cc890d14eaa49a672ea':
               allowed.add(jilli_migration)
+          # Versioned additive arcade RPC. No changes to installed shell APIs.
+          arcade5 = 'supabase/migrations/20261214092339_play80_arcade_five_v1.sql'
+          if shell == '1346' and subprocess.check_output(['git','rev-parse','HEAD:'+arcade5],text=True).strip() == 'baad548e1b2ef8a7f003b44424d7a4435e2a691d':
+              allowed.add(arcade5)
           unsafe = [p for p in changed if p and p not in allowed and (
               p.startswith(('assets/','android/','supabase/')) or p in ('build_qa.py','release_check.py','scripts/remote_assets.py','scripts/pack_remote_modules.py','scripts/SignRemoteModules.java')) and
               p != 'android/remote_release_baseline.json']

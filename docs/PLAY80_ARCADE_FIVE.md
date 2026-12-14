@@ -1,0 +1,6 @@
+# Arcade Five · 14 December 2026
+
+Approved original artwork and virtual points. Home tiles reef (Ocean Hunter), clash (Neon Clash), shoal (Shark Survival), forge (Robot Battle), reel (Fishing Master). Client version 1 and RPC play80_arc5_v1. Starts require a verified account and explicit tap. No automatic restart. Entry 1/5/10/20/50/100 nonredeemable points. Total reward 2× on a win, zero on loss. Per-game state is resumable. Row lock plus round ID and move number prevent duplicate charges or rewards. All actions validated on server. No previous transfer drafts included.
+Supabase 20261214092339 applied. RLS and grant checks passed. Isolated DB tested wins and losses, duplicate operations, invalid moves, stale IDs, held funds and turnover. Mobile fixtures covered reconnect, navigation and one-tap entry. No player rounds used. Production evidence to follow.
+
+Parent ff424ebae30bb81e76870186f7b10fcf0f541808. Live migration 20261214044445. Signed shell 1346 sequence 492147030180. Restore client resources via a higher signed sequence after draining open matches. Disable new starts separately, retain receipts. No data deletion.
