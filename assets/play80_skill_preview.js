@@ -518,7 +518,7 @@ function tone(f){
  try{audio5=audio5||new AudioContext();audio5.resume();const o=audio5.createOscillator(),v=audio5.createGain();o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*1.6,audio5.currentTime+.14);v.gain.value=.06;v.gain.exponentialRampToValueAtTime(.001,audio5.currentTime+.23);o.connect(v);v.connect(audio5.destination);o.start();o.stop(audio5.currentTime+.24);}catch{}
 }
 function art(c,i,t,state,cover=false){
- const a=c.getContext('2d'),W=400,H=340,m=games[i],s=state||{x:0,y:0,z:0,q:0,n:0},q=s.q;
+ const a=c.getContext('2d'),W=400,H=340,m=games[i],s={x:0,y:0,z:0,q:0,n:0,...state},q=s.q;
  a.setTransform(c.width/W,0,0,c.height/H,0,0);
  const flash=cover||lastMove===-1?0:Math.max(0,1-(performance.now()-impact)/440),swing=Math.sin(flash*Math.PI);
  const grad=(y,h,...cs)=>{let v=a.createLinearGradient(0,y,0,h);cs.forEach((b,k)=>v.addColorStop(k/(cs.length-1),b));return v};
