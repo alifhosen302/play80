@@ -17,6 +17,7 @@ try:
         page.route('**/auth/v1/token?*',lambda route:route.fulfill(json={'access_token':'mock-plinko-token','refresh_token':'mock-plinko-refresh','expires_in':3600,'user':user}))
         page.route('**/auth/v1/user',lambda route:route.fulfill(json=user))
         page.route('**/rest/v1/**',lambda route:route.fulfill(json=[]))
+        page.route('**/rest/v1/rpc/play80_presence',lambda route:route.fulfill(json=route.request.post_data_json['p_cmd']!='quit'))
         page.route('**/rest/v1/demo_wallets?*',lambda route:route.fulfill(json=[{'balance':1000,'held_balance':0}]))
         page.goto('http://127.0.0.1:8766/index.html',wait_until='load')
         page.locator('#p8GuestLogin').click()
