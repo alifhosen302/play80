@@ -231,6 +231,10 @@ jobs:
           arcade5 = 'supabase/migrations/20261214092339_play80_arcade_five_v1.sql'
           if shell == '1346' and subprocess.check_output(['git','rev-parse','HEAD:'+arcade5],text=True).strip() == 'baad548e1b2ef8a7f003b44424d7a4435e2a691d':
               allowed.add(arcade5)
+          # Separate v2 replay API. Preserve the v1 handler for running rounds.
+          wave2 = 'supabase/migrations/20261214110302_play80_wave2.sql'
+          if shell == '1346' and subprocess.check_output(['git','rev-parse','HEAD:'+wave2],text=True).strip() == '73bc608a4e7790ca6f995cdd19e740b23e7ca720':
+              allowed.add(wave2)
           unsafe = [p for p in changed if p and p not in allowed and (
               p.startswith(('assets/','android/','supabase/')) or p in ('build_qa.py','release_check.py','scripts/remote_assets.py','scripts/pack_remote_modules.py','scripts/SignRemoteModules.java')) and
               p != 'android/remote_release_baseline.json']

@@ -48,9 +48,10 @@ for(const key of ['temple','candy','subway','coinrun'])assert(html.includes('dat
 const arcStart=skill.indexOf('/* PLAY80 Arcade Five v1 */');
 assert(arcStart>0);
 const arc5=skill.slice(arcStart);
-assert.strictEqual((arc5.match(/\.rpc\(/g)||[]).length,1);
+assert.strictEqual((arc5.match(/\.rpc\(/g)||[]).length,2);
+assert(arc5.includes("api.rpc('play80_wave2',body)")&&arc5.includes("p_kind:'finish'")&&arc5.includes('p_inputs:inputs'));
 assert(arc5.includes("api.rpc('play80_arc5_v1',req)")&&!/state\.points|fetch\(|skillScore\(/.test(arc5));
-assert.strictEqual((arc5.match(/reloadAccount/g)||[]).length,1);
+assert.strictEqual((arc5.match(/reloadAccount/g)||[]).length,3);
 const jStart=skill.indexOf('/* Jilli v1.'),jEnd=skill.indexOf('const cmGrid=',jStart);
 assert(jStart>0&&jEnd>jStart);
 const jilli=skill.slice(jStart,jEnd);

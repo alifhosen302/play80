@@ -431,25 +431,25 @@ try:
   catalog.locator('[data-favorite="dice"]').click()
   home.locator('#favoritesOnly').click()
   assert games.filter(visible=True).count()==20
-  arc_calls=[]
-  def arcade_five(route):
-   p=route.request.post_data_json
-   arc_calls.append(p['p_kind'])
+  wave_calls=[]
+  def arcade_wave(route):
+   data=route.request.post_data_json
+   wave_calls.append(data['p_kind'])
    result={'status':'idle','balance':500}
-   if p['p_kind']=='start':
-    result.update(status='live',id=p['p_id'],balance=490,n=0,x=0,y=0,z=0,q=0,stake=10)
-   elif p['p_kind']=='move':
-    result.update(status='won',id=p['p_id'],balance=510,n=6,x=14,y=0,z=0,q=0,stake=10)
+   if data['p_kind']=='start':
+    result.update(status='live',id=data['p_id'],balance=490,seed=391,stake=10)
    route.fulfill(json=result)
-  page.route('**/rest/v1/rpc/play80_arc5_v1',arcade_five)
+  page.route('**/rest/v1/rpc/play80_wave2',arcade_wave)
   for code in ['reef','clash','shoal','forge','reel']:
    catalog.locator('[data-game-id="'+code+'"] .gameCard').click()
    page.locator('#afStart').wait_for()
-   assert arc_calls[-1]=='read'
+   assert wave_calls[-1]=='read'
    page.locator('#afStart').click()
-   page.locator('#afActions button').first.click()
-   page.locator('#afStatus').filter(has_text='লাভ 10').wait_for()
-   assert arc_calls[-3:]==['read','start','move']
+   page.locator('#w2keys [data-ctrl=pause]').wait_for()
+   assert page.locator('#w2stage').inner_text().strip()==''
+   assert wave_calls[-2:]==['read','start']
+   page.locator('#w2keys [data-ctrl=pause]').click()
+   page.locator('#w2options [data-ctrl=back]').click()
    page.locator('#afBack').click()
    home.wait_for()
   # Jilli must work in the existing shell without access to private inline globals.

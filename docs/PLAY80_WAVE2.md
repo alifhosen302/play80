@@ -1,0 +1,5 @@
+# Arcade Five · Landscape revision
+
+Based on 65ce2ac0a5b91b62d2c00bf13512ccc0a458827a, Supabase 20261214092339, shell 1346 sequence 492542361320. Additive RPC play80_wave2 with 20 Hz server replay of controls. Preserve active v1 rounds with their existing client and API. Existing nonredeemable virtual amounts and rewards remain unchanged. Initial entry and result are serialized by wallet lock. No client score accepted. A replay proves game logic, not human input. Interrupted rounds resume from local inputs on the same device. Other devices can restart the same seed without another charge. Noncompetitive use only.
+
+Isolated test suite covered 320 replays, duplicate debits and payouts, stale and malformed data, held coins, v1 protection and turnover. Portrait touch rotation and pause/resume tested on Chromium. Owner approved 14 December 2026. Supabase migration 20261214110302 applied. If rollback is necessary, disable new entries first, drain live rounds, restore baseline resources via a newer signed sequence, retain receipts and schema.
