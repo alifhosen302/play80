@@ -782,8 +782,9 @@ el('Retry').onclick=()=>panel.classList.contains('w2lobby')?loadWave():send('ret
 el('Back').onclick=()=>{close();document.querySelector('[data-main-tab="home"]')?.click()};
 el('Audio').onclick=()=>{sound=!sound;el('Audio').classList.toggle('afOn',sound);tone(400)};
 document.addEventListener('play80:screen-changed',e=>{if(e.detail!=='skill-preview')close()});
-function initial(g,seed){
- return {g,seed,t:0,x:g===2?195:g===0?480:270,y:270,c:704,h:g%2?100:3,b:100,e:0,p:0,cd:0,atk:0,wind:0,plan:0,next:14,guard:0,inv:0,lock:0,rage:0,seen:Array(12).fill(-1),repeat:0,used:0,score:0,heat:25,win:0,events:[],fish:[],target:[24,100,19,100,100][g],limit:[640,900,700,900,640][g]};
+function initial(g,seed,version=3){
+ const hard=version===3;
+ return {g,seed,hard,t:0,x:g===2?195:g===0?480:270,y:270,c:704,h:g%2?100:3,b:100,e:0,p:0,cd:0,atk:0,wind:0,plan:0,next:14,guard:0,inv:0,lock:0,rage:0,seen:Array(12).fill(-1),repeat:0,used:0,score:0,heat:25,win:0,events:[],fish:[],target:(hard?[28,100,22,100,125]:[24,100,19,100,100])[g],limit:(hard?[620,820,680,800,640]:[640,900,700,900,640])[g]};
 }
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 function tick(s,input){
@@ -809,14 +810,14 @@ function tick(s,input){
    if(gap>(bot?201:139)){s.c-=Math.min(gap-98,6+F(t/300)+roll%4);s.cwalk=-1}
    else if(t>=s.next){
     s.plan=roll%10<5?1:roll%10<8?2:3;
-    s.wind=Math.max(5,[0,10,14,19][s.plan]-F(t/200));
+    s.wind=Math.max(s.hard?4:5,[0,10,14,19][s.plan]-F(t/200)-(s.hard?(bot?3:2):0));
     s.events.push('warn')
    }else if(gap<145&&roll%4===0){s.c=Math.min(880,s.c+13);s.cwalk=1}
   }
   if(s.cd===[-1,7,10,12][s.atk]){
    const a=s.atk,reach=bot?[0,219,167,355][a]:[0,157,208,270][a];
    if(s.c-s.x<=reach){
-    const block=a!==3&&(s.repeat>=2||(!s.wind&&roll%5<2));
+    const block=a!==3&&(s.repeat>=2||(!s.wind&&roll%5<(s.hard?3:2)));
     const d=block?0:[0,9,14,26][a];
     s.b=Math.max(0,s.b-d);s.c=Math.min(880,s.c+(block?5:17));if(block&&s.repeat>=2){s.lock=7;s.x=Math.max(77,s.x-22);s.next=t+1;}s.inv=block?3:5;
     if(!block&&a!==3)s.e=Math.min(100,s.e+24);
@@ -825,12 +826,12 @@ function tick(s,input){
    }else s.events.push('miss')
   }
   if(s.wind>0&&--s.wind===0&&s.b>0){
-   s.next=t+Math.max(7,17-F(t/100))+roll%10;
+   s.next=t+Math.max(s.hard?5:7,17-F(t/100)-(s.hard?(bot?4:3):0))+roll%10;
    const a=s.plan,reach=bot?[0,246,194,380][a]:[0,171,214,258][a];
    if(s.c-s.x<=reach){
     if(s.guard&&s.rage<23&&a!==3){s.e=Math.min(100,s.e+13);s.events.push('block')}
     else{
-     s.h=Math.max(0,s.h-[0,12,17,23][a]);s.x=Math.max(77,s.x-30);s.lock=5;s.cd=0;s.events.push('hurt')
+     s.h=Math.max(0,s.h-(s.hard?(bot?[0,16,22,29]:[0,15,20,26]):[0,12,17,23])[a]);s.x=Math.max(77,s.x-30);s.lock=5;s.cd=0;s.events.push('hurt')
     }
    }else s.events.push('dodge')
   }
@@ -839,7 +840,7 @@ function tick(s,input){
   const k=F(t/48),bias=(seed+k*113+k*k*7)%17;
   s.heat=clamp(s.heat+(input?(bias<6?4:3):-3),0,100);
   s.zone=35+bias+Math.abs(24-t%48);
-  s.band=21-F(t/110);
+  s.band=(s.hard?14:21)-F(t/110);
   if(Math.abs(s.heat-s.zone)<=s.band){s.p+=input?2:1;if(s.p>=5){s.score++;s.p-=5;s.events.push('catch')}}
   if(s.heat>=100){s.h=0;s.events.push('hurt')}
  }else{
@@ -849,7 +850,7 @@ function tick(s,input){
   if(s.inv>0)s.inv--;
   s.fish=[];
   for(let i=0;i<(reef?11:7);i++){
-   const v=seed+97*i+37*i*i,fast=F(t/175),speed=(reef?6:9)+v%5+fast;
+   const v=seed+97*i+37*i*i,fast=F(t/175),speed=(reef?6:9)+v%5+fast+(s.hard?1:0);
    const travel=t*speed-175*fast*(fast+1)/2+v*5,raw=travel%1140,pass=F(travel/1140),z=v+pass*173;
    if(s.seen[i]===pass)continue;
    const x=reef&&i%2?raw-90:1050-raw;
@@ -859,7 +860,7 @@ function tick(s,input){
    const hit=(x-s.x)**2+(y-s.y)**2<(radius+(reef?28:21))**2;
    if(hit&&(reef?!!input:enemy||!!input)&&t>18){
     s.seen[i]=pass;
-    if(enemy){if(!s.inv){s.h--;s.inv=26;s.events.push('hurt')}}
+    if(enemy){if(!s.inv){s.h--;s.inv=s.hard?20:26;s.events.push('hurt')}}
     else{s.score+=gold?3:1;s.events.push(gold?'gold':'catch')}
    }else s.fish.push({x,y,i,enemy,gold,flip:!reef||!(i%2),kind})
   }
@@ -1238,7 +1239,7 @@ function pauseGame(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 function launch(d){
- actual=d;selected=g;session++;S=initial(g,d.seed);inputs=[];lastSave=0;
+ actual=d;selected=g;session++;S=initial(g,d.seed,Number(d.rules_version)===3?3:2);inputs=[];lastSave=0;
  try{let saved=JSON.parse(localStorage.getItem(snap())||'null');if(saved&&saved.id===d.id&&Array.isArray(saved.inputs)){
   for(let n of saved.inputs){if(S.win||!Number.isInteger(n))break;tick(S,n);inputs.push(n)}
  }}catch{}
@@ -1259,12 +1260,13 @@ async function toLobby(){
  if(g>=0)loadWave()
 }
 const waveGoals=['জাল টেনে মাছ ধরুন। সোনালি মাছ ৩। হাঙর এড়িয়ে ৩২ সেকেন্ডে ২৪ পয়েন্ট।','লাল শক্তি শেষ করুন। আক্রমণ বদলান। ঢাল ধরে সাধারণ আঘাত ঠেকান। বজ্র দেখলে পিছিয়ে যান।','আঙুল উপরে নিচে টেনে মাছ খান। হাঙর এড়িয়ে ৩৫ সেকেন্ডে ১৯ পয়েন্ট।','রোবটের লাল শক্তি শেষ করুন। আক্রমণ বদলান। ঢালে প্রতিরক্ষা, চার্জ পূর্ণ হলে বিশেষ আঘাত।','রিল চেপে ধরে ও ছেড়ে কাঁটা সবুজে রাখুন। চাপ পূর্ণ হলে সুতা ছিঁড়বে।'];
+const hardGoals=['হার্ড · ৩১ সেকেন্ডে ২৮ পয়েন্ট। দ্রুত মাছ ধরুন, হাঙর এড়ান।','হার্ড · ৪১ সেকেন্ডে প্রতিপক্ষের শক্তি শেষ করুন। দ্রুত আক্রমণ ও প্রতিরক্ষা বদলান।','হার্ড · ৩৪ সেকেন্ডে ২২ পয়েন্ট। দ্রুত হাঙর এড়ান।','হার্ড · ৪০ সেকেন্ডে শক্তিশালী রোবটকে হারান। আঘাত এড়িয়ে পাল্টা আক্রমণ করুন।','হার্ড · ৩২ সেকেন্ডে ১২৫ পয়েন্ট। সংকীর্ণ সবুজ সীমায় চাপ রাখুন।'];
 let W=null,serial=0;
 const waveKey=()=> 'play80.wave.start.'+owner+'.'+g;
 async function callWave(body){
  const api=cloud5();if(!owner||api?.user()?.id!==owner)throw Error();
  let timeout;
- try{return await Promise.race([api.rpc('play80_wave2',body),new Promise((_,reject)=>timeout=setTimeout(()=>reject(Error()),16000))])}
+ try{return await Promise.race([api.rpc('play80_wave3',body),new Promise((_,reject)=>timeout=setTimeout(()=>reject(Error()),16000))])}
  finally{clearTimeout(timeout)}
 }
 function cover(g,c){
@@ -1298,7 +1300,7 @@ async function loadWave(start=false){
   if(cont||pending)el('Stake').value=String(cont?d.stake:pending.stake);
   el('Start').textContent=cont?'চালিয়ে যান':pending?'একই এন্ট্রি যাচাই':'খেলা শুরু';
   el('Cost').hidden=false;cost();if(cont)el('Cost').textContent='এন্ট্রি দেওয়া আছে · আবার কাটবে না';
-  el('Status').textContent=(d.status==='low'?'পর্যাপ্ত কয়েন নেই। ':d.status==='won'?'শেষ জয় +'+d.stake+' · ':d.status==='lost'?'শেষ হার −'+d.stake+' · ':'')+waveGoals[g];
+  el('Status').textContent=(d.status==='low'?'পর্যাপ্ত কয়েন নেই। ':d.status==='won'?'শেষ জয় +'+d.stake+' · ':d.status==='lost'?'শেষ হার −'+d.stake+' · ':'')+((d.status==='live'&&Number(d.rules_version)!==3)?waveGoals[g]:hardGoals[g]);
  }catch{if(token===epoch&&ver===serial){el('Retry').hidden=false;el('Status').textContent='সংযোগ যাচাই করুন।'}}
 }
 async function submitResult(token){

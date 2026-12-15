@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 const src=fs.readFileSync('docs/drafts/PLAY80_HARD_MODE_CLIENT.js','utf8');
-const baseline=fs.readFileSync('assets/play80_skill_preview.js','utf8');
+const baseline=fs.readFileSync('docs/drafts/PLAY80_WAVE2_ENGINE_BASELINE.js','utf8');
 new vm.Script(src);
 function engine(s){return new Function(s.slice(s.indexOf('function initial(g,seed'),s.indexOf('const TAU=Math.PI*2'))+'\nreturn {initial,tick};')()}
 const old=engine(baseline),{initial,tick}=engine(src);

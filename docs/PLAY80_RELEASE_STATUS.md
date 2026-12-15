@@ -1,5 +1,14 @@
 # PLAY80 প্রকাশের কাজের হিসাব
 
+## ১৫ ডিসেম্বর ২০২৬ — Arcade Five Hard Mode v3
+
+- Recovery source 714a4ef4f9f0eb46e192517c5371c44cef2a37f2. Isolated candidate [run 49484942793](https://github.com/alifhosen302/play80/actions/runs/49484942793): JavaScript syntax, 7,595 unchanged v2 replay steps, 240 seeded v2/v3 replay fixtures, isolated PostgreSQL result parity, idempotent virtual-wallet debit/reward, authorization, and mocked portrait-mobile launch checks passed. Initial mobile fixture failed due to about:blank storage; isolated HTTPS fixture passed on retry.
+- Supabase migration 20261215070720 applied and read-only verified: v3 RPC present; anonymous execution denied; authenticated execution granted; private table RLS retained, pre-existing rows default to v2. Ten live pure-replay checks matched expected win/loss, two per game. No production wallet or player round was used in tests. Existing v2 rounds keep v2 rules.
+- Exact tested client blob dcd47eb71e8fdc4e70b3aa8c505a3ef78139c7dc; migration blob 07d3453d838f877f4ce5799af20087a744730a43. Hard Mode rules visible before new rounds. No entry, prize, payment, transfer, or other game change. Existing shell 1346 remains unchanged. New client commit triggers existing web and signed module verification/publish workflows; production delivery evidence pending. No new APK or physical-device test in this step.
+- Rollback: stop new v3 entries, allow existing v3 rounds to settle with their stored version; after drain, restore previous compatible client resources with a higher signed sequence. Retain schema and receipts; no destructive rollback.
+
+
+
 ## ১৪ ডিসেম্বর ২০২৬ — Arcade Five landscape release
 
 [Wave 2](PLAY80_WAVE2.md) supersedes Arcade Five v1 for new rounds. Existing v1 rounds finish on v1. Runtime 67f9c275c498bf60504f6980457811a63de1af83, database 20261214110302. GitHub Actions source/database 49271418613, mobile 49271418533, web 49271418553 and signed stage 49271418543 passed. [Production verification](https://github.com/alifhosen302/play80/actions/runs/49271776723) confirmed HTTP 200, exact bytes and signature for shell 1346, 61 resources, sequence 492714185430, SHA-256 3d016620037e228ff46cbf0dfa2c6e7d1259fe8bd952db0842c0b9ff94f2bb30. Cloudflare runtime matched blob 8a92ba4d7e34650d8a957d21464fce693d268606. Live read-only replay verified one win and one idle loss per game. No live player debits tested. Installation on individual devices unconfirmed. Previous release notes below are historical.

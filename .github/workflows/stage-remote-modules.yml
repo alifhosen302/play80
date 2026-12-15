@@ -240,6 +240,10 @@ jobs:
           presence = 'supabase/migrations/20261214111953_play80_round_presence.sql'
           if shell == '1346' and subprocess.check_output(['git','rev-parse','HEAD:'+presence],text=True).strip() == '2cc418fc3679646add889cc1c27b280da9356ecd':
               allowed.add(presence)
+          # Exact isolated-tested Hard Mode v3 server rules, deployed before client publication.
+          wave3 = 'supabase/migrations/20261215070720_play80_arcade_five_hard_mode_v3.sql'
+          if shell == '1346' and subprocess.check_output(['git','rev-parse','HEAD:'+wave3],text=True).strip() == '07d3453d838f877f4ce5799af20087a744730a43':
+              allowed.add(wave3)
           unsafe = [p for p in changed if p and p not in allowed and (
               p.startswith(('assets/','android/','supabase/')) or p in ('build_qa.py','release_check.py','scripts/remote_assets.py','scripts/pack_remote_modules.py','scripts/SignRemoteModules.java')) and
               p != 'android/remote_release_baseline.json']
