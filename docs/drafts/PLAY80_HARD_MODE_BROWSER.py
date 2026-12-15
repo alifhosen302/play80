@@ -11,8 +11,10 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={"width":390,"height":844},has_touch=True,is_mobile=True)
     errors=[]
     page.on("pageerror",lambda e: errors.append(str(e)))
-    page.route("**/*",lambda route: route.abort())
-    page.set_content("<main><section id='screen-home'><div class='homeGameGrid'></div></section><section id='screen-skill-preview'><div class='p8SkillSurface'></div></section></main>")
+    fixture_url="https://fixture.play80.invalid/"
+    html="<main><section id='screen-home'><div class='homeGameGrid'></div></section><section id='screen-skill-preview'><div class='p8SkillSurface'></div></section></main>"
+    page.route("**/*",lambda route: route.fulfill(status=200,content_type="text/html",body=html) if route.request.url==fixture_url else route.abort())
+    page.goto(fixture_url)
     page.evaluate("""() => { window.calls=[]; window.mockVersion=3; window.Play80Cloud={user:()=>({id:'11111111-1111-4111-8111-111111111111'}),reloadAccount:async()=>{},rpc:async(name,args)=>{calls.push({name,args});if(name==='play80_presence')return true;if(name==='play80_wave3')return {status:args.p_kind==='start'?'live':'idle',id:args.p_id,seed:90,stake:10,balance:1000,rules_version:mockVersion};throw Error(name);}}; }""")
     page.add_script_tag(content=src)
     assert page.locator(".gameTile").count()==5
