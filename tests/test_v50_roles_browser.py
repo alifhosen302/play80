@@ -443,13 +443,14 @@ try:
    wave_calls.append(data['p_kind'])
    result={'status':'idle','balance':500}
    if data['p_kind']=='start':
-    result.update(status='live',id=data['p_id'],balance=490,seed=391,stake=10)
+    result.update(status='live',id=data['p_id'],balance=490,seed=391,stake=10,rules_version=3)
    route.fulfill(json=result)
-  page.route('**/rest/v1/rpc/play80_wave2',arcade_wave)
+  page.route('**/rest/v1/rpc/play80_wave3',arcade_wave)
   for code in ['reef','clash','shoal','forge','reel']:
    catalog.locator('[data-game-id="'+code+'"] .gameCard').click()
    page.locator('#afStart').wait_for()
    assert wave_calls[-1]=='read'
+   assert 'হার্ড' in page.locator('#afStatus').inner_text()
    page.locator('#afStart').click()
    page.locator('#w2keys [data-ctrl=pause]').wait_for()
    assert page.locator('#w2stage').inner_text().strip()==''
